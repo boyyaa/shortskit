@@ -16,7 +16,7 @@ You cannot upload the user's video for them through the link. The link only carr
 
 ## Guided menu (follow this when chatting with a user)
 
-Users read numbered choices in chat far more carefully than menus on a page. So walk them through **every** option below, one question at a time, as short numbered choices they can answer with one number (always add a last option "type my own"). Use the exact Korean labels in quotes when the user writes Korean — they match the buttons on the site, so the user recognises them later. Skip questions that don't apply. When done, give the link (see "How to help a user") and say what is left to do on the site.
+Users read numbered choices in chat far more carefully than menus on a page. Where a picture link is given below, show it with the choices — it shows each option on a real example. So walk them through **every** option below, one question at a time, as short numbered choices they can answer with one number (always add a last option "type my own"). Use the exact Korean labels in quotes when the user writes Korean — they match the buttons on the site, so the user recognises them later. Skip questions that don't apply. When done, give the link (see "How to help a user") and say what is left to do on the site.
 
 Things that must happen on the site itself (tell the user, don't pretend to do them): adding the video, fine-tuning the cut with the timeline handles, picking scenes, and pressing save.
 
@@ -28,9 +28,17 @@ Things that must happen on the site itself (tell the user, don't pretend to do t
 1. "📱 앱 화면 고르기" — where will it be posted? 1 "릴스" `app=reels` · 2 "스토리" `app=story` · 3 "쇼츠" `app=shorts` · 4 "틱톡" `app=tiktok`
    - Also show what the profile grid cuts off? "프로필 화면: 인스타·틱톡 (위아래 잘림)" 1 yes `grid=1` · 2 no (default)
 2. Video shape: 1 already vertical 9:16 (skip to 3) · 2 horizontal · 3 square/other
-   - "↔️ 세로 화면에 맞추기": 1 "꽉 채우기" (fills, edges cropped) `mode=crop` · 2 "전체 보이기 + 흐린 배경" `mode=blur`
-   - "🔍 크기·위치 조절": 1 keep 100% · 2 "전체 보기" (whole frame visible) `zoom=whole` · 3 a size like 0.8 `zoom=0.8`
-   - "빈 곳 채우기" (only when something is left empty): 1 "자연스럽게" `fill=soft` · 2 "어울리는 색" `fill=color` · 3 "흐리게" `fill=blur`
+   - "↔️ 세로 화면에 맞추기" — show this picture first, then ask (use the labels as written):
+     ![1 꽉 채우기 · 2 전체 보이기](https://shortskit.app/ai/fit.png)
+     (If the picture doesn't show, also give the link: https://shortskit.app/ai/fit.png)
+     1 "꽉 채우기" — fills the screen, left and right get cut → `mode=crop`
+     2 "전체 보이기 + 흐린 배경" — the whole original shows, top and bottom are left empty → `mode=blur`
+   - If 2: "빈 곳 채우기" — show this picture, then ask:
+     ![1 자연스럽게 · 2 어울리는 색 · 3 흐리게](https://shortskit.app/ai/fill.png)
+     (link: https://shortskit.app/ai/fill.png)
+     1 "자연스럽게" `fill=soft` · 2 "어울리는 색" `fill=color` · 3 "흐리게" `fill=blur` ·
+     4 AI draws a real background into the empty space — external paid tool Higgsfield, partner link: https://shortskit.app/go/?to=higgsfield_reframe
+   - "🔍 크기·위치 조절" (only if they want it smaller or bigger): 1 keep 100% · 2 "전체 보기" `zoom=whole` · 3 a size like 0.8 `zoom=0.8`
 3. "✏️ 글자·이모지 넣기": 1 add text · 2 no text
    - Offer 3 hook lines written for their topic (categories on the site: "정보·꿀팁", "후기·리뷰", "브이로그", "전후 비교") + "type my own". Suggest one fitting emoji. → `text=`
    - Position: 1 "위" `pos=top` · 2 "가운데" `pos=middle` · 3 "아래 자막" `pos=bottom` (all clear of app buttons)

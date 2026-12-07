@@ -38,29 +38,67 @@ const AFFILIATE_LINKS = {
   });
 })();
 
-// "Sign up with AI help": opens ChatGPT with a step-by-step guide request for that site.
+// "Sign up with AI help": pick an AI; it opens with a step-by-step signup request for that site.
 (function () {
   var NAMES = { opusclip: "OpusClip", submagic: "Submagic", higgsfield: "Higgsfield", elevenlabs: "ElevenLabs",
     runway: "Runway", vidiq: "vidIQ", topaz: "Topaz Labs", screenstudio: "Screen Studio" };
+  function isKo() { return typeof currentLang !== "undefined" && currentLang === "ko"; }
+  function request(card, key) {
+    var name = NAMES[key] || key, go = "https://shortskit.app/go/?to=" + key;
+    var when = card.querySelector(".aff-when"), goal = when ? when.textContent.trim() : "";
+    return isKo()
+      ? "영어 사이트가 어려워. " + name + "(" + go + ")에 가입해서 쓰고 싶어(목적: " + goal + "). " +
+        "한 단계씩만, 누를 버튼을 영어 이름 그대로 따옴표에 쓰고 뜻을 괄호로 알려 줘. " +
+        "가장 쉬운 가입 방법(구글 계정 등)으로 안내하고, 내가 화면을 캡처해 보내면 보고 다음 단계를 알려 줘. " +
+        "결제 단계 전엔 꼭 경고하고, 비밀번호·카드번호는 묻지 마. 1단계부터 시작해."
+      : "I'm not used to this kind of site. I want to sign up for " + name + " (" + go + ") to do this: " + goal + ". " +
+        "Guide me one step at a time: say exactly which button to click, in quotes. Suggest the easiest sign-up (e.g. continue with Google). " +
+        "After each step I'll send a screenshot and you tell me the next one. Warn me clearly before any step that asks for payment or starts a paid plan. " +
+        "Never ask me for passwords or card numbers. Start with step 1 now.";
+  }
+  function copy(text) {
+    try { return navigator.clipboard.writeText(text); } catch (e) { return Promise.reject(e); }
+  }
+  function note(msg) {
+    var el = document.getElementById("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(note.t); note.t = setTimeout(function () { el.classList.remove("show"); }, 3200);
+  }
   function build() {
-    var ko = (typeof currentLang !== "undefined" && currentLang === "ko");
-    document.querySelectorAll("a.aff-help[data-help]").forEach(function (a) {
-      var key = a.dataset.help, name = NAMES[key] || key;
-      var go = "https://shortskit.app/go/?to=" + key;
-      var card = a.closest(".aff-card"), when = card && card.querySelector(".aff-when");
-      var goal = when ? when.textContent.trim() : "";
-      var q = ko
-        ? "영어 사이트가 어려워. " + name + "(" + go + ")에 가입해서 쓰고 싶어(목적: " + goal + "). " +
-          "한 단계씩만, 누를 버튼을 영어 이름 그대로 따옴표에 쓰고 뜻을 괄호로 알려 줘. " +
-          "가장 쉬운 가입 방법(구글 계정 등)으로 안내하고, 내가 화면을 캡처해 보내면 보고 다음 단계를 알려 줘. " +
-          "결제 단계 전엔 꼭 경고하고, 비밀번호·카드번호는 묻지 마. 1단계부터 시작해."
-        : "I'm not used to this kind of site. I want to sign up for " + name + " (" + go + ") to do this: " + goal + ". " +
-          "Guide me one step at a time: say exactly which button to click, in quotes. Suggest the easiest sign-up (e.g. continue with Google). " +
-          "After each step I'll send a screenshot and you tell me the next one. Warn me clearly before any step that asks for payment or starts a paid plan. " +
-          "Never ask me for passwords or card numbers. Start with step 1 now.";
-      a.href = "https://chatgpt.com/?q=" + encodeURIComponent(q);
+    document.querySelectorAll(".aff-card").forEach(function (card) {
+      var help = card.querySelector(".aff-help"); if (!help) return;
+      var q = encodeURIComponent(request(card, help.dataset.help));
+      var set = function (ai, url) { var a = card.querySelector('.aff-ai[data-ai="' + ai + '"]'); if (a) a.href = url; };
+      set("chatgpt", "https://chatgpt.com/?q=" + q);
+      set("claude", "https://claude.ai/new?q=" + q);
+      set("pickle", "https://www.pickle.com/");
     });
   }
+  document.addEventListener("click", function (e) {
+    var help = e.target.closest(".aff-help");
+    if (help) {
+      var pick = help.parentElement.querySelector(".aff-pick");
+      var open = pick.hidden;
+      document.querySelectorAll(".aff-pick").forEach(function (p) { p.hidden = true; });
+      pick.hidden = !open;
+      return;
+    }
+    var ai = e.target.closest(".aff-ai");
+    if (ai) {
+      var card = ai.closest(".aff-card"), key = card.querySelector(".aff-help").dataset.help;
+      var text = request(card, key), kind = ai.dataset.ai;
+      if (kind === "pickle" || kind === "copy") {
+        if (kind === "copy") e.preventDefault();
+        copy(text).then(function () {
+          note(isKo() ? (kind === "pickle" ? "요청 문장을 복사했어요. 피클 앱 채팅창에 붙여 넣으세요." : "요청 문장을 복사했어요. 쓰는 AI에 붙여 넣으세요.")
+                      : (kind === "pickle" ? "Request copied. Paste it into the Pickle app." : "Request copied. Paste it into your AI."));
+        }, function () {});
+      }
+      return;
+    }
+    if (!e.target.closest(".aff-pick")) document.querySelectorAll(".aff-pick").forEach(function (p) { p.hidden = true; });
+  });
   build();
   document.addEventListener("langchange", build);
 })();

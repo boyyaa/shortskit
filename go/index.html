@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening partner site…</title>
+<script src="/js/affiliate.js"></script>
+<script>
+  (function () {
+    var key = new URLSearchParams(location.search).get("to") || "";
+    var url = (typeof AFFILIATE_LINKS !== "undefined" && AFFILIATE_LINKS[key]) || "/";
+    location.replace(url);
+  })();
+</script>
+</head><body style="background:#0b0d12;color:#ccc;font-family:sans-serif;padding:40px">
+<p>Opening the partner site… <a href="/">ShortsKit</a></p>
+<p style="font-size:13px;opacity:.7">ShortsKit may earn a commission from partner links at no extra cost to you.</p>
+</body></html>

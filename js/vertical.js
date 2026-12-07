@@ -23,12 +23,11 @@ const Vertical = (() => {
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
     if (!vw || !vh) return;
-    const z = isVertical() ? 1 : zoom;
+    const z = zoom * effectFactor();
     if (isVertical() || mode === "crop") {
       const s = Math.max(W / vw, H / vh) * z;
       const dw = vw * s, dh = vh * s;
-      const px = isVertical() ? 0.5 : posX, py = isVertical() ? 0.5 : posY;
-      ctx.drawImage(m, (W - dw) * px, (H - dh) * py, dw, dh);
+      ctx.drawImage(m, (W - dw) * posX, (H - dh) * posY, dw, dh);
     } else {
       const sb = Math.max(W / vw, H / vh);
       const bw = vw * sb, bh = vh * sb;
@@ -36,12 +35,24 @@ const Vertical = (() => {
       ctx.filter = `blur(${Math.round(W / 22)}px) brightness(0.7)`;
       ctx.drawImage(m, (W - bw) / 2, (H - bh) / 2, bw, bh);
       ctx.restore();
-      const s = Math.min(W / vw, H / vh) * zoom;
+      const s = Math.min(W / vw, H / vh) * z;
       const dw = vw * s, dh = vh * s;
       const px = dw > W ? posX : 0.5, py = dh > H ? posY : 0.5;
       ctx.drawImage(m, (W - dw) * px, (H - dh) * py, dw, dh);
     }
   }
+  // Slow zoom effect over the trimmed range: "in" goes 1 → 1.15, "out" goes 1.15 → 1.
+  function effectFactor() {
+    const fx = $("vz-effect").value;
+    if (fx === "none" || kind !== "video") return 1;
+    const v = $("vz-video");
+    if (!v.duration) return 1;
+    const { start, end } = trimRange(v);
+    const p = Math.min(1, Math.max(0, (v.currentTime - start) / Math.max(0.1, end - start)));
+    const e = p * p * (3 - 2 * p); // smooth start and stop
+    return fx === "in" ? 1 + 0.15 * e : 1.15 - 0.15 * e;
+  }
+
   function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); }
   function loop() {
     preview(); updatePlayer();
@@ -50,10 +61,10 @@ const Vertical = (() => {
   }
 
   // ---------- drag to reposition, wheel / pinch to zoom ----------
-  const canFrame = () => kind && !isVertical() && !exporting;
+  const canFrame = () => kind && !exporting;
   function drawnSize(W, H) {
     const [vw, vh] = dims();
-    const s = (mode === "crop" ? Math.max(W / vw, H / vh) : Math.min(W / vw, H / vh)) * zoom;
+    const s = (mode === "crop" || isVertical() ? Math.max(W / vw, H / vh) : Math.min(W / vw, H / vh)) * zoom;
     return [vw * s, vh * s];
   }
   function setZoom(z) {
@@ -136,29 +147,32 @@ const Vertical = (() => {
   }
   function updateFitUI() {
     const [w, h] = dims();
-    const info = $("vz-info");
+    const info = $("vz-info"), bubble = $("vz-bubble");
     if (!w) { info.hidden = true; $("vz-fit").hidden = true; return; }
     info.hidden = false;
-    if (isVertical()) {
+    $("vz-fit").hidden = false;
+    $("vz-stage").classList.add("can-frame");
+    $("vz-trim").hidden = kind !== "video";
+    $("vz-effect-row").hidden = kind !== "video";
+    const vertical = isVertical();
+    $("vz-mode").hidden = vertical;
+    $("vz-mode-hint").hidden = vertical;
+    $("vz-fit-title").textContent = t(vertical ? "vz.editTitle" : "vz.fitTitle");
+    $("vz-export-label").textContent = t(kind === "image" ? "vz.saveImage" : (vertical ? "vz.saveEdited" : "rf.export"));
+    $("vz-export-sub").textContent = kind === "image" ? "PNG · 1080 × 1920" : t("rf.exportSub");
+    if (vertical) {
       info.className = "badge ok";
       info.textContent = t("vz.isVertical");
-      $("vz-bubble").hidden = true;
-      $("vz-fit").hidden = true;
-      $("vz-stage").classList.remove("can-frame");
+      bubble.hidden = true;
     } else {
       info.className = "badge warn";
       info.textContent = tf("vz.notVertical", { r: ratioLabel(w, h) });
-      $("vz-fit").hidden = false;
-      $("vz-stage").classList.add("can-frame");
-      const bubble = $("vz-bubble");
       bubble.hidden = false;
       clearTimeout(updateFitUI.timer);
       updateFitUI.timer = setTimeout(() => { bubble.hidden = true; }, 5000);
-      $("vz-trim").hidden = kind !== "video";
-      $("vz-export-label").textContent = t(kind === "image" ? "vz.saveImage" : "rf.export");
-      $("vz-export-sub").textContent = kind === "image" ? "PNG · 1080 × 1920" : t("rf.exportSub");
     }
   }
+
 
   function setMode(m) {
     mode = m;
@@ -319,6 +333,8 @@ const Vertical = (() => {
     $("vz-zoom-in").addEventListener("click", () => setZoom(zoom + 0.1));
     $("vz-reset").addEventListener("click", () => { posX = posY = 0.5; setZoom(1); });
     ["vz-grid", "vz-boxes"].forEach(id => $(id).addEventListener("change", renderOverlay));
+    $("vz-effect").addEventListener("change", () => { const v = $("vz-video"); if (v.duration) v.currentTime = trimRange(v).start; preview(); });
+    ["vz-start", "vz-end"].forEach(id => $(id).addEventListener("change", preview));
     $("vz-strength").addEventListener("input", renderOverlay);
     $("vz-play").addEventListener("click", () => {
       if (exporting || kind !== "video") return;

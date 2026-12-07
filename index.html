@@ -14,7 +14,7 @@
   <link rel="canonical" href="https://shortskit.app/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="css/style.css?v=202612071808" />
+  <link rel="stylesheet" href="css/style.css?v=202612071813" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -68,7 +68,7 @@
           <label class="check"><input type="checkbox" id="vz-grid" /> <span class="dot grid"></span> <span data-i18n="sz.grid">Profile grid: Instagram &amp; TikTok (cut top &amp; bottom)</span></label>
 
           <div id="vz-fit" hidden>
-            <h3 data-i18n="vz.fitTitle">Make it vertical</h3>
+            <h3 id="vz-fit-title">Make it vertical</h3>
             <div class="seg seg2" id="vz-mode">
               <button class="seg-btn active" data-mode="crop" data-i18n="rf.crop">Fill &amp; crop</button>
               <button class="seg-btn" data-mode="blur" data-i18n="rf.blur">Show all + blur</button>
@@ -80,6 +80,13 @@
               <button class="btn" type="button" id="vz-zoom-in" aria-label="Zoom in">+</button>
               <button class="btn" type="button" id="vz-reset" data-i18n="vz.reset">Reset</button>
             </div>
+            <label class="range-row" id="vz-effect-row"><span data-i18n="vz.effect">Zoom effect</span>
+              <select id="vz-effect">
+                <option value="none" data-i18n="vz.fxNone">None</option>
+                <option value="in" data-i18n="vz.fxIn">Slow zoom in</option>
+                <option value="out" data-i18n="vz.fxOut">Slow zoom out</option>
+              </select>
+            </label>
             <div class="btn-col">
               <button class="btn primary" id="vz-export" disabled>
                 <span id="vz-export-label" data-i18n="rf.export">Save vertical video</span>
@@ -509,12 +516,12 @@ Dec | 100K subscribers</textarea>
   <div id="fs-layer" hidden><iframe id="fs-frame" title="Fullscreen animation" sandbox="allow-scripts"></iframe></div>
 
   <script src="js/i18n.js"></script>
-  <script src="js/util.js?v=202612071808"></script>
-  <script src="js/safezone.js?v=202612071808"></script>
-  <script src="js/overlay.js?v=202612071808"></script>
-  <script src="js/vertical.js?v=202612071808"></script>
-  <script src="js/extractor.js?v=202612071808"></script>
-  <script src="js/motion.js?v=202612071808"></script>
-  <script src="js/app.js?v=202612071808"></script>
+  <script src="js/util.js?v=202612071813"></script>
+  <script src="js/safezone.js?v=202612071813"></script>
+  <script src="js/overlay.js?v=202612071813"></script>
+  <script src="js/vertical.js?v=202612071813"></script>
+  <script src="js/extractor.js?v=202612071813"></script>
+  <script src="js/motion.js?v=202612071813"></script>
+  <script src="js/app.js?v=202612071813"></script>
 </body>
 </html>

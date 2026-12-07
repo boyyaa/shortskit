@@ -1,0 +1,91 @@
+// 1. Safe Zone Checker
+// Zone values are % of a 1080x1920 frame (approximate; apps change UI often — tweak here).
+const SAFE_ZONES = {
+  reels: [
+    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 7 },
+    { key: "zone.buttons", x: 85, y: 50, w: 15,  h: 34 },
+    { key: "zone.caption", x: 0,  y: 80, w: 100, h: 20 }
+  ],
+  shorts: [
+    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 8 },
+    { key: "zone.buttons", x: 84, y: 45, w: 16,  h: 38 },
+    { key: "zone.caption", x: 0,  y: 78, w: 100, h: 22 }
+  ],
+  tiktok: [
+    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 8 },
+    { key: "zone.buttons", x: 86, y: 40, w: 14,  h: 42 },
+    { key: "zone.caption", x: 0,  y: 80, w: 100, h: 20 }
+  ]
+};
+// 4:5 grid crop of a 9:16 frame keeps the center 1080x1350 → 285px hidden top & bottom (14.84%).
+const GRID_CUT = 14.84;
+
+const SafeZone = (() => {
+  let objectUrl = null;
+  const stage = () => document.getElementById("sz-stage");
+  const ov = () => document.getElementById("sz-overlays");
+
+  function render() {
+    const layer = ov();
+    layer.innerHTML = "";
+    const opacity = parseFloat(document.getElementById("sz-opacity").value);
+    const active = [...document.querySelectorAll(".sz-layer:checked")].map(i => i.value);
+
+    active.forEach(name => {
+      if (name === "grid") {
+        [[0, GRID_CUT], [100 - GRID_CUT, GRID_CUT]].forEach(([y, h], i) => {
+          const z = document.createElement("div");
+          z.className = "zone grid";
+          Object.assign(z.style, { left: "0", top: y + "%", width: "100%", height: h + "%",
+            background: `rgba(250,204,21,${opacity * 0.6})`, borderStyle: "none" });
+          if (i === 0) z.dataset.label = "4:5 · " + t("zone.gridcut");
+          layer.appendChild(z);
+        });
+        [GRID_CUT, 100 - GRID_CUT].forEach(y => {
+          const l = document.createElement("div");
+          l.className = "grid-line";
+          l.style.top = y + "%";
+          layer.appendChild(l);
+        });
+        return;
+      }
+      (SAFE_ZONES[name] || []).forEach(zd => {
+        const z = document.createElement("div");
+        z.className = "zone " + name;
+        Object.assign(z.style, { left: zd.x + "%", top: zd.y + "%", width: zd.w + "%", height: zd.h + "%" });
+        z.style.background = `color-mix(in srgb, currentColor ${Math.round(opacity * 100)}%, transparent)`;
+        z.dataset.label = name.toUpperCase() + " · " + t(zd.key);
+        layer.appendChild(z);
+      });
+    });
+  }
+
+  function loadFile(file) {
+    const s = stage();
+    s.querySelectorAll("video, img").forEach(el => el.remove());
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    if (!file) return;
+    objectUrl = URL.createObjectURL(file);
+    let media;
+    if (file.type.startsWith("video/")) {
+      media = document.createElement("video");
+      Object.assign(media, { src: objectUrl, controls: true, loop: true, playsInline: true, muted: true, autoplay: true });
+    } else {
+      media = document.createElement("img");
+      media.src = objectUrl;
+      media.alt = file.name;
+    }
+    s.insertBefore(media, ov());
+    s.querySelector(".empty").hidden = true;
+    document.querySelector("#sz-file").closest(".file-drop").classList.add("has-file");
+  }
+
+  function init() {
+    document.getElementById("sz-file").addEventListener("change", e => loadFile(e.target.files[0]));
+    document.querySelectorAll(".sz-layer").forEach(i => i.addEventListener("change", render));
+    document.getElementById("sz-opacity").addEventListener("input", render);
+    document.addEventListener("langchange", render);
+    render();
+  }
+  return { init };
+})();

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShortsKit – Free Tools for Shorts, Reels & TikTok Creators</title>
+  <meta name="description" content="Free browser-only tools for short-form creators: safe zone checker for Reels, Shorts and TikTok, last-frame & contact sheet extractor, and 9:16 motion graphic builder. No upload, no signup." />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">▶</span>
+      <span class="brand-name">ShortsKit</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" role="tab" data-tab="safezone" data-i18n="tab.safezone">Safe Zone</button>
+      <button class="tab" role="tab" data-tab="extractor" data-i18n="tab.extractor">Frame & Sheet</button>
+      <button class="tab" role="tab" data-tab="motion" data-i18n="tab.motion">Motion Builder</button>
+    </nav>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="ko">KO</button>
+    </div>
+  </header>
+
+  <p class="privacy-note" data-i18n="privacy">🔒 100% in your browser. Files are never uploaded.</p>
+
+  <main>
+    <!-- ============ 1. SAFE ZONE CHECKER ============ -->
+    <section class="panel active" id="panel-safezone">
+      <div class="panel-head">
+        <h1 data-i18n="sz.title">Safe Zone Checker</h1>
+        <p data-i18n="sz.desc">Preview your 9:16 video or image under Reels, Shorts and TikTok UI overlays.</p>
+      </div>
+      <div class="tool-grid">
+        <div class="controls card">
+          <label class="file-drop">
+            <input type="file" id="sz-file" accept="video/*,image/*" />
+            <span data-i18n="common.pick">Choose a video or image</span>
+          </label>
+          <h3 data-i18n="sz.layers">Overlays</h3>
+          <label class="check"><input type="checkbox" class="sz-layer" value="reels" checked /> <span class="dot reels"></span> <span data-i18n="sz.reels">Instagram Reels UI</span></label>
+          <label class="check"><input type="checkbox" class="sz-layer" value="grid" /> <span class="dot grid"></span> <span data-i18n="sz.grid">Reels 4:5 profile grid crop</span></label>
+          <label class="check"><input type="checkbox" class="sz-layer" value="shorts" /> <span class="dot shorts"></span> <span data-i18n="sz.shorts">YouTube Shorts UI</span></label>
+          <label class="check"><input type="checkbox" class="sz-layer" value="tiktok" /> <span class="dot tiktok"></span> <span data-i18n="sz.tiktok">TikTok UI</span></label>
+          <label class="range-row"><span data-i18n="sz.opacity">Overlay opacity</span>
+            <input type="range" id="sz-opacity" min="0.1" max="0.9" step="0.05" value="0.45" />
+          </label>
+          <p class="hint" data-i18n="sz.hint">Zones are approximate and vary by device and app version. Keep key text and faces inside the clear center area.</p>
+        </div>
+        <div class="stage-wrap">
+          <div class="stage916" id="sz-stage">
+            <div class="empty" data-i18n="common.empty">No file selected</div>
+            <div class="ov" id="sz-overlays"></div>
+          </div>
+        </div>
+      </div>
+      <div class="ad-slot" data-i18n="ad.label">Advertisement</div>
+      <div class="affiliate" data-aff="safezone">
+        <strong data-i18n="aff.title">Recommended AI tools</strong>
+        <div class="aff-items">
+          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Video Editor →</a>
+          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Caption Tool →</a>
+          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Voiceover →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2. LAST FRAME & SHEET ============ -->
+    <section class="panel" id="panel-extractor">
+      <div class="panel-head">
+        <h1 data-i18n="ex.title">Last Frame & Sheet Extractor</h1>
+        <p data-i18n="ex.desc">Save the last frame (or any moment) as a full-resolution PNG, or build a 4–8 frame review sheet.</p>
+      </div>
+      <div class="tool-grid">
+        <div class="controls card">
+          <label class="file-drop">
+            <input type="file" id="ex-file" accept="video/*" />
+            <span data-i18n="common.pickVideo">Choose a video</span>
+          </label>
+          <div class="btn-col">
+            <button class="btn primary" id="ex-last" disabled data-i18n="ex.last">Save last frame (PNG)</button>
+            <button class="btn" id="ex-current" disabled data-i18n="ex.current">Save frame at current time</button>
+          </div>
+          <h3 data-i18n="ex.sheet">Review sheet</h3>
+          <label class="range-row"><span data-i18n="ex.count">Frames</span>
+            <select id="ex-count">
+              <option value="4">4</option>
+              <option value="6" selected>6</option>
+              <option value="8">8</option>
+            </select>
+          </label>
+          <button class="btn primary" style="width:100%;margin-top:12px" id="ex-sheet" disabled data-i18n="ex.make">Make & download sheet</button>
+          <p class="hint" id="ex-status"></p>
+        </div>
+        <div class="stage-wrap">
+          <video id="ex-video" class="ex-video" controls playsinline muted></video>
+          <canvas id="ex-sheet-preview" class="sheet-preview" hidden></canvas>
+        </div>
+      </div>
+      <div class="ad-slot" data-i18n="ad.label">Advertisement</div>
+      <div class="affiliate" data-aff="extractor">
+        <strong data-i18n="aff.title">Recommended AI tools</strong>
+        <div class="aff-items">
+          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Thumbnail Maker →</a>
+          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Upscaler →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. MOTION BUILDER ============ -->
+    <section class="panel" id="panel-motion">
+      <div class="panel-head">
+        <h1 data-i18n="mo.title">0-Cost Motion Graphic Builder</h1>
+        <p data-i18n="mo.desc">Pick a template, type your text, and play it full-screen at 9:16 for screen recording — or download it as an HTML file.</p>
+      </div>
+      <div class="tool-grid">
+        <div class="controls card">
+          <div class="seg" id="mo-type">
+            <button class="seg-btn active" data-type="counter" data-i18n="mo.counter">Count-up</button>
+            <button class="seg-btn" data-type="bars" data-i18n="mo.bars">Bar compare</button>
+            <button class="seg-btn" data-type="timeline" data-i18n="mo.timeline">Timeline</button>
+          </div>
+
+          <div class="mo-fields" data-for="counter">
+            <label><span data-i18n="mo.label">Title</span><input id="c-title" value="Monthly views" /></label>
+            <div class="row2">
+              <label><span data-i18n="mo.from">From</span><input id="c-from" type="number" value="0" /></label>
+              <label><span data-i18n="mo.to">To</span><input id="c-to" type="number" value="1250000" /></label>
+            </div>
+            <div class="row2">
+              <label><span data-i18n="mo.prefix">Prefix</span><input id="c-prefix" value="" /></label>
+              <label><span data-i18n="mo.suffix">Suffix</span><input id="c-suffix" value="+" /></label>
+            </div>
+          </div>
+
+          <div class="mo-fields" data-for="bars" hidden>
+            <label><span data-i18n="mo.label">Title</span><input id="b-title" value="Before vs After AI" /></label>
+            <div class="row2">
+              <label><span data-i18n="mo.itemA">Item A</span><input id="b-la" value="Before" /></label>
+              <label><span data-i18n="mo.value">Value</span><input id="b-va" type="number" value="32" /></label>
+            </div>
+            <div class="row2">
+              <label><span data-i18n="mo.itemB">Item B</span><input id="b-lb" value="After" /></label>
+              <label><span data-i18n="mo.value">Value</span><input id="b-vb" type="number" value="87" /></label>
+            </div>
+            <label><span data-i18n="mo.suffix">Suffix</span><input id="b-suffix" value="%" /></label>
+          </div>
+
+          <div class="mo-fields" data-for="timeline" hidden>
+            <label><span data-i18n="mo.label">Title</span><input id="t-title" value="My channel journey" /></label>
+            <label><span data-i18n="mo.items">Items (one per line: date | text)</span>
+              <textarea id="t-items" rows="5">Jan | First upload
+Mar | 1K subscribers
+Jun | First viral Short
+Sep | Brand deal
+Dec | 100K subscribers</textarea>
+            </label>
+          </div>
+
+          <div class="row3">
+            <label><span data-i18n="mo.bg">Background</span><input type="color" id="m-bg" value="#0b0d12" /></label>
+            <label><span data-i18n="mo.text">Text</span><input type="color" id="m-fg" value="#ffffff" /></label>
+            <label><span data-i18n="mo.accent">Accent</span><input type="color" id="m-accent" value="#7c5cff" /></label>
+          </div>
+          <label class="range-row"><span data-i18n="mo.duration">Duration (s)</span>
+            <input type="number" id="m-dur" min="1" max="20" step="0.5" value="3" />
+          </label>
+
+          <div class="btn-col">
+            <button class="btn" id="mo-replay" data-i18n="mo.replay">Replay preview</button>
+            <button class="btn primary" id="mo-full" data-i18n="mo.full">Play full-screen</button>
+            <button class="btn" id="mo-download" data-i18n="mo.download">Download HTML</button>
+          </div>
+          <p class="hint" data-i18n="mo.hint">Tip: start your screen recorder, click “Play full-screen”, then click the screen to replay.</p>
+        </div>
+        <div class="stage-wrap">
+          <div class="stage916 motion-stage">
+            <iframe id="mo-frame" title="Motion preview" sandbox="allow-scripts"></iframe>
+          </div>
+        </div>
+      </div>
+      <div class="ad-slot" data-i18n="ad.label">Advertisement</div>
+      <div class="affiliate" data-aff="motion">
+        <strong data-i18n="aff.title">Recommended AI tools</strong>
+        <div class="aff-items">
+          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">Screen Recorder →</a>
+          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Script Writer →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© ShortsKit</span>
+    <span data-i18n="footer.note">Free tools for short-form creators. Some links are affiliate links.</span>
+  </footer>
+
+  <!-- Fullscreen player for motion graphics -->
+  <div id="fs-layer" hidden><iframe id="fs-frame" title="Fullscreen motion" sandbox="allow-scripts"></iframe></div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/safezone.js"></script>
+  <script src="js/extractor.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

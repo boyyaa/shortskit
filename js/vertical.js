@@ -547,6 +547,7 @@ const Vertical = (() => {
 
   // ---------- clips (split one video into several files) ----------
   const clips = []; // { start, end }
+  let clipMode = "split"; // "split" = one file per clip, "join" = one file with all clips in order
 
   function fmtClip(sec) { const m = Math.floor(sec / 60); return `${m}:${(sec % 60).toFixed(1).padStart(4, "0")}`; }
 
@@ -564,6 +565,7 @@ const Vertical = (() => {
       list.appendChild(li);
     });
     $("vz-clips-empty").hidden = clips.length > 0;
+    $("vz-clip-mode-row").hidden = clips.length < 2;
     // timeline
     const bar = $("vz-timeline");
     bar.querySelectorAll(".tl-clip").forEach(n => n.remove());
@@ -612,7 +614,11 @@ const Vertical = (() => {
 
   function updateExportLabel() {
     if (kind !== "video") return;
-    if (clips.length) {
+    if (clips.length >= 2 && clipMode === "join") {
+      const total = clips.reduce((s, c) => s + (c.end - c.start), 0);
+      $("vz-export-label").textContent = tf("clip.joinN", { n: clips.length });
+      $("vz-export-sub").textContent = tf("clip.joinNSub", { s: total.toFixed(1) });
+    } else if (clips.length) {
       $("vz-export-label").textContent = tf("clip.saveN", { n: clips.length });
       $("vz-export-sub").textContent = t("clip.saveNSub");
     } else {
@@ -621,11 +627,9 @@ const Vertical = (() => {
     }
   }
 
-  // Record one [start, end] range of the video through the canvas. Returns a Blob.
-  async function recordRange(v, ctx, out, W, H, mime, start, end, onProgress) {
-    v.pause();
-    v.currentTime = start;
-    await new Promise(r => v.addEventListener("seeked", r, { once: true }));
+  // Record one or more [start, end] ranges into ONE file. Between ranges the recorder is
+  // paused while we jump, so the jumps don't appear in the video. Returns a Blob.
+  async function recordRanges(v, ctx, out, W, H, mime, ranges, onProgress) {
     let stream = out.captureStream(0);
     let vtrack = stream.getVideoTracks()[0];
     const manual = vtrack && typeof vtrack.requestFrame === "function";
@@ -636,30 +640,38 @@ const Vertical = (() => {
     const chunks = [];
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise(r => { rec.onstop = r; });
-    rec.start(500);
-    frameTime = start;
-    drawFrame(ctx, W, H);
-    if (manual) vtrack.requestFrame();
-    await v.play();
-    await new Promise(resolve => {
-      let lastUi = 0;
-      const draw = mediaTime => {
-        frameTime = mediaTime;
-        drawFrame(ctx, W, H);
-        if (manual) vtrack.requestFrame();
-        const nowMs = performance.now();
-        if (nowMs - lastUi > 120) { lastUi = nowMs; preview(); updateTimelineHead(); onProgress((mediaTime - start) / (end - start)); }
-        return mediaTime >= end - 0.02 || v.ended;
-      };
-      if (hasRVFC) {
-        const onFrame = (now, meta) => { if (draw(meta.mediaTime)) resolve(); else v.requestVideoFrameCallback(onFrame); };
-        v.requestVideoFrameCallback(onFrame);
-        v.addEventListener("ended", resolve, { once: true });
-      } else {
-        const tick = () => { if (draw(v.currentTime)) resolve(); else requestAnimationFrame(tick); };
-        tick();
-      }
-    });
+
+    for (let k = 0; k < ranges.length; k++) {
+      const { start, end } = ranges[k];
+      v.pause();
+      if (rec.state === "recording") rec.pause();
+      v.currentTime = start;
+      await new Promise(r => v.addEventListener("seeked", r, { once: true }));
+      frameTime = start;
+      drawFrame(ctx, W, H);
+      if (rec.state === "inactive") rec.start(500); else rec.resume();
+      if (manual) vtrack.requestFrame();
+      await v.play();
+      await new Promise(resolve => {
+        let lastUi = 0;
+        const draw = mediaTime => {
+          frameTime = mediaTime;
+          drawFrame(ctx, W, H);
+          if (manual) vtrack.requestFrame();
+          const nowMs = performance.now();
+          if (nowMs - lastUi > 120) { lastUi = nowMs; preview(); updateTimelineHead(); onProgress(k, (mediaTime - start) / (end - start)); }
+          return mediaTime >= end - 0.02 || v.ended;
+        };
+        if (hasRVFC) {
+          const onFrame = (now, meta) => { if (draw(meta.mediaTime)) resolve(); else v.requestVideoFrameCallback(onFrame); };
+          v.requestVideoFrameCallback(onFrame);
+          v.addEventListener("ended", resolve, { once: true });
+        } else {
+          const tick = () => { if (draw(v.currentTime)) resolve(); else requestAnimationFrame(tick); };
+          tick();
+        }
+      });
+    }
     frameTime = null;
     v.pause();
     rec.stop();
@@ -703,22 +715,29 @@ const Vertical = (() => {
     if (audioCtx) audioSource.disconnect(audioCtx.destination); // silent while saving
     v.muted = false;
 
-    let done = 0;
-    for (let i = 0; i < ranges.length; i++) {
-      const r = ranges[i];
-      const blob = await recordRange(v, ctx, out, W, H, mime, r.start, r.end, frac => {
-        const p = Math.min(100, Math.round(((done + frac * (r.end - r.start)) / total) * 100));
-        status.textContent = ranges.length > 1 ? tf("clip.saving", { i: i + 1, n: ranges.length, p }) : tf("rf.saving", { p });
-        $("vz-progress").firstElementChild.style.width = p + "%";
-      });
-      done += r.end - r.start;
-      const name = ranges.length > 1 ? `${fileName}_clip${i + 1}.${ext}` : `${fileName}_vertical_${W}x${H}.${ext}`;
-      downloadBlob(blob, name);
+    const join = ranges.length > 1 && clipMode === "join";
+    const lens = ranges.map(r => r.end - r.start);
+    const before = i => lens.slice(0, i).reduce((a, b) => a + b, 0);
+    const showProgress = (i, frac, label) => {
+      const p = Math.min(100, Math.round(((before(i) + frac * lens[i]) / total) * 100));
+      status.textContent = label(p);
+      $("vz-progress").firstElementChild.style.width = p + "%";
+    };
+    if (join) {
+      const blob = await recordRanges(v, ctx, out, W, H, mime, ranges, (k, frac) => showProgress(k, frac, p => tf("rf.saving", { p })));
+      downloadBlob(blob, `${fileName}_highlight_${ranges.length}clips.${ext}`);
+    } else {
+      for (let i = 0; i < ranges.length; i++) {
+        const blob = await recordRanges(v, ctx, out, W, H, mime, [ranges[i]], (k, frac) =>
+          showProgress(i, frac, p => ranges.length > 1 ? tf("clip.saving", { i: i + 1, n: ranges.length, p }) : tf("rf.saving", { p })));
+        const name = ranges.length > 1 ? `${fileName}_clip${i + 1}.${ext}` : `${fileName}_vertical_${W}x${H}.${ext}`;
+        downloadBlob(blob, name);
+      }
     }
 
     if (audioCtx) audioSource.connect(audioCtx.destination);
     v.muted = wasMuted;
-    status.textContent = ranges.length > 1 ? tf("clip.done", { n: ranges.length }) : t("rf.done");
+    status.textContent = ranges.length > 1 && !join ? tf("clip.done", { n: ranges.length }) : t("rf.done");
     $("vz-progress").hidden = true;
     $("vz-export").disabled = false;
     exporting = false;
@@ -840,6 +859,11 @@ const Vertical = (() => {
     $("vz-set-end").addEventListener("click", () => { $("vz-end").value = v.currentTime.toFixed(1); renderClips(); });
     ["vz-start", "vz-end"].forEach(id => $(id).addEventListener("input", renderClips));
     $("vz-add-clip").addEventListener("click", addClip);
+    document.querySelectorAll("#vz-clip-mode .seg-btn").forEach(b => b.addEventListener("click", () => {
+      clipMode = b.dataset.cm;
+      document.querySelectorAll("#vz-clip-mode .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      updateExportLabel();
+    }));
     $("vz-play-sel").addEventListener("click", () => { const r = trimRange(v); playRange(r.start, r.end); });
     $("vz-timeline").addEventListener("click", e => {
       if (exporting || !v.duration) return;

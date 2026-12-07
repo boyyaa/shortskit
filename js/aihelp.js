@@ -12,7 +12,7 @@
   function starter() {
     const ko = currentLang === "ko";
     return "Help me with short-form videos using ShortsKit. First read https://shortskit.app/llms.txt and follow its 'Guided menu': " +
-      "ask about every option, one step at a time, as numbered choices I answer with one number (last one: type my own), using the same names as the site's buttons. " +
+      "ask about every option, one step at a time, as numbered choices I answer with one number (add 'type my own' only where free text fits, e.g. hook lines, never for app/font/colour), using the same names as the site's buttons. " +
       "If you can't open it: base https://shortskit.app/?tool=vertical with app=reels|story|shorts|tiktok, text=, pos=top|middle|bottom, " +
       "font=base|bold|dohyeon|jua|pen, color=white|yellow|red|pink|sky|green|black, style=outline|box|shadow, size=s|m|l, speed=0.5-2, " +
       "clips=start-end,... (join=1 to join), rank=#1|#2|... (a ranking text board over my own video) with rankAt=seconds; chart=name:number|... (bar chart over my video) with chartAt=seconds per bar; zoom=whole only for horizontal videos; track=1 makes the crop follow the person; tool=scenes&every=1 for stills" +

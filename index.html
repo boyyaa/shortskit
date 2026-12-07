@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612080050" />
+  <link rel="stylesheet" href="css/style.css?v=202612080100" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -708,6 +708,11 @@
       <button type="button" class="ai-x" id="ai-close" aria-label="Close">✕</button>
       <h2 id="ai-title" data-i18n="ai.title">🤖 Let your AI set things up for you</h2>
       <p data-i18n="ai.desc">Paste this into ChatGPT, Claude, Gemini or any AI assistant once. After that, just say what you want (e.g. "make it vertical for TikTok with this hook on top") and it will give you a ShortsKit link with everything already set. Open it, drop your video, save.</p>
+      <div class="ai-launch">
+        <a class="ai-launch-btn" id="ai-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener"><b>ChatGPT</b><span data-i18n="ai.launch">Start here →</span></a>
+        <a class="ai-launch-btn" id="ai-claude" href="https://claude.ai/new" target="_blank" rel="noopener"><b>Claude</b><span data-i18n="ai.launch">Start here →</span></a>
+      </div>
+      <p class="ai-or" data-i18n="ai.or">Using Gemini or another AI? Copy this and paste it in once:</p>
       <textarea class="ai-prompt g-en" lang="en" readonly rows="12">From now on, when I ask for help with a short-form video, give me a ShortsKit link that opens with my settings already applied. Base: https://shortskit.app/ — add settings after "?" joined by "&" and URL-encode text.
 
 Tool 1 – check & make vertical (tool=vertical):
@@ -744,16 +749,16 @@ app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) 
     </div>
   </div>
 
-  <script src="js/i18n.js?v=202612080050"></script>
-  <script src="js/util.js?v=202612080050"></script>
-  <script src="js/safezone.js?v=202612080050"></script>
-  <script src="js/overlay.js?v=202612080050"></script>
-  <script src="js/encoder.js?v=202612080050"></script>
-  <script src="js/vertical.js?v=202612080050"></script>
-  <script src="js/extractor.js?v=202612080050"></script>
-  <script src="js/app.js?v=202612080050"></script>
-  <script src="js/presets.js?v=202612080050"></script>
-  <script src="js/aihelp.js?v=202612080050"></script>
-  <script src="js/affiliate.js?v=202612080050"></script>
+  <script src="js/i18n.js?v=202612080100"></script>
+  <script src="js/util.js?v=202612080100"></script>
+  <script src="js/safezone.js?v=202612080100"></script>
+  <script src="js/overlay.js?v=202612080100"></script>
+  <script src="js/encoder.js?v=202612080100"></script>
+  <script src="js/vertical.js?v=202612080100"></script>
+  <script src="js/extractor.js?v=202612080100"></script>
+  <script src="js/app.js?v=202612080100"></script>
+  <script src="js/presets.js?v=202612080100"></script>
+  <script src="js/aihelp.js?v=202612080100"></script>
+  <script src="js/affiliate.js?v=202612080100"></script>
 </body>
 </html>

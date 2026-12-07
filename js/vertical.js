@@ -17,6 +17,15 @@ const Vertical = (() => {
   const isVertical = () => { const [w, h] = dims(); return w && h && Math.abs(w / h - 9 / 16) < 0.02; };
 
   // ---------- drawing ----------
+  function blurredBackground(ctx, m, vw, vh, W, H) {
+    const sb = Math.max(W / vw, H / vh);
+    const bw = vw * sb, bh = vh * sb;
+    ctx.save();
+    ctx.filter = `blur(${Math.round(W / 22)}px) brightness(0.7)`;
+    ctx.drawImage(m, (W - bw) / 2, (H - bh) / 2, bw, bh);
+    ctx.restore();
+  }
+
   function drawFrame(ctx, W, H) {
     const m = media();
     const [vw, vh] = dims();
@@ -27,17 +36,13 @@ const Vertical = (() => {
     if (isVertical() || mode === "crop") {
       const s = Math.max(W / vw, H / vh) * z;
       const dw = vw * s, dh = vh * s;
+      if (dw < W - 0.5 || dh < H - 0.5) blurredBackground(ctx, m, vw, vh, W, H); // zoomed out below "fill"
       ctx.drawImage(m, (W - dw) * posX, (H - dh) * posY, dw, dh);
     } else {
-      const sb = Math.max(W / vw, H / vh);
-      const bw = vw * sb, bh = vh * sb;
-      ctx.save();
-      ctx.filter = `blur(${Math.round(W / 22)}px) brightness(0.7)`;
-      ctx.drawImage(m, (W - bw) / 2, (H - bh) / 2, bw, bh);
-      ctx.restore();
+      blurredBackground(ctx, m, vw, vh, W, H);
       const s = Math.min(W / vw, H / vh) * z;
       const dw = vw * s, dh = vh * s;
-      const px = dw > W ? posX : 0.5, py = dh > H ? posY : 0.5;
+      const px = Math.abs(dw - W) > 0.5 ? posX : 0.5, py = Math.abs(dh - H) > 0.5 ? posY : 0.5;
       ctx.drawImage(m, (W - dw) * px, (H - dh) * py, dw, dh);
     }
   }
@@ -68,7 +73,7 @@ const Vertical = (() => {
     return [vw * s, vh * s];
   }
   function setZoom(z) {
-    zoom = Math.min(3, Math.max(1, z));
+    zoom = Math.min(3, Math.max(0.5, z));
     $("vz-zoom-label").textContent = Math.round(zoom * 100) + "%";
     preview();
   }
@@ -100,8 +105,9 @@ const Vertical = (() => {
       const W = c.width, H = c.height, k = W / c.getBoundingClientRect().width;
       const [dw, dh] = drawnSize(W, H);
       // Moving the pointer right moves the picture right.
-      if (dw > W + 0.5) posX = Math.min(1, Math.max(0, start.px + ((e.clientX - start.x) * k) / (W - dw)));
-      if (dh > H + 0.5) posY = Math.min(1, Math.max(0, start.py + ((e.clientY - start.y) * k) / (H - dh)));
+      // Works both when the picture overflows (zoomed in) and when it's smaller (zoomed out).
+      if (Math.abs(W - dw) > 0.5) posX = Math.min(1, Math.max(0, start.px + ((e.clientX - start.x) * k) / (W - dw)));
+      if (Math.abs(H - dh) > 0.5) posY = Math.min(1, Math.max(0, start.py + ((e.clientY - start.y) * k) / (H - dh)));
       preview();
     });
     const end = e => {

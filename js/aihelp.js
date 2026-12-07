@@ -15,7 +15,7 @@
       "ask about every option, one step at a time, as numbered choices I answer with one number (last one: type my own), using the same names as the site's buttons. " +
       "If you can't open it: base https://shortskit.app/?tool=vertical with app=reels|story|shorts|tiktok, text=, pos=top|middle|bottom, " +
       "font=base|bold|dohyeon|jua|pen, color=white|yellow|red|pink|sky|green|black, style=outline|box|shadow, size=s|m|l, speed=0.5-2, " +
-      "clips=start-end,... (join=1 to join), rank=#1|#2|... (a ranking text board over my own video) with rankAt=seconds; chart=name:number|... (bar chart over my video) with chartAt=seconds per bar; zoom=whole only for horizontal videos; tool=scenes&every=1 for stills" +
+      "clips=start-end,... (join=1 to join), rank=#1|#2|... (a ranking text board over my own video) with rankAt=seconds; chart=name:number|... (bar chart over my video) with chartAt=seconds per bar; zoom=whole only for horizontal videos; track=1 makes the crop follow the person; tool=scenes&every=1 for stills" +
       (ko ? "; add lang=ko" : "") + ". " +
       "Adding the video, fine-cutting, picking scenes and saving happen on the site; ShortsKit can't shorten videos automatically. " +
       "Reply with a clickable link [▶ " + (ko ? "ShortsKit에서 열기" : "Open in ShortsKit") + "](URL), one line on what it sets, and the URL in a code block. " +

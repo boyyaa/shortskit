@@ -19,7 +19,7 @@
 
   if (tool === "safezone") {
     const p = {};
-    ["app", "grid", "mode", "fill", "text", "pos", "style", "font", "color", "size", "speed", "zoom", "clips", "join", "rank", "rankTitle", "rankAt", "rankGap", "rankFrom", "rankPos", "chart", "chartTitle", "chartAt", "chartPos"].forEach(k => { if (q.has(k)) p[k] = get(k); });
+    ["app", "grid", "mode", "fill", "text", "pos", "style", "font", "color", "size", "speed", "zoom", "clips", "join", "rank", "rankTitle", "rankAt", "rankGap", "rankFrom", "rankPos", "chart", "chartTitle", "chartAt", "chartPos", "track"].forEach(k => { if (q.has(k)) p[k] = get(k); });
     if (p.app) p.app = p.app.toLowerCase().replace("instagram", "reels").replace("youtube", "shorts");
     Vertical.applyPreset(p);
     if (p.app) notes.push(label("p." + p.app, p.app));

@@ -710,3 +710,11 @@ html[lang="en"] .ai-launch-btn span::before { content: ""; }
 /* Pickle is a phone app: only offer it on touch devices */
 html:not(.touch) .only-touch { display: none !important; }
 html:not(.touch) .aff-pick .aff-ai[data-ai="copy"] { grid-column: 1 / -1; }
+
+/* ---------- v2.7: follow the person ---------- */
+.track-box { display: grid; gap: 8px; margin-top: 10px; padding: 12px; border-radius: 12px; background: rgba(124,92,255,.08); border: 1px solid rgba(124,92,255,.35); }
+.track-box[hidden] { display: none; }
+.track-box .btn { width: 100%; }
+.track-box .hint { margin: 0; }
+.tr-actions { display: flex; gap: 8px; }
+.tr-actions:has(> :not([hidden])) { margin-top: 2px; }

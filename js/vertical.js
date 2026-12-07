@@ -579,7 +579,8 @@ const Vertical = (() => {
     if (isVertical() || mode === "crop") {
       const s = Math.max(W / vw, H / vh) * z;
       const dw = vw * s, dh = vh * s;
-      drawPicture(ctx, m, vw, vh, W, H, (W - dw) * posX, (H - dh) * posY, dw, dh);
+      const tx = trackPosX(W, dw);
+      drawPicture(ctx, m, vw, vh, W, H, (W - dw) * (tx != null ? tx : posX), (H - dh) * posY, dw, dh);
     } else {
       const s = Math.min(W / vw, H / vh) * z;
       const dw = vw * s, dh = vh * s;
@@ -682,7 +683,10 @@ const Vertical = (() => {
       const [dw, dh] = drawnSize(W, H);
       // Moving the pointer right moves the picture right.
       // Works both when the picture overflows (zoomed in) and when it's smaller (zoomed out).
-      if (Math.abs(W - dw) > 0.5) posX = Math.min(1, Math.max(0, start.px + ((e.clientX - start.x) * k) / (W - dw)));
+      if (Math.abs(W - dw) > 0.5) {
+        if (track && Math.abs(e.clientX - start.x) > 6) { const tx = trackPosX(W, dw); if (tx != null) start.px = tx; stopTrack("tr.manualOff"); }
+        posX = Math.min(1, Math.max(0, start.px + ((e.clientX - start.x) * k) / (W - dw)));
+      }
       if (Math.abs(H - dh) > 0.5) posY = Math.min(1, Math.max(0, start.py + ((e.clientY - start.y) * k) / (H - dh)));
       preview();
     });
@@ -744,6 +748,7 @@ const Vertical = (() => {
     if (!loaded) { bubble.hidden = true; updateSummaries(); return; }
     const vertical = isVertical();
     $("sec-fit").hidden = vertical;
+    updateTrackUI();
     $("vz-trim").hidden = kind !== "video";
     $("vz-export-label").textContent = t(kind === "image" ? "vz.saveImage" : (vertical ? "vz.saveEdited" : "rf.export"));
     $("vz-export-sub").textContent = kind === "image" ? "PNG" : t("rf.exportSub");
@@ -766,7 +771,7 @@ const Vertical = (() => {
   // Each folded section shows its current value, so people rarely need to open it.
   function updateSummaries() {
     $("sum-app").textContent = t("p." + platform) + ($("vz-grid").checked ? " · " + t("sum.grid") : "");
-    $("sum-fit").textContent = t(mode === "crop" ? "rf.crop" : "rf.blur");
+    $("sum-fit").textContent = t(mode === "crop" ? "rf.crop" : "rf.blur") + (track && mode === "crop" ? " · 🎯" : "");
     $("sum-zoom").textContent = Math.round(zoom * 100) + "%";
     const tv = textValue().replace(/\s+/g, " ");
     $("sum-text").textContent = tv ? (tv.length > 8 ? tv.slice(0, 8) + "…" : tv) : t("sum.none");
@@ -781,6 +786,7 @@ const Vertical = (() => {
 
   function removeMedia() {
     if (exporting) return;
+    track = null; trackBusy = 0; if ($("tr-status")) { $("tr-status").hidden = true; $("tr-progress").hidden = true; }
     const v = $("vz-video");
     v.pause();
     document.querySelector("#vz-file").closest(".file-drop").classList.remove("has-file");
@@ -803,6 +809,67 @@ const Vertical = (() => {
 
 
 
+  // ---------- 🎯 follow the person (auto reframe) ----------
+  let track = null, trackBusy = 0; // trackBusy: run id, 0 = idle
+  function trackTime() { return frameTime != null ? frameTime : $("vz-video").currentTime; }
+  function trackPosX(W, dw) {
+    if (!track || kind !== "video" || dw <= W + 0.5) return null;
+    const f = Reframe.at(track, trackTime());
+    return f == null ? null : clamp01((W / 2 - dw * f) / (W - dw));
+  }
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  function setTrackStatus(key, vars) {
+    const st = $("tr-status"); st.hidden = !key; if (key) st.textContent = tf(key, vars || {});
+  }
+  function updateTrackUI() {
+    const box = $("tr-box"); if (!box) return;
+    const show = kind === "video" && !isVertical() && mode === "crop";
+    box.hidden = !show;
+    $("tr-run").hidden = !!track || !!trackBusy;
+    $("tr-off").hidden = !track;
+    $("tr-cancel").hidden = !trackBusy;
+  }
+  function stopTrack(msgKey) {
+    track = null; trackBusy = 0;
+    $("tr-progress").hidden = true;
+    setTrackStatus(msgKey || null);
+    updateTrackUI(); preview(); updateSummaries();
+  }
+  async function runTrack() {
+    const v = $("vz-video");
+    if (trackBusy || exporting || kind !== "video" || !v.duration) return;
+    const id = trackBusy = Date.now();
+    updateTrackUI();
+    const pr = $("tr-progress");
+    pr.hidden = false; pr.firstElementChild.style.width = "0%";
+    setTrackStatus("tr.loading");
+    try {
+      await Reframe.loadDetector();
+      if (trackBusy !== id) return;
+      const res = await Reframe.analyze(objectUrl, v.duration, p => {
+        if (trackBusy !== id) return;
+        pr.firstElementChild.style.width = Math.round(p * 100) + "%";
+        setTrackStatus("tr.working", { p: Math.round(p * 100) });
+      }, () => trackBusy !== id);
+      if (trackBusy !== id) return;
+      const found = res.scenes.some(sc => sc.pts.some(p => p.f != null));
+      trackBusy = 0; pr.hidden = true;
+      if (!found) { track = null; setTrackStatus("tr.none"); }
+      else { track = res; setTrackStatus("tr.done"); }
+    } catch (e) {
+      if (trackBusy !== id) return;
+      console.warn(e);
+      trackBusy = 0; pr.hidden = true; track = null;
+      setTrackStatus("tr.fail");
+    }
+    updateTrackUI(); preview(); updateSummaries();
+  }
+  function bindTrack() {
+    $("tr-run").addEventListener("click", runTrack);
+    $("tr-off").addEventListener("click", () => stopTrack("tr.offMsg"));
+    $("tr-cancel").addEventListener("click", () => stopTrack(null));
+  }
+
   function setMode(m) {
     mode = m;
     document.querySelectorAll("#vz-mode .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
@@ -810,6 +877,7 @@ const Vertical = (() => {
     hint.dataset.i18n = m === "crop" ? "rf.cropHint" : "rf.blurHint";
     hint.textContent = t(hint.dataset.i18n);
     posX = posY = 0.5;
+    updateTrackUI();
     preview();
     updateSummaries();
   }
@@ -1294,7 +1362,7 @@ const Vertical = (() => {
       if (p.chartPos) click(`#ch-pos .seg-btn[data-pos="${p.chartPos === "middle" ? "middle" : "top"}"]`);
       updateChartUI();
     }
-    pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join };
+    pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join, track: p.track };
     if (p.text || p.pos) $("sec-text").open = !!p.text; // show the text section when the link set text
     preview();
     updateSummaries();
@@ -1316,6 +1384,7 @@ const Vertical = (() => {
       if (p.join === "1" && clips.length > 1) document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]').click();
       renderClips();
     }
+    if (p.track === "1" && kind === "video" && !isVertical() && mode === "crop") { $("sec-fit").open = true; runTrack(); }
   }
 
   // ---------- loading ----------
@@ -1356,6 +1425,7 @@ const Vertical = (() => {
 
   function loadFile(file) {
     if (!file || exporting) return;
+    track = null; trackBusy = 0; if ($("tr-status")) { $("tr-status").hidden = true; $("tr-progress").hidden = true; }
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     fileName = baseName(file.name);
@@ -1392,6 +1462,7 @@ const Vertical = (() => {
     $("vz-text").addEventListener("input", () => { preview(); updateSummaries(); });
     $("vz-remove").addEventListener("click", removeMedia);
     bindRank();
+    bindTrack();
     bindChart();
     document.querySelectorAll("#vz-hook-cats button").forEach(b => b.addEventListener("click", () => {
       hookCat = b.dataset.cat;

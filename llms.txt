@@ -32,6 +32,7 @@ Things that must happen on the site itself (tell the user, don't pretend to do t
      ![1 꽉 채우기 · 2 전체 보이기](https://shortskit.app/ai/fit.png)
      (If the picture doesn't show, also give the link: https://shortskit.app/ai/fit.png)
      1 "꽉 채우기" — fills the screen, left and right get cut → `mode=crop`
+       - Then ask: "🎯 사람 따라가며 자르기" — should the frame follow the person as they move? 1 yes (people move around) `track=1` · 2 no (the frame stays where they place it). Free, runs on their device.
      2 "전체 보이기 + 흐린 배경" — the whole original shows, top and bottom are left empty → `mode=blur`
    - If 2: "빈 곳 채우기" — show this picture, then ask:
      ![1 흐린 배경 · 2 단색 배경](https://shortskit.app/ai/fill.png)
@@ -85,6 +86,7 @@ Shows the video under real Reels / Story / Shorts / TikTok screen layouts (measu
 | `speed` | `0.5`, `0.75`, `1`, `1.25`, `1.5`, `2` | Playback and export speed (pitch preserved) |
 | `clips` | `start-end,start-end` in seconds, e.g. `2-5,9-12.5` | Parts of the video to keep |
 | `join` | `1` | Join the clips into one video (default: one file per clip) |
+| `track` | `1` | With `mode=crop` on a horizontal video: finds people (on the device) and moves the vertical frame to follow them; smooth, jumps at scene cuts |
 | `chart` | `name:number` items separated by `|`, up to 7 | A bar chart drawn over the user's own video; bars sized by the numbers (10K, 1.2M, 120만 understood) |
 | `chartAt` | seconds per bar, comma-separated, e.g. `2,4.5,7` | When each bar appears (source video time); missing ones follow 2 s later |
 | `chartTitle` | text | Optional chart title |

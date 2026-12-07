@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612080620" />
+  <link rel="stylesheet" href="css/style.css?v=202612080720" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -117,6 +117,15 @@
                     <button class="seg-btn" data-mode="blur" data-i18n="rf.blur">Show all + blur</button>
                   </div>
                   <p class="hint" id="vz-mode-hint" data-i18n="rf.cropHint">Fills the screen.</p>
+                  <div class="track-box" id="tr-box" hidden>
+                    <button type="button" class="btn primary" id="tr-run"><span data-i18n="tr.run">🎯 Follow the person</span><small data-i18n="tr.runSub">Finds people in the video and keeps them in frame · runs on your device</small></button>
+                    <div class="progress" id="tr-progress" hidden><i></i></div>
+                    <p class="hint" id="tr-status" hidden></p>
+                    <div class="tr-actions">
+                      <button type="button" class="chip" id="tr-off" hidden data-i18n="tr.off">Turn off following</button>
+                      <button type="button" class="chip" id="tr-cancel" hidden data-i18n="tr.cancel">Cancel</button>
+                    </div>
+                  </div>
                 </div>
               </details>
 
@@ -839,7 +848,7 @@ Tool 2 – scenes & thumbnail (tool=scenes): every=0.5|1|2|5
 
 Example: https://shortskit.app/?tool=vertical&app=tiktok&text=Don%27t%20scroll%20past%20this%20%F0%9F%91%87&pos=top&speed=1.25
 ShortsKit can't shorten a video automatically; if I ask for that (e.g. 1 min to 17 s), say so and give https://shortskit.app/go/opusclip/ (an external AI clipping tool). Use zoom=whole only when I say my video is horizontal (a vertical video needs no zoom), and grid=1 only if I ask.
-Walk me through every option, one question at a time, as numbered choices using the same names as the site's buttons: app (+ profile-grid check) → for horizontal videos fit mode / size / fill → text (3 hook lines for my topic, position, font, colour, style, size) → ranking board → bar chart (when each bar appears) → speed → which parts to cut (single or joined). Adding the video, fine-cutting with the timeline, picking scenes and saving are done on the site.
+Walk me through every option, one question at a time, as numbered choices using the same names as the site's buttons: app (+ profile-grid check) → for horizontal videos fit mode (+ follow the person) / size / fill → text (3 hook lines for my topic, position, font, colour, style, size) → ranking board → bar chart (when each bar appears) → speed → which parts to cut (single or joined). Adding the video, fine-cutting with the timeline, picking scenes and saving are done on the site.
 Always ask with short numbered choices I can answer with one number (plus "type your own"), never open questions. Start by offering: 1 horizontal to vertical, 2 hook line on top, 3 TOP 5 ranking board on my video, 4 cut parts and join them, 5 pick a thumbnail; then one step at a time with numbered choices (app, 3 hook lines for my topic, position, speed).
 Reply format: first a clickable markdown link exactly like [▶ Open in ShortsKit](FULL_URL), then one short line on what it sets, then the full URL again in a code block so I can copy it. Never write the URL as plain text outside those two places. My video stays on my device; I'll drop it in myself.</textarea>
       <textarea class="ai-prompt g-ko" lang="ko" readonly rows="12">앞으로 내가 숏폼 영상 편집을 부탁하면, 내 설정이 미리 적용된 ShortsKit 링크를 만들어 줘. 기본 주소: https://shortskit.app/ — "?" 뒤에 설정을 "&"로 이어 붙이고, 글자는 URL 인코딩해 줘.
@@ -850,7 +859,7 @@ app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) 
 
 예시: https://shortskit.app/?tool=vertical&app=tiktok&text=%EC%9D%B4%EA%B1%B0%20%EB%AA%A8%EB%A5%B4%EB%A9%B4%20%EC%86%90%ED%95%B4%20%F0%9F%91%87&pos=top&speed=1.25
 ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(예: 1분 → 17초) 그렇다고 말하고 https://shortskit.app/go/opusclip/ (외부 AI 클립 도구)를 알려 줘. zoom=whole은 내 영상이 가로라고 했을 때만 쓰고(세로 영상은 zoom 필요 없음), grid=1은 내가 요청할 때만 넣어 줘.
-모든 옵션을 한 단계씩, 사이트 버튼과 같은 이름의 번호 선택지로 물어봐 줘: 앱(+프로필 잘림 표시) → 가로 영상이면 맞추는 방식·크기·빈 곳 채우기 → 글자(내 주제에 맞춘 첫 문장 3개, 위치 "위/가운데/아래 자막", 글꼴 "기본/굵게/깔끔/귀여운/손글씨", 색, 스타일 "기본/박스/그림자", 크기) → 순위표 → 막대 차트(막대마다 나타날 시점) → 속도 → 자를 구간(따로/이어 붙이기). 영상 넣기, 타임라인으로 세밀하게 자르기, 장면 고르기, 저장은 사이트에서 해.
+모든 옵션을 한 단계씩, 사이트 버튼과 같은 이름의 번호 선택지로 물어봐 줘: 앱(+프로필 잘림 표시) → 가로 영상이면 맞추는 방식(+사람 따라가기)·크기·빈 곳 채우기 → 글자(내 주제에 맞춘 첫 문장 3개, 위치 "위/가운데/아래 자막", 글꼴 "기본/굵게/깔끔/귀여운/손글씨", 색, 스타일 "기본/박스/그림자", 크기) → 순위표 → 막대 차트(막대마다 나타날 시점) → 속도 → 자를 구간(따로/이어 붙이기). 영상 넣기, 타임라인으로 세밀하게 자르기, 장면 고르기, 저장은 사이트에서 해.
 질문은 항상 번호로 고를 수 있는 짧은 선택지로 해 줘(마지막은 "직접 입력"). 열린 질문은 하지 마. 처음엔 1 가로 영상 세로로 바꾸기, 2 위에 첫 문장 넣기, 3 내 영상 위에 TOP 5 순위표 얹기, 4 원하는 구간 잘라 이어 붙이기, 5 썸네일 고르기 중에서 고르게 하고, 그다음 한 단계씩 번호 선택지로 물어봐 줘(앱, 내 주제에 맞춘 첫 문장 3개, 위치, 속도).
 답변 형식: 먼저 [▶ ShortsKit에서 열기](전체_주소) 모양의 클릭되는 마크다운 링크, 다음 줄에 무엇을 설정했는지 한 줄, 마지막으로 복사할 수 있게 전체 주소를 코드 블록에 한 번 더 넣어 줘. 주소를 이 두 곳 말고 일반 글자로 쓰지 마. 영상은 내 기기에 그대로 두고 내가 직접 넣을게.</textarea>
       <div class="ai-actions">
@@ -873,16 +882,17 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
     </div>
   </div>
 
-  <script src="js/i18n.js?v=202612080620"></script>
-  <script src="js/util.js?v=202612080620"></script>
-  <script src="js/safezone.js?v=202612080620"></script>
-  <script src="js/overlay.js?v=202612080620"></script>
-  <script src="js/encoder.js?v=202612080620"></script>
-  <script src="js/vertical.js?v=202612080620"></script>
-  <script src="js/extractor.js?v=202612080620"></script>
-  <script src="js/app.js?v=202612080620"></script>
-  <script src="js/presets.js?v=202612080620"></script>
-  <script src="js/aihelp.js?v=202612080620"></script>
-  <script src="js/affiliate.js?v=202612080620"></script>
+  <script src="js/i18n.js?v=202612080720"></script>
+  <script src="js/util.js?v=202612080720"></script>
+  <script src="js/safezone.js?v=202612080720"></script>
+  <script src="js/overlay.js?v=202612080720"></script>
+  <script src="js/encoder.js?v=202612080720"></script>
+  <script src="js/reframe.js?v=202612080720"></script>
+  <script src="js/vertical.js?v=202612080720"></script>
+  <script src="js/extractor.js?v=202612080720"></script>
+  <script src="js/app.js?v=202612080720"></script>
+  <script src="js/presets.js?v=202612080720"></script>
+  <script src="js/aihelp.js?v=202612080720"></script>
+  <script src="js/affiliate.js?v=202612080720"></script>
 </body>
 </html>

@@ -481,7 +481,7 @@ const Vertical = (() => {
     v.removeAttribute("src");
     v.load();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = null; kind = null; img = null; frameTime = null;
+    objectUrl = null; kind = null; img = null; frameTime = null; rulerFor = null;
     clips.length = 0; renderClips();
     posX = posY = 0.5; zoom = 1;
     $("vz-file").value = "";
@@ -580,9 +580,71 @@ const Vertical = (() => {
       });
       const { start, end } = trimRange(v);
       Object.assign($("tl-sel").style, { left: (start / v.duration) * 100 + "%", width: ((end - start) / v.duration) * 100 + "%" });
+      const short = s => (s < 60 ? s.toFixed(1) + "s" : fmtClip(s));
+      $("tl-tag-l").textContent = short(start);
+      $("tl-tag-r").textContent = short(end);
+      renderRuler(v.duration);
     }
     updateExportLabel();
     updateSummaries();
+  }
+
+  // Drag the selection's handles (or its middle) on the timeline; click elsewhere to jump.
+  function bindTimeline() {
+    const bar = $("vz-timeline"), sel = $("tl-sel"), v = $("vz-video");
+    let drag = null, seekPending = false;
+    const timeAt = x => { const r = bar.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)) * v.duration; };
+    const scrub = t => { // show the frame under the handle, at most once per frame
+      if (seekPending) return;
+      seekPending = true;
+      requestAnimationFrame(() => { v.currentTime = t; seekPending = false; });
+    };
+    sel.addEventListener("pointerdown", e => {
+      if (exporting || !v.duration) return;
+      e.stopPropagation();
+      sel.setPointerCapture(e.pointerId);
+      const { start, end } = trimRange(v);
+      drag = { what: e.target.dataset.h || "move", x0: timeAt(e.clientX), start, end };
+      v.pause();
+      sel.classList.add("dragging");
+    });
+    sel.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const t = timeAt(e.clientX), min = 0.2, dur = v.duration;
+      let { start, end } = drag;
+      if (drag.what === "l") start = Math.min(t, end - min);
+      else if (drag.what === "r") end = Math.max(t, start + min);
+      else { const d = Math.min(Math.max(t - drag.x0, -start), dur - end); start += d; end += d; }
+      start = Math.max(0, start); end = Math.min(dur, end);
+      $("vz-start").value = start.toFixed(2);
+      $("vz-end").value = end.toFixed(2);
+      renderClips();
+      scrub(drag.what === "r" ? end : start);
+    });
+    const stop = () => { if (drag) { drag = null; sel.classList.remove("dragging"); } };
+    sel.addEventListener("pointerup", stop);
+    sel.addEventListener("pointercancel", stop);
+    bar.addEventListener("pointerdown", e => {
+      if (exporting || !v.duration || e.target !== bar) return;
+      v.currentTime = timeAt(e.clientX);
+    });
+  }
+
+  // Time marks under the bar: about 5 evenly spaced, rounded to a friendly step.
+  let rulerFor = null;
+  function renderRuler(dur) {
+    if (rulerFor === dur) return;
+    rulerFor = dur;
+    const steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
+    const step = steps.find(s => dur / s <= 6) || 600;
+    const el = $("tl-ruler");
+    el.innerHTML = "";
+    for (let tt = 0; tt <= dur + 1e-6; tt += step) {
+      const m = document.createElement("span");
+      m.style.left = (tt / dur) * 100 + "%";
+      m.textContent = tt < 60 ? `${+tt.toFixed(1)}s` : `${Math.floor(tt / 60)}:${String(Math.round(tt % 60)).padStart(2, "0")}`;
+      el.appendChild(m);
+    }
   }
 
   function updateTimelineHead() {
@@ -607,8 +669,8 @@ const Vertical = (() => {
     if (end - start < 0.2) return;
     clips.push({ start, end });
     // next selection starts where this one ended
-    $("vz-start").value = end.toFixed(1);
-    $("vz-end").value = v.duration.toFixed(1);
+    $("vz-start").value = end.toFixed(2);
+    $("vz-end").value = v.duration.toFixed(2);
     renderClips();
   }
 
@@ -855,9 +917,7 @@ const Vertical = (() => {
     v.addEventListener("pause", updatePlayer);
     v.addEventListener("seeked", () => { if (!exporting) { preview(); updatePlayer(); } });
     $("vz-seek").addEventListener("input", e => { if (!exporting && v.duration) v.currentTime = (e.target.value / 1000) * v.duration; });
-    $("vz-set-start").addEventListener("click", () => { $("vz-start").value = v.currentTime.toFixed(1); renderClips(); });
-    $("vz-set-end").addEventListener("click", () => { $("vz-end").value = v.currentTime.toFixed(1); renderClips(); });
-    ["vz-start", "vz-end"].forEach(id => $(id).addEventListener("input", renderClips));
+    bindTimeline();
     $("vz-add-clip").addEventListener("click", addClip);
     document.querySelectorAll("#vz-clip-mode .seg-btn").forEach(b => b.addEventListener("click", () => {
       clipMode = b.dataset.cm;
@@ -865,11 +925,7 @@ const Vertical = (() => {
       updateExportLabel();
     }));
     $("vz-play-sel").addEventListener("click", () => { const r = trimRange(v); playRange(r.start, r.end); });
-    $("vz-timeline").addEventListener("click", e => {
-      if (exporting || !v.duration) return;
-      const r = e.currentTarget.getBoundingClientRect();
-      v.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * v.duration;
-    });
+
     v.addEventListener("timeupdate", updateTimelineHead);
     $("vz-export").addEventListener("click", exportOut);
     document.addEventListener("langchange", () => { renderOverlay(); setMode(mode); updateFitUI(); updateTextBox(); updateSummaries(); });

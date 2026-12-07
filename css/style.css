@@ -396,3 +396,27 @@ details.acc[open] { border-color: rgba(124,92,255,.55); }
 .clip-len { color: var(--muted); font-variant-numeric: tabular-nums; }
 .clip-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; font-size: 12px; }
 .clip-btn:hover { border-color: var(--accent); }
+
+/* ---------- v1.2: drag handles on the clip timeline ---------- */
+.tl-wrap { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.tl-wrap .timeline { flex: 1; margin: 0; height: 42px; touch-action: none; }
+.tl-sel { pointer-events: auto; cursor: grab; border-width: 2px; border-left-width: 0; border-right-width: 0; border-radius: 0; z-index: 2; }
+.tl-sel.dragging { cursor: grabbing; background: rgba(34,211,238,.22); }
+.tl-h { position: absolute; top: -2px; bottom: -2px; width: 12px; background: var(--accent2); cursor: ew-resize; touch-action: none; }
+.tl-h::after { content: ""; position: absolute; left: 50%; top: 30%; bottom: 30%; width: 2px; transform: translateX(-50%); background: rgba(0,0,0,.45); border-radius: 2px; }
+.tl-h-l { left: -1px; border-radius: 6px 0 0 6px; }
+.tl-h-r { right: -1px; border-radius: 0 6px 6px 0; }
+.tl-clip { z-index: 1; }
+.tl-head { z-index: 3; }
+.tl-btn { flex: none; width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 16px; cursor: pointer; }
+.tl-btn:hover { border-color: var(--accent); }
+.tl-add { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 22px; font-weight: 700; }
+.tl-info { margin: 6px 0 0; font-size: 12.5px; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.tl-wrap { margin-top: 26px; }
+.timeline { overflow: visible; }
+.tl-tag { position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700;
+  color: #0b0d12; background: var(--accent2); padding: 2px 6px; border-radius: 6px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.tl-ruler { position: relative; height: 16px; margin: 4px 96px 0 0; }
+.tl-ruler span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl-ruler span::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1px; height: 4px; background: var(--line); }
+.tl-ruler span:first-child { transform: none; }

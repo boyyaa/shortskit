@@ -10,6 +10,11 @@ const SAFE_ZONES = {
   ],
   // Measured Dec 2026 on iPhone (YouTube app) with a calibration grid video.
   // Note: on tall phones Shorts fills the height and crops ~4% off each side.
+  // Measured Dec 2026 on iPhone (Instagram Story viewer). No side crop; no right-side buttons.
+  story: [
+    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 9 },
+    { key: "zone.reply",   x: 0,  y: 93, w: 100, h: 7 }
+  ],
   shorts: [
     { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 12 },
     { key: "zone.buttons", x: 84, y: 52, w: 16,  h: 48 },
@@ -59,7 +64,7 @@ const SafeZone = (() => {
         z.className = "zone " + name;
         Object.assign(z.style, { left: zd.x + "%", top: zd.y + "%", width: zd.w + "%", height: zd.h + "%" });
         z.style.background = `color-mix(in srgb, currentColor ${Math.round(opacity * 100)}%, transparent)`;
-        z.dataset.label = ({ reels: "Reels", shorts: "Shorts", tiktok: "TikTok" })[name] + " · " + t(zd.key);
+        z.dataset.label = ({ reels: "Reels", story: "Story", shorts: "Shorts", tiktok: "TikTok" })[name] + " · " + t(zd.key);
         layer.appendChild(z);
       });
     });

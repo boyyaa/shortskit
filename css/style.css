@@ -12,6 +12,7 @@
   --grid: #facc15;
   --shorts: #ff2d2d;
   --tiktok: #22d3ee;
+  --story: #fb923c;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -184,3 +185,6 @@ html[lang="ko"] .g-en, html[lang="en"] .g-ko { display: none; }
 .guide summary { cursor: pointer; color: var(--text); font-weight: 600; }
 .guide details p { margin: 8px 0 2px; }
 .zone.grid::after { left: auto; right: 4px; top: auto; bottom: 3px; color: #111; text-shadow: none; background: var(--grid); padding: 2px 4px; border-radius: 4px; }
+
+.dot.story { background: var(--story); }
+.zone.story { color: var(--story); }

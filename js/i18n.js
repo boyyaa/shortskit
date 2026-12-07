@@ -19,6 +19,7 @@ const I18N = {
     "sz.step3": "Keep text out of the colored areas",
     "sz.layers": "Show buttons for",
     "sz.reels": "Instagram Reels",
+    "sz.story": "Instagram Story",
     "sz.shorts": "YouTube Shorts",
     "sz.tiktok": "TikTok",
     "sz.grid": "Instagram profile grid (cut top & bottom)",
@@ -29,6 +30,7 @@ const I18N = {
     "zone.caption": "Caption & username",
     "zone.buttons": "Like · comment · share",
     "zone.gridcut": "Cut off on your profile grid",
+    "zone.reply": "Reply box",
 
     "ex.title": "Screenshot any video frame in HD",
     "ex.desc": "Save the last scene — or any scene — as a full-quality image. Great for thumbnails and covers.",
@@ -110,6 +112,7 @@ const I18N = {
     "sz.step3": "색칠된 곳에 글자가 없게 하기",
     "sz.layers": "어느 앱으로 볼까요?",
     "sz.reels": "인스타그램 릴스",
+    "sz.story": "인스타그램 스토리",
     "sz.shorts": "유튜브 쇼츠",
     "sz.tiktok": "틱톡",
     "sz.grid": "인스타 프로필 화면 (위아래 잘림)",
@@ -120,6 +123,7 @@ const I18N = {
     "zone.caption": "캡션·계정 이름",
     "zone.buttons": "좋아요·댓글·공유",
     "zone.gridcut": "프로필 화면에서 잘리는 부분",
+    "zone.reply": "메시지 입력창",
 
     "ex.title": "영상 속 장면을 고화질 사진으로",
     "ex.desc": "마지막 장면이나 원하는 장면을 원본 화질 그대로 저장하세요. 썸네일·커버 만들 때 좋아요.",

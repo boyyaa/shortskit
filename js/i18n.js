@@ -38,6 +38,8 @@ const I18N = {
     "fill.blur": "Blur",
     "vz.replace": "Change",
     "vz.remove": "✕ Remove",
+    "vz.removeTitle": "Remove video",
+    "speed.note": "{r}x speed",
     "s.app": "📱 Which app screen",
     "s.fit": "↔️ Fit to vertical",
     "s.zoom": "🔍 Size & position",
@@ -225,6 +227,8 @@ const I18N = {
     "fill.blur": "흐리게",
     "vz.replace": "바꾸기",
     "vz.remove": "✕ 빼기",
+    "vz.removeTitle": "영상 빼기",
+    "speed.note": "{r}배속",
     "s.app": "📱 앱 화면 고르기",
     "s.fit": "↔️ 세로 화면에 맞추기",
     "s.zoom": "🔍 크기·위치 조절",
@@ -392,6 +396,7 @@ function applyLang(lang) {
   document.documentElement.lang = currentLang;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); el.setAttribute("aria-label", el.title); });
   document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
   document.querySelectorAll("[data-drop]").forEach(el => { el.dataset.dropLabel = "📥 " + t("common.dropHere"); });
   try { localStorage.setItem("sk_lang", currentLang); } catch (e) {}

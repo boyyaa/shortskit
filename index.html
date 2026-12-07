@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612071909" />
+  <link rel="stylesheet" href="css/style.css?v=202612071922" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -65,7 +65,6 @@
           <div class="filebar" id="vz-filebar" hidden>
             <span class="fb-name">🎬 <span id="vz-name"></span></span>
             <label class="fb-btn" for="vz-file" data-i18n="vz.replace">Change</label>
-            <button type="button" class="fb-btn fb-remove" id="vz-remove" data-i18n="vz.remove">✕ Remove</button>
           </div>
           <p class="badge" id="vz-info" hidden></p>
 
@@ -223,6 +222,7 @@
         <div class="stage-wrap">
           <div class="stage916" id="vz-stage">
             <canvas id="vz-canvas" width="720" height="1280"></canvas>
+            <button type="button" class="stage-close" id="vz-remove" hidden aria-label="Remove video" data-i18n-title="vz.removeTitle" title="Remove video">✕</button>
             <label class="empty drop-phone" id="vz-empty" for="vz-file">
               <span class="drop-ico">⬇</span>
               <b data-i18n="vz.emptyDrop">Drop your video here</b>
@@ -236,6 +236,9 @@
             <button class="btn" type="button" id="vz-play">▶</button>
             <input type="range" id="vz-seek" min="0" max="1000" step="1" value="0" />
             <span id="vz-time">0:00</span>
+            <div class="speed" id="vz-speed" aria-label="Playback speed">
+              <button type="button" data-r="0.5">0.5x</button><button type="button" data-r="0.75">0.75x</button><button type="button" class="active" data-r="1">1x</button><button type="button" data-r="1.25">1.25x</button><button type="button" data-r="1.5">1.5x</button><button type="button" data-r="2">2x</button>
+            </div>
           </div>
           <video id="vz-video" playsinline preload="auto" loop hidden></video>
         </div>
@@ -612,12 +615,12 @@ Dec | 100K subscribers</textarea>
   <div id="fs-layer" hidden><iframe id="fs-frame" title="Fullscreen animation" sandbox="allow-scripts"></iframe></div>
 
   <script src="js/i18n.js"></script>
-  <script src="js/util.js?v=202612071909"></script>
-  <script src="js/safezone.js?v=202612071909"></script>
-  <script src="js/overlay.js?v=202612071909"></script>
-  <script src="js/vertical.js?v=202612071909"></script>
-  <script src="js/extractor.js?v=202612071909"></script>
-  <script src="js/motion.js?v=202612071909"></script>
-  <script src="js/app.js?v=202612071909"></script>
+  <script src="js/util.js?v=202612071922"></script>
+  <script src="js/safezone.js?v=202612071922"></script>
+  <script src="js/overlay.js?v=202612071922"></script>
+  <script src="js/vertical.js?v=202612071922"></script>
+  <script src="js/extractor.js?v=202612071922"></script>
+  <script src="js/motion.js?v=202612071922"></script>
+  <script src="js/app.js?v=202612071922"></script>
 </body>
 </html>

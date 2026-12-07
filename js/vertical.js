@@ -345,7 +345,7 @@ const Vertical = (() => {
     const pointers = new Map();
     let start = null, pinch0 = 0, zoom0 = 1;
     stage.addEventListener("pointerdown", e => {
-      if (!canFrame()) return;
+      if (!canFrame() || e.target.closest("button, label")) return; // let buttons on the preview (✕) work
       $("vz-bubble").hidden = true;
       stage.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -436,6 +436,7 @@ const Vertical = (() => {
     $("vz-fit").hidden = !loaded;
     $("vz-drop").hidden = loaded;
     $("vz-filebar").hidden = !loaded;
+    $("vz-remove").hidden = !loaded;
     info.hidden = !loaded;
     $("vz-stage").classList.toggle("can-frame", loaded);
     if (!loaded) { bubble.hidden = true; updateSummaries(); return; }
@@ -660,6 +661,17 @@ const Vertical = (() => {
 
   // Preview only [start, end]: seek first, then play, looping inside the range.
   let range = null; // { start, end } while previewing a part
+  let speed = 1;
+  function setSpeed(r) {
+    speed = r;
+    const v = $("vz-video");
+    v.playbackRate = r;
+    v.defaultPlaybackRate = r;
+    if ("preservesPitch" in v) v.preservesPitch = true; // voices keep their pitch
+    document.querySelectorAll("#vz-speed button").forEach(b => b.classList.toggle("active", +b.dataset.r === r));
+    updateExportLabel();
+    updateSummaries();
+  }
   async function playRange(start, end) {
     const v = $("vz-video");
     if (exporting) return;
@@ -688,8 +700,8 @@ const Vertical = (() => {
     const { start, end } = trimRange(v);
     if (end - start < 0.2) return;
     clips.push({ start, end });
-    // next selection starts where this one ended
-    $("vz-start").value = end.toFixed(2);
+    // next selection spans the whole video, so both handles sit at the ends and are easy to grab
+    $("vz-start").value = "0";
     $("vz-end").value = v.duration.toFixed(2);
     renderClips();
   }
@@ -699,7 +711,7 @@ const Vertical = (() => {
     if (clips.length >= 2 && clipMode === "join") {
       const total = clips.reduce((s, c) => s + (c.end - c.start), 0);
       $("vz-export-label").textContent = tf("clip.joinN", { n: clips.length });
-      $("vz-export-sub").textContent = tf("clip.joinNSub", { s: total.toFixed(1) });
+      $("vz-export-sub").textContent = tf("clip.joinNSub", { s: (total / speed).toFixed(1) }) + (speed !== 1 ? " · " + tf("speed.note", { r: speed }) : "");
     } else if (clips.length) {
       $("vz-export-label").textContent = tf("clip.saveN", { n: clips.length });
       $("vz-export-sub").textContent = t("clip.saveNSub");
@@ -733,6 +745,7 @@ const Vertical = (() => {
       drawFrame(ctx, W, H);
       if (rec.state === "inactive") rec.start(500); else rec.resume();
       if (manual) vtrack.requestFrame();
+      v.playbackRate = speed;
       await v.play();
       await new Promise(resolve => {
         let lastUi = 0;
@@ -862,7 +875,7 @@ const Vertical = (() => {
       img = null;
       v.src = objectUrl;
       v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); clips.length = 0; renderClips(); };
-      v.onloadeddata = () => { $("vz-player").hidden = false; ready(); };
+      v.onloadeddata = () => { $("vz-player").hidden = false; setSpeed(speed); ready(); };
       v.onerror = () => { $("vz-status").textContent = t("ex.error"); };
     }
   }
@@ -941,6 +954,7 @@ const Vertical = (() => {
     $("vz-seek").addEventListener("input", e => { if (!exporting && v.duration) v.currentTime = (e.target.value / 1000) * v.duration; });
     bindTimeline();
     $("vz-add-clip").addEventListener("click", addClip);
+    document.querySelectorAll("#vz-speed button").forEach(b => b.addEventListener("click", () => setSpeed(+b.dataset.r)));
     document.querySelectorAll("#vz-clip-mode .seg-btn").forEach(b => b.addEventListener("click", () => {
       clipMode = b.dataset.cm;
       document.querySelectorAll("#vz-clip-mode .seg-btn").forEach(x => x.classList.toggle("active", x === b));

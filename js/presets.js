@@ -38,42 +38,62 @@
   }
 
   // Show the picked settings inside the video box, so the chat and the page clearly match.
-  if (tool === "safezone" && notes.length) {
+  const dropId = tool === "safezone" ? "vz-drop" : tool === "extractor" ? "ex-drop" : null;
+  if (dropId && notes.length) {
     const ref = (get("utm_source") + " " + document.referrer).toLowerCase();
     const src = /chatgpt|openai/.test(ref) ? "ChatGPT" : /claude/.test(ref) ? "Claude" : /gemini|bard/.test(ref) ? "Gemini" : "AI";
+    const ko = () => typeof currentLang !== "undefined" && currentLang === "ko";
+    const K = (ko_, en) => (ko() ? ko_ : en);
+    const COLORS = { white: ["흰색", "White"], yellow: ["노랑", "Yellow"], red: ["빨강", "Red"], pink: ["분홍", "Pink"], sky: ["하늘", "Sky"], blue: ["하늘", "Sky"], green: ["초록", "Green"], black: ["검정", "Black"] };
+    const FONTS = { base: "tx.fBase", bold: "tx.fBold", dohyeon: "tx.fDohyeon", jua: "tx.fJua", pen: "tx.fPen" };
+    const SIZES = { s: ["작게", "Small"], m: ["보통", "Medium"], l: ["크게", "Large"] };
+    const sec = n => { n = +n; return isFinite(n) ? `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}` : ""; };
     const chips = () => {
       const L = [];
-      const ko = typeof currentLang !== "undefined" && currentLang === "ko";
+      if (tool === "extractor") { if (q.has("every")) L.push("📸 " + K(`${get("every")}초마다 한 장씩`, `one every ${get("every")}s`)); return L; }
       if (q.has("app")) L.push("📱 " + label("p." + get("app").toLowerCase().replace("instagram", "reels").replace("youtube", "shorts"), get("app")));
       if (q.has("mode")) L.push("📐 " + label(get("mode") === "blur" ? "rf.blur" : "rf.crop", get("mode")));
       if (q.get("track") === "1") L.push(label("ai.track", "track"));
-      if (q.has("fill") && get("mode") === "blur") L.push(label(get("fill") === "color" ? "fill.color" : "fill.soft", get("fill")));
-      if (q.has("text")) L.push(`✏️ “${get("text").slice(0, 30)}${get("text").length > 30 ? "…" : ""}”` + (q.has("pos") ? " · " + label("tx." + get("pos"), get("pos")) : ""));
-      if (q.has("rank")) L.push("🏆 " + (ko ? "순위표 " : "Ranking ") + "TOP " + get("rank").split(/[|;]/).filter(x => x.trim()).length);
-      if (q.has("chart")) L.push("📊 " + (ko ? "막대 차트 " : "Bar chart ") + get("chart").split(/[|;]/).filter(x => x.trim()).length + (ko ? "개" : ""));
-      if (q.has("speed") && get("speed") !== "1") L.push("⏩ " + get("speed") + "x");
+      if (q.has("fill") && get("mode") === "blur") L.push("🎨 " + label(get("fill") === "color" ? "fill.color" : "fill.soft", get("fill")));
+      if (q.has("text")) {
+        L.push(`✏️ “${get("text").slice(0, 30)}${get("text").length > 30 ? "…" : ""}”`);
+        const look = [];
+        if (q.has("pos")) look.push(label("tx." + get("pos"), get("pos")));
+        if (FONTS[get("font")]) look.push(label(FONTS[get("font")], get("font")));
+        const c = COLORS[get("color").toLowerCase()]; if (c) look.push(K(c[0], c[1]));
+        if (q.has("style")) look.push(label("tx." + get("style"), get("style")));
+        const z = SIZES[get("size")]; if (z) look.push(K(z[0], z[1]));
+        if (look.length) L.push("🔤 " + look.join(" · "));
+      }
+      if (q.has("rank")) {
+        const n = get("rank").split(/[|;]/).filter(x => x.trim()).length;
+        L.push("🏆 " + (q.has("rankTitle") ? `“${get("rankTitle").slice(0, 20)}” · ` : "") + K(`순위표 ${n}개`, `ranking of ${n}`) + (q.has("rankAt") ? " · " + K(`${sec(get("rankAt"))}부터`, `from ${sec(get("rankAt"))}`) : ""));
+      }
+      if (q.has("chart")) {
+        const n = get("chart").split(/[|;]/).filter(x => x.trim()).length;
+        const at = get("chartAt").split(",").filter(x => x.trim() !== "" && isFinite(+x));
+        L.push("📊 " + (q.has("chartTitle") ? `“${get("chartTitle").slice(0, 20)}” · ` : "") + K(`막대 ${n}개`, `${n} bars`) + (at.length ? " · " + K(`${sec(at[0])}부터`, `from ${sec(at[0])}`) : ""));
+      }
+      if (q.has("speed") && get("speed") !== "1") L.push("⏩ " + K(`${get("speed")}배속`, `${get("speed")}x`));
       if (q.has("clips")) {
         const parts = get("clips").split(",").map(c => c.split("-")).filter(x => x.length === 2);
         parts.forEach(([a, b]) => L.push(tf("ai.clip", { a: +a, b: +b })));
-        if (parts.length > 1 && q.get("join") === "1") L.push(label("ai.join", "join"));
+        if (parts.length > 1) L.push("🔗 " + (q.get("join") === "1" ? label("ai.join", "join") : K("따로따로 저장", "separate files")));
       }
       return L;
     };
-    const box = document.getElementById("vz-preset");
-    const paint = () => {
-      document.getElementById("vz-preset-title").textContent = tf("ai.from", { src });
-      document.getElementById("vz-preset-list").innerHTML = chips().map(c => `<i>${c.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[m])}</i>`).join("");
-      document.getElementById("vz-preset-hint").textContent = tf("ai.hint", { src });
-    };
-    if (box) {
-      paint(); box.hidden = false; document.addEventListener("langchange", paint);
-      // Phones show the preview first, so put a tappable copy at the top as well.
-      const bar = document.getElementById("ai-banner"), top = document.createElement("label");
-      top.htmlFor = "vz-file"; top.className = "fd-preset ai-preset-top"; bar.prepend(top); bar.classList.add("has-preset");
-      const copy = () => { top.innerHTML = box.innerHTML.replace(/ id="[^"]*"/g, ""); };
-      copy(); document.addEventListener("langchange", () => setTimeout(copy));
-      document.getElementById("vz-file").addEventListener("change", () => { bar.hidden = true; });
-    }
+    const esc = x => x.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[m]);
+    const html = () => `<b>${esc(tf("ai.from", { src }))}</b><span>${chips().map(c => `<i>${esc(c)}</i>`).join("")}</span><em>${esc(tf("ai.hint", { src }))}</em>`;
+    const drop = document.getElementById(dropId);
+    const fileInput = drop.querySelector("input[type=file]");
+    const box = document.createElement("span"); box.className = "fd-preset";
+    drop.insertBefore(box, fileInput.nextSibling);
+    // Phones show the preview first, so put a tappable copy at the top as well.
+    const bar = document.getElementById("ai-banner"), top = document.createElement("label");
+    top.htmlFor = fileInput.id; top.className = "fd-preset ai-preset-top"; bar.prepend(top); bar.classList.add("has-preset");
+    const paint = () => { box.innerHTML = top.innerHTML = html(); };
+    paint(); document.addEventListener("langchange", () => setTimeout(paint));
+    fileInput.addEventListener("change", () => { if (fileInput.files.length) bar.hidden = true; });
   }
 
   // Tell people the page was set up for them.

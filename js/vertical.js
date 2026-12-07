@@ -6,6 +6,8 @@ const Vertical = (() => {
   let objectUrl = null, fileName = "video", kind = null, img = null;
   let mode = "crop", platform = "reels", exporting = false, raf = 0;
   let posX = 0.5, posY = 0.5, zoom = 1; // framing chosen by dragging / wheel
+  let frameTime = null; // media time of the frame being drawn (from requestVideoFrameCallback)
+  const hasRVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
   let audioCtx = null, audioDest = null, audioSource = null;
 
   const media = () => (kind === "image" ? img : $("vz-video"));
@@ -17,12 +19,20 @@ const Vertical = (() => {
   const isVertical = () => { const [w, h] = dims(); return w && h && Math.abs(w / h - 9 / 16) < 0.02; };
 
   // ---------- drawing ----------
+  // Blur on a tiny canvas, then scale it up: looks the same, costs a fraction of a full-size blur.
+  const bgCanvas = document.createElement("canvas");
+  bgCanvas.width = 72; bgCanvas.height = 128;
+  const bgCtx = bgCanvas.getContext("2d");
   function blurredBackground(ctx, m, vw, vh, W, H) {
-    const sb = Math.max(W / vw, H / vh);
-    const bw = vw * sb, bh = vh * sb;
+    const bW = bgCanvas.width, bH = bgCanvas.height;
+    const sb = Math.max(bW / vw, bH / vh);
+    bgCtx.filter = "blur(3px) brightness(0.7)";
+    bgCtx.drawImage(m, (bW - vw * sb) / 2, (bH - vh * sb) / 2, vw * sb, vh * sb);
+    bgCtx.filter = "none";
     ctx.save();
-    ctx.filter = `blur(${Math.round(W / 22)}px) brightness(0.7)`;
-    ctx.drawImage(m, (W - bw) / 2, (H - bh) / 2, bw, bh);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bgCanvas, -W * 0.04, -H * 0.04, W * 1.08, H * 1.08); // overscan hides soft edges
     ctx.restore();
   }
 
@@ -53,7 +63,8 @@ const Vertical = (() => {
     const v = $("vz-video");
     if (!v.duration) return 1;
     const { start, end } = trimRange(v);
-    const p = Math.min(1, Math.max(0, (v.currentTime - start) / Math.max(0.1, end - start)));
+    const now = frameTime !== null ? frameTime : v.currentTime;
+    const p = Math.min(1, Math.max(0, (now - start) / Math.max(0.1, end - start)));
     const e = p * p * (3 - 2 * p); // smooth start and stop
     return fx === "in" ? 1 + 0.15 * e : 1.15 - 0.15 * e;
   }
@@ -63,6 +74,15 @@ const Vertical = (() => {
     preview(); updatePlayer();
     const v = $("vz-video");
     if (!v.paused && !v.ended) raf = requestAnimationFrame(loop);
+  }
+  // Draw exactly once per new video frame, using that frame's own timestamp → no judder.
+  function frameLoop(now, meta) {
+    const v = $("vz-video");
+    if (exporting) return;
+    frameTime = meta.mediaTime;
+    preview(); updatePlayer();
+    if (!v.paused && !v.ended) v.requestVideoFrameCallback(frameLoop);
+    else frameTime = null;
   }
 
   // ---------- drag to reposition, wheel / pinch to zoom ----------
@@ -254,7 +274,11 @@ const Vertical = (() => {
     v.currentTime = start;
     await new Promise(r => v.addEventListener("seeked", r, { once: true }));
 
-    const stream = out.captureStream(30);
+    // With requestFrame() we push exactly one frame per drawn video frame; otherwise sample at 30fps.
+    let stream = out.captureStream(0);
+    let vtrack = stream.getVideoTracks()[0];
+    const manual = vtrack && typeof vtrack.requestFrame === "function";
+    if (!manual) { stream = out.captureStream(30); vtrack = stream.getVideoTracks()[0]; }
     const at = audioTrack(v);
     if (at) stream.addTrack(at);
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: W >= 1080 ? 10_000_000 : 6_000_000 });
@@ -265,19 +289,36 @@ const Vertical = (() => {
     if (audioCtx) audioSource.disconnect(audioCtx.destination);
     v.muted = false;
     rec.start(500);
+    frameTime = start;
+    drawFrame(ctx, W, H);
+    if (manual) vtrack.requestFrame();
     await v.play();
     await new Promise(resolve => {
-      const tick = () => {
+      let lastUi = 0;
+      const draw = mediaTime => {
+        frameTime = mediaTime;
         drawFrame(ctx, W, H);
-        preview();
-        const p = Math.min(100, Math.round(((v.currentTime - start) / (end - start)) * 100));
-        status.textContent = tf("rf.saving", { p });
-        $("vz-progress").firstElementChild.style.width = p + "%";
-        if (v.currentTime >= end - 0.02 || v.ended) return resolve();
-        requestAnimationFrame(tick);
+        if (manual) vtrack.requestFrame();
+        const nowMs = performance.now();
+        if (nowMs - lastUi > 120) { // keep the page responsive: refresh the small preview a few times a second
+          lastUi = nowMs;
+          preview();
+          const p = Math.min(100, Math.round(((mediaTime - start) / (end - start)) * 100));
+          status.textContent = tf("rf.saving", { p });
+          $("vz-progress").firstElementChild.style.width = p + "%";
+        }
+        return mediaTime >= end - 0.02 || v.ended;
       };
-      tick();
+      if (hasRVFC) {
+        const onFrame = (now, meta) => { if (draw(meta.mediaTime)) resolve(); else v.requestVideoFrameCallback(onFrame); };
+        v.requestVideoFrameCallback(onFrame);
+        v.addEventListener("ended", resolve, { once: true });
+      } else {
+        const tick = () => { if (draw(v.currentTime)) resolve(); else requestAnimationFrame(tick); };
+        tick();
+      }
     });
+    frameTime = null;
     v.pause();
     rec.stop();
     await stopped;
@@ -347,7 +388,13 @@ const Vertical = (() => {
       if (exporting || kind !== "video") return;
       if (v.paused) { audioCtx && audioCtx.resume(); v.play(); } else v.pause();
     });
-    v.addEventListener("play", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); });
+    v.addEventListener("play", () => {
+      if (exporting) return;
+      cancelAnimationFrame(raf);
+      if (hasRVFC) v.requestVideoFrameCallback(frameLoop);
+      else raf = requestAnimationFrame(loop);
+    });
+    v.addEventListener("pause", () => { frameTime = null; });
     v.addEventListener("pause", updatePlayer);
     v.addEventListener("seeked", () => { if (!exporting) { preview(); updatePlayer(); } });
     $("vz-seek").addEventListener("input", e => { if (!exporting && v.duration) v.currentTime = (e.target.value / 1000) * v.duration; });

@@ -148,6 +148,7 @@ const Vertical = (() => {
   function updateFitUI() {
     const [w, h] = dims();
     const info = $("vz-info"), bubble = $("vz-bubble");
+    $("vz-fit-ph").hidden = !!w;
     if (!w) { info.hidden = true; $("vz-fit").hidden = true; return; }
     info.hidden = false;
     $("vz-fit").hidden = false;

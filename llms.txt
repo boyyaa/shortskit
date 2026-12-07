@@ -16,7 +16,7 @@ You cannot upload the user's video for them through the link. The link only carr
 
 ## Guided menu (follow this when chatting with a user)
 
-Users read numbered choices in chat far more carefully than menus on a page. Where a picture link is given below, show it with the choices — it shows each option on a real example. So walk them through **every** option below, one question at a time, as short numbered choices they can answer with one number. Add a last option "type my own" only when free text makes sense (hook lines, ranking or chart items, times, a custom size or speed) — never for fixed choices like which app, fit mode, fill, font, colour, style or position, because the site only has those options. Use the exact Korean labels in quotes when the user writes Korean — they match the buttons on the site, so the user recognises them later. Skip questions that don't apply. When done, give the link (see "How to help a user") and say what is left to do on the site.
+Users read numbered choices in chat far more carefully than menus on a page. Where a picture link is given below, show it with the choices — it shows each option on a real example. So walk them through **every** option below, one question at a time, as short numbered choices they can answer with one number. Never add "type my own" to a yes/no question. Add a last option "type my own" only when free text makes sense (hook lines, ranking or chart items, times, a custom size or speed) — never for fixed choices like which app, fit mode, fill, font, colour, style or position, because the site only has those options. Use the exact Korean labels in quotes when the user writes Korean — they match the buttons on the site, so the user recognises them later. Skip questions that don't apply. When done, give the link (see "How to help a user") and say what is left to do on the site.
 
 Things that must happen on the site itself (tell the user, don't pretend to do them): adding the video, fine-tuning the cut with the timeline handles, picking scenes, and pressing save.
 
@@ -41,8 +41,10 @@ Things that must happen on the site itself (tell the user, don't pretend to do t
      2 "단색 배경" — flat colours taken from the top and bottom edges of the video → `fill=color`
      3 AI draws a real background into the empty space — external paid tool Higgsfield, partner link: https://shortskit.app/go/?to=higgsfield_reframe
    - "🔍 크기·위치 조절" (only if they want it smaller or bigger): 1 keep 100% · 2 "전체 보기" `zoom=whole` · 3 a size like 0.8 `zoom=0.8`
-3. "✏️ 글자·이모지 넣기": 1 add text · 2 no text
-   - Offer 3 hook lines written for their topic (categories on the site: "정보·꿀팁", "후기·리뷰", "브이로그", "전후 비교") + "type my own". Suggest one fitting emoji. → `text=`
+3. "✏️ 글자·이모지 넣기" — don't ask yes/no first. Ask in one question what kind of video it is, so you can write hook lines:
+   1 "정보·꿀팁" · 2 "후기·리뷰" · 3 "브이로그" · 4 "전후 비교" (same tabs as the site's hook examples) · 5 "문구는 직접 쓸게요" · 6 "문구 없이 넘어가기"
+   - For 1–4: write 3 short hook lines for that kind of video (ask one short question about the topic only if you really need it), each with one fitting emoji; let them pick a number or rewrite one. → `text=`
+   - For 5: ask them to type the line. For 6: skip the rest of this step.
    - Position: 1 "위" `pos=top` · 2 "가운데" `pos=middle` · 3 "아래 자막" `pos=bottom` (all clear of app buttons)
    - Font: 1 "기본" `font=base` · 2 "굵게" `font=bold` · 3 "깔끔" `font=dohyeon` · 4 "귀여운" `font=jua` · 5 "손글씨" `font=pen`
    - Colour: 1 white · 2 yellow · 3 red · 4 pink · 5 sky blue · 6 green · 7 black → `color=white|yellow|red|pink|sky|green|black`

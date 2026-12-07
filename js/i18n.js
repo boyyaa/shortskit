@@ -125,6 +125,7 @@ const I18N = {
     "mo.download": "Save as a web file (HTML)",
     "mo.downloadSub": "Open it later to play again, even offline",
 
+    "guide.toggle": "📖 How to use & FAQ",
     "ad.label": "Advertisement",
     "aff.title": "Recommended AI tools",
     "footer.about": "About",
@@ -257,6 +258,7 @@ const I18N = {
     "mo.download": "웹 파일(HTML)로 저장",
     "mo.downloadSub": "나중에 열어서 다시 재생할 수 있어요 (인터넷 없이도)",
 
+    "guide.toggle": "📖 사용법·자주 묻는 질문",
     "ad.label": "광고",
     "aff.title": "추천 AI 툴",
     "footer.about": "소개",

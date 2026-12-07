@@ -284,3 +284,18 @@ html[lang="ko"] .g-en, html[lang="en"] .g-ko { display: none; }
 .mk-btn .mk-ico, .mk-audio { width: 6.4cqw; height: 6.4cqw; }
 .mk-avatar.mk-big { width: 9.5cqw; height: 9.5cqw; }
 #panel-safezone .stage-wrap { flex-direction: column; align-items: center; }
+
+/* ---------- v0.7: guide folded behind one button ---------- */
+.guide-wrap > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-weight: 600; font-size: 14px; }
+.guide-wrap > summary::-webkit-details-marker { display: none; }
+.guide-wrap > summary::after { content: "▾"; color: var(--muted); transition: transform .2s; }
+.guide-wrap[open] > summary::after { transform: rotate(180deg); }
+.guide-wrap > summary:hover { border-color: var(--accent); }
+.guide-wrap[open] > summary { margin-bottom: 18px; }
+.guide { text-align: left; }
+.guide > .guide-wrap { text-align: left; }
+section.guide { display: flex; flex-direction: column; align-items: center; }
+section.guide .guide-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; }
+section.guide .guide-wrap > div { width: 100%; }
+.guide details.guide-wrap { background: none; border: 0; padding: 0; margin: 0; }

@@ -57,3 +57,27 @@
   set();
   if (window.ResizeObserver) new ResizeObserver(set).observe(bar); else window.addEventListener("resize", set);
 })();
+
+// Mobile: while typing, shrink the pinned preview so the field stays visible above the keyboard.
+(() => {
+  const small = () => window.matchMedia("(max-width: 820px)").matches;
+  const isField = el => el && el.matches && el.matches("input[type=text], input:not([type]), textarea") && el.closest(".controls");
+  let timer = null;
+  document.addEventListener("focusin", e => {
+    if (!small() || !isField(e.target)) return;
+    clearTimeout(timer);
+    document.body.classList.add("typing");
+    const el = e.target;
+    // Put the field right under the pinned preview (the keyboard covers the lower half).
+    setTimeout(() => {
+      const pin = document.querySelector("#panel-safezone .stage-wrap");
+      const pinBottom = pin && getComputedStyle(pin).position === "sticky" ? pin.getBoundingClientRect().bottom : (document.querySelector(".topbar").offsetHeight);
+      const y = window.scrollY + el.getBoundingClientRect().top - pinBottom - 10;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }, 260);
+  });
+  document.addEventListener("focusout", e => {
+    if (!isField(e.target)) return;
+    timer = setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove("typing"); }, 150);
+  });
+})();

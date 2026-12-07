@@ -21,10 +21,10 @@ Shows the video under real Reels / Story / Shorts / TikTok screen layouts (measu
 | Parameter | Values | Meaning |
 |---|---|---|
 | `app` | `reels`, `story`, `shorts`, `tiktok` | Which app screen to preview |
-| `grid` | `1` | Also show what the 3:4 profile grid cuts off (Instagram & TikTok) |
+| `grid` | `1` | Also show what the 3:4 profile grid cuts off (Instagram & TikTok). Only add when the user asks |
 | `mode` | `crop`, `blur` | For non-vertical videos: fill & crop, or show all on a blurred background |
 | `fill` | `soft`, `color`, `blur` | How empty space is filled when zoomed out |
-| `zoom` | `whole`, or a number `0.3`–`3` | `whole` = whole original frame visible |
+| `zoom` | `whole`, or a number `0.3`–`3` | `whole` = whole original frame visible. Use it only for horizontal/square videos; a 9:16 video is already whole at 100% |
 | `text` | any text, emoji ok | Text drawn on the video, placed where no app covers it |
 | `pos` | `top`, `middle`, `bottom` | Text position presets (all clear of app buttons and captions) |
 | `style` | `outline`, `box`, `shadow` | Text style |

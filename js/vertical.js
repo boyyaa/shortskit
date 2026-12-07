@@ -505,9 +505,14 @@ const Vertical = (() => {
     }
     return 0.5;
   }
+  // Whole original frame visible. A 9:16 video already is at 100%.
   function fitWhole() {
     posX = posY = 0.5;
-    setZoom(mode === "crop" || isVertical() ? minZoom() : 1);
+    const [vw, vh] = dims();
+    if (!vw || !vh) return;
+    const c = $("vz-canvas"), W = c.width, H = c.height;
+    if (mode === "crop" || isVertical()) setZoom(Math.min(W / vw, H / vh) / Math.max(W / vw, H / vh));
+    else setZoom(1);
   }
   function setZoom(z) {
     zoom = Math.min(3, Math.max(minZoom() - 1e-6, z));

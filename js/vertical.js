@@ -239,8 +239,24 @@ const Vertical = (() => {
     const s = (mode === "crop" || isVertical() ? Math.max(W / vw, H / vh) : Math.min(W / vw, H / vh)) * zoom;
     return [vw * s, vh * s];
   }
+  // Smallest zoom: in "fill" mode, far enough out to see the whole original frame
+  // (e.g. ~32% for a 16:9 video); never more restrictive than 50%.
+  function minZoom() {
+    const [vw, vh] = dims();
+    if (!vw || !vh) return 0.5;
+    const c = $("vz-canvas"), W = c.width, H = c.height;
+    if (mode === "crop" || isVertical()) {
+      const ratio = Math.min(W / vw, H / vh) / Math.max(W / vw, H / vh);
+      return Math.min(0.5, ratio);
+    }
+    return 0.5;
+  }
+  function fitWhole() {
+    posX = posY = 0.5;
+    setZoom(mode === "crop" || isVertical() ? minZoom() : 1);
+  }
   function setZoom(z) {
-    zoom = Math.min(3, Math.max(0.5, z));
+    zoom = Math.min(3, Math.max(minZoom() - 1e-6, z));
     $("vz-zoom-label").textContent = Math.round(zoom * 100) + "%";
     preview();
     updateSummaries();
@@ -623,6 +639,7 @@ const Vertical = (() => {
     $("vz-zoom-out").addEventListener("click", () => setZoom(zoom - 0.1));
     $("vz-zoom-in").addEventListener("click", () => setZoom(zoom + 0.1));
     $("vz-reset").addEventListener("click", () => { posX = posY = 0.5; setZoom(1); });
+    $("vz-fit-all").addEventListener("click", fitWhole);
     ["vz-grid", "vz-boxes"].forEach(id => $(id).addEventListener("change", renderOverlay));
 
     $("vz-strength").addEventListener("input", renderOverlay);

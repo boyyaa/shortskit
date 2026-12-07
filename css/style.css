@@ -375,3 +375,4 @@ details.acc[open] { border-color: rgba(124,92,255,.55); }
 #panel-safezone .controls h3 { display: none; }
 .acc-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .acc-val { max-width: 34%; }
+.zoom-row { flex-wrap: wrap; }

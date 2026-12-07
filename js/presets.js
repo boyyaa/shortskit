@@ -19,7 +19,7 @@
 
   if (tool === "safezone") {
     const p = {};
-    ["app", "grid", "mode", "fill", "text", "pos", "style", "font", "color", "size", "speed", "zoom", "clips", "join", "rank", "rankTitle", "rankAt", "rankGap", "rankFrom", "rankPos", "length"].forEach(k => { if (q.has(k)) p[k] = get(k); });
+    ["app", "grid", "mode", "fill", "text", "pos", "style", "font", "color", "size", "speed", "zoom", "clips", "join", "rank", "rankTitle", "rankAt", "rankGap", "rankFrom", "rankPos"].forEach(k => { if (q.has(k)) p[k] = get(k); });
     if (p.app) p.app = p.app.toLowerCase().replace("instagram", "reels").replace("youtube", "shorts");
     Vertical.applyPreset(p);
     if (p.app) notes.push(label("p." + p.app, p.app));
@@ -27,8 +27,7 @@
     if (p.pos) notes.push(label("tx." + (p.pos === "bottom" ? "bottom" : p.pos), p.pos));
     if (p.speed && p.speed !== "1") notes.push(`${p.speed}x`);
     if (p.zoom === "whole") notes.push(label("vz.fitAll", "whole"));
-    if (p.rank) notes.push("TOP " + p.rank.split(/[|;]/).filter(x => x.trim()).length);
-    if (p.length) notes.push((typeof currentLang !== "undefined" && currentLang === "ko") ? `⚡ ${p.length}초로 줄이기` : `⚡ ${p.length}s cut`);
+    if (p.rank) notes.push((typeof currentLang !== "undefined" && currentLang === "ko" ? "순위표 " : "ranking board ") + "TOP " + p.rank.split(/[|;]/).filter(x => x.trim()).length);
     if (p.clips) notes.push(label("clip.count", "{n} clips").replace("{n}", p.clips.split(",").length));
   }
 

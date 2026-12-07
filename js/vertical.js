@@ -891,51 +891,6 @@ const Vertical = (() => {
   }
 
 
-  // ---------- ⚡ shorten automatically ----------
-  let acLen = 15, acBusy = false;
-  function acTarget() { const c = parseFloat($("ac-custom").value); return isFinite(c) && c >= 3 ? Math.round(c) : acLen; }
-  function updateAcLabel() { $("ac-run-label").textContent = tf("ac.run", { n: acTarget() }); }
-  async function runAutoCut(target) {
-    const v = $("vz-video");
-    if (acBusy || exporting || kind !== "video" || !v.duration) return;
-    target = target || acTarget();
-    acBusy = true;
-    const st = $("ac-status"), pr = $("ac-progress");
-    $("ac-run").disabled = true; st.hidden = false; pr.hidden = false;
-    const show = p => { st.textContent = tf("ac.working", { p: Math.round(p * 100) }); pr.firstElementChild.style.width = Math.round(p * 100) + "%"; };
-    show(0);
-    try {
-      if (v.duration <= target * speed + 0.3) { st.textContent = tf("ac.short", { d: v.duration.toFixed(1), n: target }); return; }
-      const segs = await AutoCut.plan(currentFile, objectUrl, v.duration, target * speed, show);
-      clips.length = 0;
-      segs.forEach(sg => clips.push(sg));
-      const joinBtn = document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]');
-      if (segs.length > 1 && joinBtn) joinBtn.click();
-      $("vz-start").value = "0"; $("vz-end").value = v.duration.toFixed(2);
-      renderClips(); updateSummaries(); updateExportLabel();
-      st.textContent = tf("ac.done", { k: segs.length, n: target });
-      $("ac-aff").hidden = false;
-    } catch (e) {
-      console.warn(e); st.textContent = t("ac.fail");
-    } finally {
-      acBusy = false; $("ac-run").disabled = false; pr.hidden = true;
-    }
-  }
-  function bindAutoCut() {
-    document.querySelectorAll("#ac-len .seg-btn").forEach(b => b.addEventListener("click", () => {
-      acLen = +b.dataset.len; $("ac-custom").value = "";
-      document.querySelectorAll("#ac-len .seg-btn").forEach(x => x.classList.toggle("active", x === b));
-      updateAcLabel();
-    }));
-    $("ac-custom").addEventListener("input", () => {
-      const has = $("ac-custom").value !== "";
-      document.querySelectorAll("#ac-len .seg-btn").forEach(x => x.classList.toggle("active", !has && +x.dataset.len === acLen));
-      updateAcLabel();
-    });
-    $("ac-run").addEventListener("click", () => runAutoCut());
-    document.addEventListener("langchange", updateAcLabel);
-    updateAcLabel();
-  }
   // Partner button under "Fill empty space": only when there really is empty space.
   function updateFillAff() {
     const el = $("fill-aff"); if (!el) return;
@@ -1211,8 +1166,7 @@ const Vertical = (() => {
       if (p.rankPos) click(`#rk-pos .seg-btn[data-pos="${p.rankPos === "top" ? "top" : "middle"}"]`);
       updateRankUI();
     }
-    pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join, length: p.length };
-    if (p.length && +p.length >= 3) { $("ac-custom").value = Math.round(+p.length); updateAcLabel(); }
+    pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join };
     if (p.text || p.pos) $("sec-text").open = !!p.text; // show the text section when the link set text
     preview();
     updateSummaries();
@@ -1233,9 +1187,6 @@ const Vertical = (() => {
       });
       if (p.join === "1" && clips.length > 1) document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]').click();
       renderClips();
-    } else if (p.length && +p.length >= 3 && kind === "video" && v.duration) {
-      $("vz-trim").open = true;
-      runAutoCut(Math.round(+p.length));
     }
   }
 
@@ -1313,7 +1264,6 @@ const Vertical = (() => {
     $("vz-text").addEventListener("input", () => { preview(); updateSummaries(); });
     $("vz-remove").addEventListener("click", removeMedia);
     bindRank();
-    bindAutoCut();
     document.querySelectorAll("#vz-hook-cats button").forEach(b => b.addEventListener("click", () => {
       hookCat = b.dataset.cat;
       document.querySelectorAll("#vz-hook-cats button").forEach(x => x.classList.toggle("active", x === b));

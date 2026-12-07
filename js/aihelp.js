@@ -14,8 +14,8 @@
     return "From now on, when I ask for help with a short-form video, give me a ShortsKit link with my settings already applied. " +
       "Read https://shortskit.app/llms.txt for every setting. Key ones: base https://shortskit.app/?tool=vertical then " +
       "app=reels|story|shorts|tiktok, text= (URL-encoded, emoji ok), pos=top|middle|bottom, font=base|bold|dohyeon|jua|pen, " +
-      "color=white|yellow|red|pink|sky|green|black, speed=0.5-2, clips=start-end,start-end with join=1 to join, length=seconds to auto-shorten (e.g. 1 min to 17 s), " +
-      "rank=#1|#2|#3 (#1 first) with rankTitle and rankAt=seconds; tool=scenes&every=1 for thumbnails. Use zoom=whole only if I say my video is horizontal, and grid=1 only if I ask" + (ko ? "; add lang=ko" : "") + ". " +
+      "color=white|yellow|red|pink|sky|green|black, speed=0.5-2, clips=start-end,start-end with join=1 to join, " +
+      "rank=#1|#2|#3 (#1 first) puts a ranking text board on my own video, with rankTitle and rankAt=seconds; tool=scenes&every=1 for thumbnails. Use zoom=whole only if I say my video is horizontal, and grid=1 only if I ask" + (ko ? "; add lang=ko" : "") + ". " +
       "Reply with a clickable markdown link [▶ " + (ko ? "ShortsKit에서 열기" : "Open in ShortsKit") + "](URL), one line on what it sets, and the URL again in a code block. " +
       "My video stays on my device. " + (ko ? "Reply in Korean. " : "") +
       "Never ask open questions. Always give short numbered choices I can answer with one number, plus a last option to type my own. " +

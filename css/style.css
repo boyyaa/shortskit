@@ -377,3 +377,22 @@ details.acc[open] { border-color: rgba(124,92,255,.55); }
 .acc-val { max-width: 34%; }
 .zoom-row { flex-wrap: wrap; }
 .sub-label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+
+/* ---------- v1.1: clips ---------- */
+.timeline { position: relative; height: 30px; margin: 4px 0 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); cursor: pointer; overflow: hidden; }
+.tl-sel { position: absolute; top: 0; bottom: 0; border: 2px solid var(--accent2); border-radius: 6px; background: rgba(34,211,238,.12); pointer-events: none; }
+.tl-clip { position: absolute; top: 4px; bottom: 4px; border-radius: 5px; background: rgba(124,92,255,.75); color: #fff; font-size: 11px; font-weight: 700;
+  display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.tl-head { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; box-shadow: 0 0 4px #000; pointer-events: none; }
+.clip-times { margin-top: 2px; }
+.clip-times label > span:first-child { margin-top: 6px !important; }
+.clip-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 10px; }
+.clip-actions .btn { align-items: center; }
+.add-clip { border-color: var(--accent); color: #fff; }
+.clip-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.clip-list li { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 13px; }
+.clip-no { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; flex: none; }
+.clip-time { flex: 1; font-variant-numeric: tabular-nums; }
+.clip-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+.clip-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; font-size: 12px; }
+.clip-btn:hover { border-color: var(--accent); }

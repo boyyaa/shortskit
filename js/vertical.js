@@ -414,6 +414,8 @@ const Vertical = (() => {
   function updatePlayer() {
     const v = $("vz-video");
     if (kind !== "video" || !v.duration) return;
+    if (stopAt !== null && !exporting && v.currentTime >= stopAt) { v.pause(); stopAt = null; }
+    updateTimelineHead();
     $("vz-seek").value = Math.round((v.currentTime / v.duration) * 1000);
     $("vz-time").textContent = fmtTime(v.currentTime).replace(/\.\d+$/, "");
     $("vz-play").textContent = v.paused ? "▶" : "❚❚";
@@ -442,6 +444,7 @@ const Vertical = (() => {
     $("vz-trim").hidden = kind !== "video";
     $("vz-export-label").textContent = t(kind === "image" ? "vz.saveImage" : (vertical ? "vz.saveEdited" : "rf.export"));
     $("vz-export-sub").textContent = kind === "image" ? "PNG" : t("rf.exportSub");
+    updateExportLabel();
     if (vertical) {
       info.className = "badge ok";
       info.textContent = t("vz.isVertical");
@@ -466,7 +469,7 @@ const Vertical = (() => {
     const v = $("vz-video");
     if (kind === "video" && v.duration) {
       const { start, end } = trimRange(v);
-      $("sum-trim").textContent = `${start.toFixed(1)}–${end.toFixed(1)}s`;
+      $("sum-trim").textContent = clips.length ? tf("clip.count", { n: clips.length }) : `${start.toFixed(1)}–${end.toFixed(1)}s`;
     }
     $("sum-quality").textContent = $("vz-size").value + "p";
   }
@@ -479,6 +482,7 @@ const Vertical = (() => {
     v.load();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = null; kind = null; img = null; frameTime = null;
+    clips.length = 0; renderClips();
     posX = posY = 0.5; zoom = 1;
     $("vz-file").value = "";
     $("vz-name").textContent = "";
@@ -541,6 +545,129 @@ const Vertical = (() => {
     return { start: Math.min(start, Math.max(0, end - 0.1)), end };
   }
 
+  // ---------- clips (split one video into several files) ----------
+  const clips = []; // { start, end }
+
+  function fmtClip(sec) { const m = Math.floor(sec / 60); return `${m}:${(sec % 60).toFixed(1).padStart(4, "0")}`; }
+
+  function renderClips() {
+    const list = $("vz-clips"), v = $("vz-video");
+    list.innerHTML = "";
+    clips.forEach((c, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="clip-no">${i + 1}</span><span class="clip-time">${fmtClip(c.start)} – ${fmtClip(c.end)}</span>`
+        + `<span class="clip-len">${(c.end - c.start).toFixed(1)}s</span>`
+        + `<button type="button" class="clip-btn" data-act="play" aria-label="Preview">▶</button>`
+        + `<button type="button" class="clip-btn" data-act="del" aria-label="Remove">✕</button>`;
+      li.querySelector('[data-act="play"]').addEventListener("click", () => playRange(c.start, c.end));
+      li.querySelector('[data-act="del"]').addEventListener("click", () => { clips.splice(i, 1); renderClips(); });
+      list.appendChild(li);
+    });
+    $("vz-clips-empty").hidden = clips.length > 0;
+    // timeline
+    const bar = $("vz-timeline");
+    bar.querySelectorAll(".tl-clip").forEach(n => n.remove());
+    if (v.duration) {
+      clips.forEach((c, i) => {
+        const d = document.createElement("div");
+        d.className = "tl-clip";
+        d.style.left = (c.start / v.duration) * 100 + "%";
+        d.style.width = ((c.end - c.start) / v.duration) * 100 + "%";
+        d.textContent = i + 1;
+        bar.appendChild(d);
+      });
+      const { start, end } = trimRange(v);
+      Object.assign($("tl-sel").style, { left: (start / v.duration) * 100 + "%", width: ((end - start) / v.duration) * 100 + "%" });
+    }
+    updateExportLabel();
+    updateSummaries();
+  }
+
+  function updateTimelineHead() {
+    const v = $("vz-video");
+    if (v.duration) $("tl-head").style.left = (v.currentTime / v.duration) * 100 + "%";
+  }
+
+  let stopAt = null;
+  function playRange(start, end) {
+    const v = $("vz-video");
+    if (exporting) return;
+    stopAt = end;
+    v.currentTime = start;
+    audioCtx && audioCtx.resume();
+    v.play();
+  }
+
+  function addClip() {
+    const v = $("vz-video");
+    if (!v.duration) return;
+    const { start, end } = trimRange(v);
+    if (end - start < 0.2) return;
+    clips.push({ start, end });
+    // next selection starts where this one ended
+    $("vz-start").value = end.toFixed(1);
+    $("vz-end").value = v.duration.toFixed(1);
+    renderClips();
+  }
+
+  function updateExportLabel() {
+    if (kind !== "video") return;
+    if (clips.length) {
+      $("vz-export-label").textContent = tf("clip.saveN", { n: clips.length });
+      $("vz-export-sub").textContent = t("clip.saveNSub");
+    } else {
+      $("vz-export-label").textContent = t(isVertical() ? "vz.saveEdited" : "rf.export");
+      $("vz-export-sub").textContent = t("rf.exportSub");
+    }
+  }
+
+  // Record one [start, end] range of the video through the canvas. Returns a Blob.
+  async function recordRange(v, ctx, out, W, H, mime, start, end, onProgress) {
+    v.pause();
+    v.currentTime = start;
+    await new Promise(r => v.addEventListener("seeked", r, { once: true }));
+    let stream = out.captureStream(0);
+    let vtrack = stream.getVideoTracks()[0];
+    const manual = vtrack && typeof vtrack.requestFrame === "function";
+    if (!manual) { stream = out.captureStream(30); vtrack = stream.getVideoTracks()[0]; }
+    const at = audioTrack(v);
+    if (at) stream.addTrack(at);
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: W >= 1080 ? 10_000_000 : 6_000_000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => { rec.onstop = r; });
+    rec.start(500);
+    frameTime = start;
+    drawFrame(ctx, W, H);
+    if (manual) vtrack.requestFrame();
+    await v.play();
+    await new Promise(resolve => {
+      let lastUi = 0;
+      const draw = mediaTime => {
+        frameTime = mediaTime;
+        drawFrame(ctx, W, H);
+        if (manual) vtrack.requestFrame();
+        const nowMs = performance.now();
+        if (nowMs - lastUi > 120) { lastUi = nowMs; preview(); updateTimelineHead(); onProgress((mediaTime - start) / (end - start)); }
+        return mediaTime >= end - 0.02 || v.ended;
+      };
+      if (hasRVFC) {
+        const onFrame = (now, meta) => { if (draw(meta.mediaTime)) resolve(); else v.requestVideoFrameCallback(onFrame); };
+        v.requestVideoFrameCallback(onFrame);
+        v.addEventListener("ended", resolve, { once: true });
+      } else {
+        const tick = () => { if (draw(v.currentTime)) resolve(); else requestAnimationFrame(tick); };
+        tick();
+      }
+    });
+    frameTime = null;
+    v.pause();
+    rec.stop();
+    await stopped;
+    stream.getVideoTracks().forEach(tr => tr.stop());
+    return new Blob(chunks, { type: mime.split(";")[0] });
+  }
+
   async function exportOut() {
     if (exporting || !kind) return;
     if (textValue() && document.fonts) {
@@ -562,69 +689,36 @@ const Vertical = (() => {
     const v = $("vz-video");
     const mime = pickMime();
     if (!mime || !HTMLCanvasElement.prototype.captureStream) { status.textContent = t("rf.unsupported"); return; }
-    const { start, end } = trimRange(v);
+    const ranges = clips.length ? clips.slice() : [trimRange(v)];
+    const total = ranges.reduce((s, r) => s + (r.end - r.start), 0);
+    const ext = mime.startsWith("video/mp4") ? "mp4" : "webm";
+
     exporting = true;
+    stopAt = null;
     renderOverlay();
     updateTextBox();
     $("vz-export").disabled = true;
     $("vz-progress").hidden = false;
-    v.pause();
-    v.currentTime = start;
-    await new Promise(r => v.addEventListener("seeked", r, { once: true }));
-
-    // With requestFrame() we push exactly one frame per drawn video frame; otherwise sample at 30fps.
-    let stream = out.captureStream(0);
-    let vtrack = stream.getVideoTracks()[0];
-    const manual = vtrack && typeof vtrack.requestFrame === "function";
-    if (!manual) { stream = out.captureStream(30); vtrack = stream.getVideoTracks()[0]; }
-    const at = audioTrack(v);
-    if (at) stream.addTrack(at);
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: W >= 1080 ? 10_000_000 : 6_000_000 });
-    const chunks = [];
-    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-    const stopped = new Promise(r => { rec.onstop = r; });
     const wasMuted = v.muted;
-    if (audioCtx) audioSource.disconnect(audioCtx.destination);
+    if (audioCtx) audioSource.disconnect(audioCtx.destination); // silent while saving
     v.muted = false;
-    rec.start(500);
-    frameTime = start;
-    drawFrame(ctx, W, H);
-    if (manual) vtrack.requestFrame();
-    await v.play();
-    await new Promise(resolve => {
-      let lastUi = 0;
-      const draw = mediaTime => {
-        frameTime = mediaTime;
-        drawFrame(ctx, W, H);
-        if (manual) vtrack.requestFrame();
-        const nowMs = performance.now();
-        if (nowMs - lastUi > 120) { // keep the page responsive: refresh the small preview a few times a second
-          lastUi = nowMs;
-          preview();
-          const p = Math.min(100, Math.round(((mediaTime - start) / (end - start)) * 100));
-          status.textContent = tf("rf.saving", { p });
-          $("vz-progress").firstElementChild.style.width = p + "%";
-        }
-        return mediaTime >= end - 0.02 || v.ended;
-      };
-      if (hasRVFC) {
-        const onFrame = (now, meta) => { if (draw(meta.mediaTime)) resolve(); else v.requestVideoFrameCallback(onFrame); };
-        v.requestVideoFrameCallback(onFrame);
-        v.addEventListener("ended", resolve, { once: true });
-      } else {
-        const tick = () => { if (draw(v.currentTime)) resolve(); else requestAnimationFrame(tick); };
-        tick();
-      }
-    });
-    frameTime = null;
-    v.pause();
-    rec.stop();
-    await stopped;
+
+    let done = 0;
+    for (let i = 0; i < ranges.length; i++) {
+      const r = ranges[i];
+      const blob = await recordRange(v, ctx, out, W, H, mime, r.start, r.end, frac => {
+        const p = Math.min(100, Math.round(((done + frac * (r.end - r.start)) / total) * 100));
+        status.textContent = ranges.length > 1 ? tf("clip.saving", { i: i + 1, n: ranges.length, p }) : tf("rf.saving", { p });
+        $("vz-progress").firstElementChild.style.width = p + "%";
+      });
+      done += r.end - r.start;
+      const name = ranges.length > 1 ? `${fileName}_clip${i + 1}.${ext}` : `${fileName}_vertical_${W}x${H}.${ext}`;
+      downloadBlob(blob, name);
+    }
+
     if (audioCtx) audioSource.connect(audioCtx.destination);
     v.muted = wasMuted;
-    const ext = mime.startsWith("video/mp4") ? "mp4" : "webm";
-    downloadBlob(new Blob(chunks, { type: mime.split(";")[0] }), `${fileName}_vertical_${W}x${H}.${ext}`);
-    status.textContent = t("rf.done");
+    status.textContent = ranges.length > 1 ? tf("clip.done", { n: ranges.length }) : t("rf.done");
     $("vz-progress").hidden = true;
     $("vz-export").disabled = false;
     exporting = false;
@@ -664,7 +758,7 @@ const Vertical = (() => {
       kind = "video";
       img = null;
       v.src = objectUrl;
-      v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); updateSummaries(); };
+      v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); clips.length = 0; renderClips(); };
       v.onloadeddata = () => { $("vz-player").hidden = false; ready(); };
       v.onerror = () => { $("vz-status").textContent = t("ex.error"); };
     }
@@ -742,8 +836,17 @@ const Vertical = (() => {
     v.addEventListener("pause", updatePlayer);
     v.addEventListener("seeked", () => { if (!exporting) { preview(); updatePlayer(); } });
     $("vz-seek").addEventListener("input", e => { if (!exporting && v.duration) v.currentTime = (e.target.value / 1000) * v.duration; });
-    $("vz-set-start").addEventListener("click", () => { $("vz-start").value = v.currentTime.toFixed(1); updateSummaries(); });
-    $("vz-set-end").addEventListener("click", () => { $("vz-end").value = v.currentTime.toFixed(1); updateSummaries(); });
+    $("vz-set-start").addEventListener("click", () => { $("vz-start").value = v.currentTime.toFixed(1); renderClips(); });
+    $("vz-set-end").addEventListener("click", () => { $("vz-end").value = v.currentTime.toFixed(1); renderClips(); });
+    ["vz-start", "vz-end"].forEach(id => $(id).addEventListener("input", renderClips));
+    $("vz-add-clip").addEventListener("click", addClip);
+    $("vz-play-sel").addEventListener("click", () => { const r = trimRange(v); playRange(r.start, r.end); });
+    $("vz-timeline").addEventListener("click", e => {
+      if (exporting || !v.duration) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      v.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * v.duration;
+    });
+    v.addEventListener("timeupdate", updateTimelineHead);
     $("vz-export").addEventListener("click", exportOut);
     document.addEventListener("langchange", () => { renderOverlay(); setMode(mode); updateFitUI(); updateTextBox(); updateSummaries(); });
     setMode("crop");

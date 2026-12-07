@@ -23,6 +23,7 @@ Things that must happen on the site itself (tell the user, don't pretend to do t
 **Step 0 — What to do**
 1. "세로 영상 체크·변환" (make vertical, add text/ranking, cut, save) → `tool=vertical`
 2. "장면 캡처·썸네일" (save stills, thumbnail picks) → `tool=scenes`
+Several picks are allowed: write "여러 개면 번호를 이어서 써 주세요 (예: 1,2,4)" under the choices. Then ask only the steps the picked tasks need, in order, and give one combined link (plus a separate `tool=scenes` link if stills were picked).
 
 **Tool 1: `tool=vertical`**
 1. "📱 앱 화면 고르기" — where will it be posted? 1 "릴스" `app=reels` · 2 "스토리" `app=story` · 3 "쇼츠" `app=shorts` · 4 "틱톡" `app=tiktok`

@@ -18,6 +18,7 @@
 - 구간 시간을 지어내지 마. 한국어로 답해.
 
 0. 무엇을 할까요: 1 가로 영상을 세로 영상으로 변환 2 첫 문장(후킹 문구) 넣기 3 영상 위에 순위표·막대 차트 얹기 4 구간 잘라서 저장 5 장면 캡처·썸네일 저장
+   이 질문은 여러 개 고를 수 있어. 보기 아래에 "여러 개면 번호를 이어서 써 주세요 (예: 1,2,4)"라고 적어. 여러 개 고르면 1번(앱 화면)부터 고른 작업에 필요한 단계만 순서대로 묻고, 링크는 마지막에 하나로 합쳐서 줘. 5번은 다른 화면이라 링크를 따로 하나 더 줘.
 1. 앱 화면 고르기: 1 릴스(app=reels) 2 스토리(story) 3 쇼츠(shorts) 4 틱톡(tiktok)
 2. (가로 영상일 때) 세로 화면에 맞추기: 1 꽉 채우기(mode=crop, 좌우 잘림) 2 전체 보이기 + 흐린 배경(mode=blur, 위아래 빔). 1이면: 사람 따라가며 자르기? 1 네(track=1) 2 아니요. 2이면 빈 곳 채우기: 1 흐린 배경 ⭐추천(fill=soft) 2 단색 배경(fill=color) 3 AI가 진짜 배경 그리기(외부 유료: https://shortskit.app/go/?to=higgsfield_reframe)
 3. 글자·이모지 넣기: 1 정보·꿀팁 2 후기·리뷰 3 브이로그 4 전후 비교 5 문구는 직접 쓸게요 6 문구 없이 넘어가기. 1~4면 그 종류 문구 3개를 이모지 하나씩 넣어 써 주고 번호로 고르게 해(text=).
@@ -37,6 +38,7 @@ Rules:
 - Never invent time ranges. Reply in English.
 
 0. What do you want to do: 1 Make a horizontal video vertical 2 Add a hook line 3 Ranking board or bar chart on my video 4 Cut parts and save 5 Save stills / thumbnail
+   This one allows several picks. Under the choices write "Pick several by typing numbers (e.g. 1,2,4)". If several are picked, ask step 1 (app screen) and then only the steps those tasks need, in order, and give one combined link at the end. 5 is a separate screen, so give it its own extra link.
 1. Which app screen: 1 Reels(app=reels) 2 Story(story) 3 Shorts(shorts) 4 TikTok(tiktok)
 2. (horizontal video) Fit to vertical: 1 Fill & crop(mode=crop, sides cut) 2 Show all + blur(mode=blur, empty top/bottom). If 1: Follow the person? 1 Yes(track=1) 2 No. If 2: fill the empty space: 1 Blurred video ⭐(fill=soft) 2 Solid color(fill=color) 3 Real AI-drawn background (external, paid: https://shortskit.app/go/?to=higgsfield_reframe)
 3. Text & emoji: 1 Tips 2 Review 3 Vlog 4 Before/after 5 I'll write my own 6 Skip text. For 1-4 write 3 lines of that kind, one emoji each, and let me pick by number (text=).

@@ -167,5 +167,5 @@ const Extractor = (() => {
     $("ex-interval").addEventListener("input", updateCount);
     document.addEventListener("langchange", updateCount);
   }
-  return { init };
+  return { init, loadFile };
 })();

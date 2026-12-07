@@ -6,6 +6,9 @@ const I18N = {
     "tab.motion": "Animated Stats",
     "privacy": "🔒 100% in your browser. Your files are never uploaded.",
     "common.pick": "📁 Choose a video or image",
+    "common.drop": "or drag & drop it here",
+    "common.dropHere": "Drop to open",
+    "common.wrongType": "Please drop a video or image file.",
     "common.pickVideo": "📁 Choose a video",
     "common.more": "More options",
 
@@ -50,6 +53,7 @@ const I18N = {
     "ex.empty": "Your video will appear here",
     "ex.progress": "Saving {i} / {n}…",
     "ex.working": "Working…",
+    "ex.wrongType": "Please drop a video file.",
     "ex.done": "✅ Saved! Check your Downloads folder.",
     "ex.error": "Your browser can't open this video. Try an MP4 file.",
 
@@ -93,6 +97,9 @@ const I18N = {
     "tab.motion": "숫자·그래프 영상",
     "privacy": "🔒 모든 작업은 내 브라우저 안에서만 처리돼요. 파일은 업로드되지 않아요.",
     "common.pick": "📁 영상 또는 사진 선택",
+    "common.drop": "또는 여기에 끌어다 놓기",
+    "common.dropHere": "놓으면 열려요",
+    "common.wrongType": "영상이나 사진 파일을 놓아 주세요.",
     "common.pickVideo": "📁 영상 선택",
     "common.more": "옵션 더 보기",
 
@@ -137,6 +144,7 @@ const I18N = {
     "ex.empty": "여기에 영상이 보여요",
     "ex.progress": "저장 중 {i} / {n}…",
     "ex.working": "처리 중…",
+    "ex.wrongType": "영상 파일을 놓아 주세요.",
     "ex.done": "✅ 저장 완료! 다운로드 폴더를 확인하세요.",
     "ex.error": "이 브라우저에서 열 수 없는 영상이에요. MP4 파일로 시도해 보세요.",
 
@@ -192,6 +200,7 @@ function applyLang(lang) {
   document.documentElement.lang = currentLang;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
+  document.querySelectorAll("[data-drop]").forEach(el => { el.dataset.dropLabel = "📥 " + t("common.dropHere"); });
   try { localStorage.setItem("sk_lang", currentLang); } catch (e) {}
   document.dispatchEvent(new CustomEvent("langchange"));
 }
@@ -203,5 +212,7 @@ function initialLang() {
     const saved = localStorage.getItem("sk_lang");
     if (saved) return saved;
   } catch (e) {}
-  return "en"; // English by default for global traffic
+  // Korean browsers start in Korean; everyone else in English (global default)
+  const langs = navigator.languages || [navigator.language || ""];
+  return langs.some(l => /^ko\b/i.test(l)) ? "ko" : "en";
 }

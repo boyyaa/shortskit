@@ -17,8 +17,9 @@ const SAFE_ZONES = {
     { key: "zone.caption", x: 0,  y: 80, w: 100, h: 20 }
   ]
 };
-// 4:5 grid crop of a 9:16 frame keeps the center 1080x1350 → 285px hidden top & bottom (14.84%).
-const GRID_CUT = 14.84;
+// Instagram's profile grid shows Reels as a 3:4 crop (1080x1440) of the 9:16 frame
+// → 240px hidden top & bottom (12.5%). Changed from 4:5 in 2025.
+const GRID_CUT = 12.5;
 
 const SafeZone = (() => {
   let objectUrl = null;
@@ -88,5 +89,5 @@ const SafeZone = (() => {
     document.addEventListener("langchange", render);
     render();
   }
-  return { init };
+  return { init, loadFile };
 })();

@@ -195,6 +195,87 @@ const Vertical = (() => {
     ctx.restore();
   }
 
+  // ---------- filling empty space around a smaller picture ----------
+  let fillStyle = "soft"; // "soft" | "color" | "blur"
+  const sampleCanvas = document.createElement("canvas");
+  sampleCanvas.width = 16; sampleCanvas.height = 16;
+  const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+  let edgeColors = null; // smoothed between frames to avoid flicker
+
+  // Average colour of the picture's top / bottom / left / right edges.
+  function sampleEdges(m) {
+    sampleCtx.drawImage(m, 0, 0, 16, 16);
+    const d = sampleCtx.getImageData(0, 0, 16, 16).data;
+    const avg = (pick) => {
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (pick(x, y)) {
+        const i = (y * 16 + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+      }
+      return [r / n, g / n, b / n];
+    };
+    const next = { top: avg((x, y) => y < 2), bottom: avg((x, y) => y > 13), left: avg((x) => x < 2), right: avg((x) => x > 13) };
+    if (!edgeColors) edgeColors = next;
+    else for (const k in next) edgeColors[k] = edgeColors[k].map((v, i) => v + (next[k][i] - v) * 0.2);
+    return edgeColors;
+  }
+  const rgb = c => `rgb(${c.map(Math.round).join(",")})`;
+
+  function colorBackground(ctx, m, W, H, dx, dy, dw, dh) {
+    const e = sampleEdges(m);
+    const vertGap = dh < H - 0.5, horizGap = dw < W - 0.5;
+    if (vertGap || !horizGap) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      const a = Math.min(1, Math.max(0, dy / H)), b = Math.min(1, Math.max(0, (dy + dh) / H));
+      g.addColorStop(0, rgb(e.top)); g.addColorStop(a, rgb(e.top));
+      g.addColorStop(b, rgb(e.bottom)); g.addColorStop(1, rgb(e.bottom));
+      ctx.fillStyle = g;
+    } else {
+      const g = ctx.createLinearGradient(0, 0, W, 0);
+      const a = Math.min(1, Math.max(0, dx / W)), b = Math.min(1, Math.max(0, (dx + dw) / W));
+      g.addColorStop(0, rgb(e.left)); g.addColorStop(a, rgb(e.left));
+      g.addColorStop(b, rgb(e.right)); g.addColorStop(1, rgb(e.right));
+      ctx.fillStyle = g;
+    }
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Draw the picture with its inner edges faded out, so it melts into the background.
+  const featherCanvas = document.createElement("canvas");
+  const featherCtx = featherCanvas.getContext("2d");
+  function drawFeathered(ctx, m, W, H, dx, dy, dw, dh) {
+    const ix = Math.max(0, dx), iy = Math.max(0, dy);
+    const iw = Math.round(Math.min(W, dx + dw) - ix), ih = Math.round(Math.min(H, dy + dh) - iy);
+    if (iw <= 0 || ih <= 0) return;
+    if (featherCanvas.width !== iw || featherCanvas.height !== ih) { featherCanvas.width = iw; featherCanvas.height = ih; }
+    const f = featherCtx;
+    f.globalCompositeOperation = "source-over";
+    f.clearRect(0, 0, iw, ih);
+    f.drawImage(m, dx - ix, dy - iy, dw, dh);
+    f.globalCompositeOperation = "destination-in";
+    const size = Math.max(8, Math.min(iw, ih) * 0.12);
+    const fade = (x0, y0, x1, y1) => {
+      const g = f.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,1)");
+      f.fillStyle = g; f.fillRect(0, 0, iw, ih);
+    };
+    // Only fade edges that sit inside the frame; edges cut by the frame stay sharp.
+    if (dy > 0.5) fade(0, 0, 0, size);
+    if (dy + dh < H - 0.5) fade(0, ih, 0, ih - size);
+    if (dx > 0.5) fade(0, 0, size, 0);
+    if (dx + dw < W - 0.5) fade(iw, 0, iw - size, 0);
+    f.globalCompositeOperation = "source-over";
+    ctx.drawImage(featherCanvas, ix, iy);
+  }
+
+  function drawPicture(ctx, m, vw, vh, W, H, dx, dy, dw, dh) {
+    const gap = dw < W - 0.5 || dh < H - 0.5;
+    if (!gap) { ctx.drawImage(m, dx, dy, dw, dh); return; }
+    if (fillStyle === "color") colorBackground(ctx, m, W, H, dx, dy, dw, dh);
+    else blurredBackground(ctx, m, vw, vh, W, H);
+    if (fillStyle === "blur") ctx.drawImage(m, dx, dy, dw, dh);
+    else drawFeathered(ctx, m, W, H, dx, dy, dw, dh);
+  }
+
   function drawFrame(ctx, W, H) {
     const m = media();
     const [vw, vh] = dims();
@@ -205,14 +286,12 @@ const Vertical = (() => {
     if (isVertical() || mode === "crop") {
       const s = Math.max(W / vw, H / vh) * z;
       const dw = vw * s, dh = vh * s;
-      if (dw < W - 0.5 || dh < H - 0.5) blurredBackground(ctx, m, vw, vh, W, H); // zoomed out below "fill"
-      ctx.drawImage(m, (W - dw) * posX, (H - dh) * posY, dw, dh);
+      drawPicture(ctx, m, vw, vh, W, H, (W - dw) * posX, (H - dh) * posY, dw, dh);
     } else {
-      blurredBackground(ctx, m, vw, vh, W, H);
       const s = Math.min(W / vw, H / vh) * z;
       const dw = vw * s, dh = vh * s;
       const px = Math.abs(dw - W) > 0.5 ? posX : 0.5, py = Math.abs(dh - H) > 0.5 ? posY : 0.5;
-      ctx.drawImage(m, (W - dw) * px, (H - dh) * py, dw, dh);
+      drawPicture(ctx, m, vw, vh, W, H, (W - dw) * px, (H - dh) * py, dw, dh);
     }
     drawText(ctx, W, H);
   }
@@ -640,6 +719,12 @@ const Vertical = (() => {
     $("vz-zoom-in").addEventListener("click", () => setZoom(zoom + 0.1));
     $("vz-reset").addEventListener("click", () => { posX = posY = 0.5; setZoom(1); });
     $("vz-fit-all").addEventListener("click", fitWhole);
+    document.querySelectorAll("#vz-fill .seg-btn").forEach(b => b.addEventListener("click", () => {
+      fillStyle = b.dataset.fill;
+      edgeColors = null;
+      document.querySelectorAll("#vz-fill .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      preview();
+    }));
     ["vz-grid", "vz-boxes"].forEach(id => $(id).addEventListener("change", renderOverlay));
 
     $("vz-strength").addEventListener("input", renderOverlay);

@@ -28,7 +28,9 @@ const AFFILIATE_LINKS = {
   screenstudio: "https://screen.studio",                           // Screen Studio · screen recorder
 
   // Shown on its own card and under "Fill empty space" / in AI answers
-  higgsfield:   "https://higgsfield.ai?fpr=gwangjae-d8ffb0"        // Higgsfield · AI background fill & AI video (partner)
+  higgsfield:   "https://higgsfield.ai?fpr=gwangjae-d8ffb0",       // Higgsfield · AI background fill & AI video (partner)
+  // Same partner code, but straight to the "make vertical" page (button under "Fill empty space")
+  higgsfield_reframe: "https://higgsfield.ai/ai-video-reframer?fpr=gwangjae-d8ffb0"
 };
 
 (function () {

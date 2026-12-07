@@ -17,18 +17,18 @@
 // ─────────────────────────────────────────────────────────────────────────────
 const AFFILIATE_LINKS = {
   // Tool 1 — captions, voice and vertical video
-  opusclip:     "https://www.opus.pro",        // OpusClip · AI video editor
-  submagic:     "https://www.submagic.co",     // Submagic · AI caption tool
-  elevenlabs:   "https://elevenlabs.io",       // ElevenLabs · AI voiceover
-  runway:       "https://runwayml.com",        // Runway · AI script & video
+  opusclip:     "https://opus.pro/?via=gwangjae",                  // OpusClip · AI video editor (partner)
+  submagic:     "https://submagic.co/?via=gwangjae-842483",        // Submagic · AI caption tool (partner)
+  elevenlabs:   "https://try.elevenlabs.io/wgnuk7pnlod9",          // ElevenLabs · AI voiceover (partner)
+  runway:       "https://runwayml.com",                            // Runway · AI script & video
 
   // Tool 2 — scenes, covers and screen capture
-  vidiq:        "https://vidiq.com",           // vidIQ · AI thumbnail maker
-  topaz:        "https://www.topazlabs.com",   // Topaz Labs · AI upscaler
-  screenstudio: "https://screen.studio",       // Screen Studio · screen recorder
+  vidiq:        "https://vidiq.com/shortskit",                     // vidIQ · AI thumbnail maker (partner)
+  topaz:        "https://www.topazlabs.com",                       // Topaz Labs · AI upscaler
+  screenstudio: "https://screen.studio",                           // Screen Studio · screen recorder
 
-  // In-tool buttons (show up only when they help)
-  higgsfield:   "https://higgsfield.ai/ai-video-reframer" // Higgsfield · AI background fill (under "Fill empty space")
+  // Shown on its own card and under "Fill empty space" / in AI answers
+  higgsfield:   "https://higgsfield.ai?fpr=gwangjae-d8ffb0"        // Higgsfield · AI background fill & AI video (partner)
 };
 
 (function () {

@@ -3,11 +3,40 @@
 // - other aspect      → fit to 9:16 (crop or blurred background), then save as video/PNG
 const Vertical = (() => {
   const $ = id => document.getElementById(id);
-  let objectUrl = null, fileName = "video", kind = null, img = null;
+  let objectUrl = null, fileName = "video", kind = null, img = null, currentFile = null;
   let mode = "crop", platform = "reels", exporting = false, raf = 0;
   let posX = 0.5, posY = 0.5, zoom = 1; // framing chosen by dragging / wheel
   let frameTime = null; // media time of the frame being drawn (from requestVideoFrameCallback)
   const hasRVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
+
+  // ---------- first-line (hook) ideas: proven short-form openers, filled in one tap ----------
+  const HOOKS = {
+    en: {
+      tip: ["Don't scroll past this 👇", "Nobody tells you this…", "Do this in 3 seconds", "Save this for later 📌", "3 things I wish I knew sooner"],
+      review: ["Honest review after 30 days", "Is it worth the money? 🤔", "Don't buy this before watching", "I didn't expect this…", "The truth about this 👀"],
+      vlog: ["A day in my life ✨", "POV: you finally did it", "Come with me 👉", "Why I love this place", "Little things that made my day"],
+      ba: ["Before ➡️ After", "Wait for the end 😱", "Same room, 1 day later", "Glow-up in 30 seconds", "Is this the same place?!"]
+    },
+    ko: {
+      tip: ["이거 모르면 손해 👇", "아무도 안 알려주는 꿀팁", "3초 만에 끝내는 법", "저장해두고 써먹으세요 📌", "진작 알았으면 좋았을 3가지"],
+      review: ["30일 써보고 솔직 후기", "이 돈 주고 살 만할까? 🤔", "사기 전에 꼭 보세요", "이건 진짜 예상 못 했다…", "광고 아님, 내돈내산 👀"],
+      vlog: ["평범한 하루 브이로그 ✨", "드디어 해냈다", "나랑 같이 가요 👉", "여기 진짜 좋아요", "오늘의 작은 행복"],
+      ba: ["비포 ➡️ 애프터", "끝까지 보세요 😱", "같은 방 맞나요?", "30초 만에 변신", "하루 만에 이렇게 바뀜"]
+    }
+  };
+  let hookCat = "tip";
+  function renderHooks() {
+    const box = $("vz-hooks");
+    box.innerHTML = "";
+    ((HOOKS[currentLang] || HOOKS.en)[hookCat]).forEach(h => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "hook";
+      b.textContent = h;
+      b.addEventListener("click", () => { $("vz-text").value = h; preview(); updateSummaries(); });
+      box.appendChild(b);
+    });
+  }
 
   // ---------- text ----------
   // Positions are fractions of the 9:16 frame. Presets sit where no app's buttons or captions
@@ -437,6 +466,7 @@ const Vertical = (() => {
     $("vz-drop").hidden = loaded;
     $("vz-filebar").hidden = !loaded;
     $("vz-remove").hidden = !loaded;
+    $("vz-to-thumb").hidden = !(loaded && kind === "video");
     info.hidden = !loaded;
     $("vz-stage").classList.toggle("can-frame", loaded);
     if (!loaded) { bubble.hidden = true; updateSummaries(); return; }
@@ -481,7 +511,7 @@ const Vertical = (() => {
     v.removeAttribute("src");
     v.load();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = null; kind = null; img = null; frameTime = null; rulerFor = null;
+    objectUrl = null; kind = null; img = null; frameTime = null; rulerFor = null; currentFile = null;
     clips.length = 0; renderClips();
     posX = posY = 0.5; zoom = 1;
     $("vz-file").value = "";
@@ -857,6 +887,7 @@ const Vertical = (() => {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     fileName = baseName(file.name);
+    currentFile = file;
     $("vz-name").textContent = file.name;
     $("vz-status").textContent = "";
     document.querySelector("#vz-file").closest(".file-drop").classList.add("has-file");
@@ -887,6 +918,18 @@ const Vertical = (() => {
     bindFraming();
     $("vz-text").addEventListener("input", () => { preview(); updateSummaries(); });
     $("vz-remove").addEventListener("click", removeMedia);
+    document.querySelectorAll("#vz-hook-cats button").forEach(b => b.addEventListener("click", () => {
+      hookCat = b.dataset.cat;
+      document.querySelectorAll("#vz-hook-cats button").forEach(x => x.classList.toggle("active", x === b));
+      renderHooks();
+    }));
+    renderHooks();
+    // hand the same video to the thumbnail tab, no re-upload
+    $("vz-to-thumb").addEventListener("click", () => {
+      if (!currentFile) return;
+      document.querySelector('.tab[data-tab="extractor"]').click();
+      Extractor.loadFile(currentFile);
+    });
     ["vz-start", "vz-end", "vz-grid"].forEach(id => $(id).addEventListener("change", updateSummaries));
     // Only one section open at a time keeps the panel calm.
     document.querySelectorAll("#vz-acc details.acc").forEach(d => d.addEventListener("toggle", () => {
@@ -963,7 +1006,7 @@ const Vertical = (() => {
 
     v.addEventListener("timeupdate", updateTimelineHead);
     $("vz-export").addEventListener("click", exportOut);
-    document.addEventListener("langchange", () => { renderOverlay(); setMode(mode); updateFitUI(); updateTextBox(); updateSummaries(); });
+    document.addEventListener("langchange", () => { renderOverlay(); setMode(mode); updateFitUI(); updateTextBox(); updateSummaries(); renderHooks(); });
     setMode("crop");
     setPlatform("reels");
   }

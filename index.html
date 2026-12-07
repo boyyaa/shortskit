@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612071942" />
+  <link rel="stylesheet" href="css/style.css?v=202612071949" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -32,7 +32,7 @@
     </a>
     <nav class="tabs" role="tablist">
       <button class="tab active" role="tab" data-tab="safezone"><span class="tab-ico">📱</span><span data-i18n="tab.safezone">Check &amp; Make Vertical</span></button>
-      <button class="tab" role="tab" data-tab="extractor"><span class="tab-ico">📸</span><span data-i18n="tab.extractor">Video Screenshot</span></button>
+      <button class="tab" role="tab" data-tab="extractor"><span class="tab-ico">📸</span><span data-i18n="tab.extractor">Scenes &amp; Thumbnail</span></button>
       <button class="tab" role="tab" data-tab="motion"><span class="tab-ico">📊</span><span data-i18n="tab.motion">Animated Stats</span></button>
     </nav>
     <div class="lang-switch">
@@ -125,6 +125,16 @@
               <div class="emoji-row" id="vz-emoji" aria-label="Emoji">
                 <button type="button">🔥</button><button type="button">👇</button><button type="button">👉</button><button type="button">✅</button><button type="button">❌</button><button type="button">❗</button><button type="button">💯</button><button type="button">😂</button><button type="button">😱</button><button type="button">🤯</button><button type="button">👀</button><button type="button">❤️</button><button type="button">⭐</button><button type="button">🎉</button><button type="button">💰</button><button type="button">📌</button>
               </div>
+              <div class="hooks">
+                <span class="sub-label" data-i18n="hook.label">💡 First-line ideas</span>
+                <div class="hook-cats" id="vz-hook-cats">
+                  <button type="button" class="active" data-cat="tip" data-i18n="hook.tip">Tips</button>
+                  <button type="button" data-cat="review" data-i18n="hook.review">Review</button>
+                  <button type="button" data-cat="vlog" data-i18n="hook.vlog">Vlog</button>
+                  <button type="button" data-cat="ba" data-i18n="hook.ba">Before/After</button>
+                </div>
+                <div class="hook-list" id="vz-hooks"></div>
+              </div>
               <div class="seg seg3" id="vz-text-pos">
                 <button class="seg-btn" data-pos="top" data-i18n="tx.top">Top</button>
                 <button class="seg-btn" data-pos="middle" data-i18n="tx.middle">Middle</button>
@@ -201,6 +211,7 @@
                 </button>
                 <div class="progress" id="vz-progress" hidden><i></i></div>
                 <p class="status" id="vz-status"></p>
+                <button type="button" class="btn bridge" id="vz-to-thumb" hidden data-i18n="bridge">📸 Pick a thumbnail from this video →</button>
               </div>
             </div>
           </div>
@@ -387,6 +398,19 @@
                 <button type="button" class="stage-close ex-close" id="ex-remove" data-i18n-title="vz.removeTitle" title="Remove video" aria-label="Remove video">✕</button>
               </span>
             </div>
+            <div class="ex-recs" id="ex-recs" hidden>
+              <div class="ex-recs-title"><span data-i18n="rec.title">⭐ Recommended thumbnails</span><small data-i18n="rec.sub">Sharp, well-lit, and safe on the profile grid</small></div>
+              <div class="ex-recs-row" id="ex-recs-row"></div>
+              <div class="ex-cover" id="ex-cover" hidden>
+                <div class="ex-cover-item"><div class="ex-cover-916"><img id="ex-cover-a" alt="" /></div><span data-i18n="rec.asCover">As a Reels cover</span></div>
+                <div class="ex-cover-item"><div class="ex-cover-34"><img id="ex-cover-b" alt="" /></div><span data-i18n="rec.asGrid">On your profile (3:4)</span></div>
+                <div class="ex-cover-side">
+                  <b id="ex-cover-time"></b>
+                  <p class="hint" id="ex-cover-why"></p>
+                  <button type="button" class="btn primary" id="ex-cover-save"><span data-i18n="ex2.saveOne">Save this scene</span><small data-i18n="rec.png">PNG · full quality</small></button>
+                </div>
+              </div>
+            </div>
             <div class="ex-thumbs" id="ex-thumbs"></div>
           </div>
           <video id="ex-video" class="ex-video" playsinline muted preload="auto" hidden></video>
@@ -421,6 +445,7 @@
 </ul>
 <h3>FAQ</h3>
 <details><summary>Why save the last frame?</summary><p>Many AI video tools create the next clip from a starting image. Giving them your last frame lets the next shot continue smoothly. It's also handy for end cards and loops.</p></details>
+<details><summary>How are thumbnails recommended?</summary><p>Your browser checks each scene for sharpness, brightness, contrast and whether the important detail stays inside the 3:4 profile-grid crop (and faces, on browsers that support it). It then picks three good scenes that aren't too close together. Nothing is uploaded and no AI server is used.</p></details>
 <details><summary>How do I save many scenes at once?</summary><p>Tap scenes to select them (or "Select all") and press the save button. Several scenes come as one ZIP file of high-quality JPGs.</p></details>
 <details><summary>Can I get a scene every 0.5 seconds?</summary><p>Yes, that's the default. Switch to 1s, 2s or 5s for longer videos. Very long videos automatically start with a wider gap so the page stays fast.</p></details>
 <details><summary>Is there a file size limit?</summary><p>Nothing is uploaded, so there's no server limit. Very long or 4K videos may be slow on older computers.</p></details>
@@ -442,6 +467,7 @@
 </ul>
 <h3>자주 묻는 질문</h3>
 <details><summary>마지막 장면은 왜 저장하나요?</summary><p>AI 영상 도구는 시작 이미지로 다음 장면을 만드는 경우가 많아요. 마지막 장면을 넣으면 다음 장면이 자연스럽게 이어져요. 엔딩 화면이나 반복 영상 만들 때도 좋아요.</p></details>
+<details><summary>썸네일은 어떻게 추천하나요?</summary><p>브라우저가 장면마다 선명도, 밝기, 대비, 그리고 중요한 부분이 프로필 3:4 화면 안에 들어오는지를 확인해요(지원하는 브라우저에서는 얼굴도 확인해요). 그중 서로 너무 가깝지 않은 좋은 장면 3개를 골라요. 영상은 업로드되지 않고 AI 서버도 쓰지 않아요.</p></details>
 <details><summary>여러 장면을 한 번에 저장하려면?</summary><p>장면을 눌러 고르거나 "모두 선택"을 누른 뒤 저장 버튼을 누르세요. 여러 장은 고화질 JPG가 담긴 ZIP 파일 하나로 받아요.</p></details>
 <details><summary>0.5초마다 장면을 볼 수 있나요?</summary><p>네, 기본이 0.5초예요. 긴 영상은 1초·2초·5초로 바꿔 보세요. 아주 긴 영상은 페이지가 느려지지 않게 처음부터 넓은 간격으로 시작해요.</p></details>
 <details><summary>파일 크기 제한이 있나요?</summary><p>업로드하지 않으니 서버 제한은 없어요. 아주 길거나 4K인 영상은 오래된 컴퓨터에서 느릴 수 있어요.</p></details>
@@ -615,12 +641,12 @@ Dec | 100K subscribers</textarea>
   <div id="fs-layer" hidden><iframe id="fs-frame" title="Fullscreen animation" sandbox="allow-scripts"></iframe></div>
 
   <script src="js/i18n.js"></script>
-  <script src="js/util.js?v=202612071942"></script>
-  <script src="js/safezone.js?v=202612071942"></script>
-  <script src="js/overlay.js?v=202612071942"></script>
-  <script src="js/vertical.js?v=202612071942"></script>
-  <script src="js/extractor.js?v=202612071942"></script>
-  <script src="js/motion.js?v=202612071942"></script>
-  <script src="js/app.js?v=202612071942"></script>
+  <script src="js/util.js?v=202612071949"></script>
+  <script src="js/safezone.js?v=202612071949"></script>
+  <script src="js/overlay.js?v=202612071949"></script>
+  <script src="js/vertical.js?v=202612071949"></script>
+  <script src="js/extractor.js?v=202612071949"></script>
+  <script src="js/motion.js?v=202612071949"></script>
+  <script src="js/app.js?v=202612071949"></script>
 </body>
 </html>

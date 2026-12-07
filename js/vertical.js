@@ -243,6 +243,7 @@ const Vertical = (() => {
     zoom = Math.min(3, Math.max(0.5, z));
     $("vz-zoom-label").textContent = Math.round(zoom * 100) + "%";
     preview();
+    updateSummaries();
   }
   function bindFraming() {
     const stage = $("vz-stage"), c = $("vz-canvas");
@@ -333,18 +334,19 @@ const Vertical = (() => {
   function updateFitUI() {
     const [w, h] = dims();
     const info = $("vz-info"), bubble = $("vz-bubble");
-    $("vz-fit-ph").hidden = !!w;
-    if (!w) { info.hidden = true; $("vz-fit").hidden = true; return; }
-    info.hidden = false;
-    $("vz-fit").hidden = false;
-    $("vz-stage").classList.add("can-frame");
-    $("vz-trim").hidden = kind !== "video";
+    const loaded = !!w;
+    $("vz-fit-ph").hidden = loaded;
+    $("vz-fit").hidden = !loaded;
+    $("vz-drop").hidden = loaded;
+    $("vz-filebar").hidden = !loaded;
+    info.hidden = !loaded;
+    $("vz-stage").classList.toggle("can-frame", loaded);
+    if (!loaded) { bubble.hidden = true; updateSummaries(); return; }
     const vertical = isVertical();
-    $("vz-mode").hidden = vertical;
-    $("vz-mode-hint").hidden = vertical;
-    $("vz-fit-title").textContent = t(vertical ? "vz.editTitle" : "vz.fitTitle");
+    $("sec-fit").hidden = vertical;
+    $("vz-trim").hidden = kind !== "video";
     $("vz-export-label").textContent = t(kind === "image" ? "vz.saveImage" : (vertical ? "vz.saveEdited" : "rf.export"));
-    $("vz-export-sub").textContent = kind === "image" ? "PNG · 1080 × 1920" : t("rf.exportSub");
+    $("vz-export-sub").textContent = kind === "image" ? "PNG" : t("rf.exportSub");
     if (vertical) {
       info.className = "badge ok";
       info.textContent = t("vz.isVertical");
@@ -356,7 +358,44 @@ const Vertical = (() => {
       clearTimeout(updateFitUI.timer);
       updateFitUI.timer = setTimeout(() => { bubble.hidden = true; }, 5000);
     }
+    updateSummaries();
   }
+
+  // Each folded section shows its current value, so people rarely need to open it.
+  function updateSummaries() {
+    $("sum-app").textContent = t("p." + platform) + ($("vz-grid").checked ? " · " + t("sum.grid") : "");
+    $("sum-fit").textContent = t(mode === "crop" ? "rf.crop" : "rf.blur");
+    $("sum-zoom").textContent = Math.round(zoom * 100) + "%";
+    const tv = textValue().replace(/\s+/g, " ");
+    $("sum-text").textContent = tv ? (tv.length > 8 ? tv.slice(0, 8) + "…" : tv) : t("sum.none");
+    const v = $("vz-video");
+    if (kind === "video" && v.duration) {
+      const { start, end } = trimRange(v);
+      $("sum-trim").textContent = `${start.toFixed(1)}–${end.toFixed(1)}s`;
+    }
+    $("sum-quality").textContent = $("vz-size").value + "p";
+  }
+
+  function removeMedia() {
+    if (exporting) return;
+    const v = $("vz-video");
+    v.pause();
+    v.removeAttribute("src");
+    v.load();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null; kind = null; img = null; frameTime = null;
+    posX = posY = 0.5; zoom = 1;
+    $("vz-file").value = "";
+    $("vz-name").textContent = "";
+    $("vz-status").textContent = "";
+    $("vz-player").hidden = true;
+    $("vz-empty").hidden = false;
+    $("vz-export").disabled = true;
+    document.querySelectorAll("#vz-acc details.acc").forEach(d => { d.open = false; });
+    updateFitUI();
+    preview();
+  }
+
 
 
   function setMode(m) {
@@ -367,11 +406,13 @@ const Vertical = (() => {
     hint.textContent = t(hint.dataset.i18n);
     posX = posY = 0.5;
     preview();
+    updateSummaries();
   }
   function setPlatform(p) {
     platform = p;
     document.querySelectorAll("#vz-platform .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.p === p));
     renderOverlay();
+    updateSummaries();
   }
 
   // ---------- export ----------
@@ -528,7 +569,7 @@ const Vertical = (() => {
       kind = "video";
       img = null;
       v.src = objectUrl;
-      v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); };
+      v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); updateSummaries(); };
       v.onloadeddata = () => { $("vz-player").hidden = false; ready(); };
       v.onerror = () => { $("vz-status").textContent = t("ex.error"); };
     }
@@ -540,7 +581,13 @@ const Vertical = (() => {
     document.querySelectorAll("#vz-mode .seg-btn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     document.querySelectorAll("#vz-platform .seg-btn").forEach(b => b.addEventListener("click", () => setPlatform(b.dataset.p)));
     bindFraming();
-    $("vz-text").addEventListener("input", preview);
+    $("vz-text").addEventListener("input", () => { preview(); updateSummaries(); });
+    $("vz-remove").addEventListener("click", removeMedia);
+    ["vz-start", "vz-end", "vz-size", "vz-grid"].forEach(id => $(id).addEventListener("change", updateSummaries));
+    // Only one section open at a time keeps the panel calm.
+    document.querySelectorAll("#vz-acc details.acc").forEach(d => d.addEventListener("toggle", () => {
+      if (d.open) document.querySelectorAll("#vz-acc details.acc").forEach(o => { if (o !== d) o.open = false; });
+    }));
     // Tap an emoji to insert it where the cursor is.
     document.querySelectorAll("#vz-emoji button").forEach(b => b.addEventListener("click", () => {
       const ta = $("vz-text");
@@ -593,10 +640,10 @@ const Vertical = (() => {
     v.addEventListener("pause", updatePlayer);
     v.addEventListener("seeked", () => { if (!exporting) { preview(); updatePlayer(); } });
     $("vz-seek").addEventListener("input", e => { if (!exporting && v.duration) v.currentTime = (e.target.value / 1000) * v.duration; });
-    $("vz-set-start").addEventListener("click", () => { $("vz-start").value = v.currentTime.toFixed(1); });
-    $("vz-set-end").addEventListener("click", () => { $("vz-end").value = v.currentTime.toFixed(1); });
+    $("vz-set-start").addEventListener("click", () => { $("vz-start").value = v.currentTime.toFixed(1); updateSummaries(); });
+    $("vz-set-end").addEventListener("click", () => { $("vz-end").value = v.currentTime.toFixed(1); updateSummaries(); });
     $("vz-export").addEventListener("click", exportOut);
-    document.addEventListener("langchange", () => { renderOverlay(); setMode(mode); updateFitUI(); updateTextBox(); });
+    document.addEventListener("langchange", () => { renderOverlay(); setMode(mode); updateFitUI(); updateTextBox(); updateSummaries(); });
     setMode("crop");
     setPlatform("reels");
   }

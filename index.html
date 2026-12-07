@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612071831" />
+  <link rel="stylesheet" href="css/style.css?v=202612071838" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -56,43 +56,65 @@
         </ol>
       </div>
       <div class="tool-grid">
-        <div class="controls card">
-          <label class="file-drop">
+        <div class="controls card" id="vz-controls">
+          <label class="file-drop" id="vz-drop">
             <input type="file" id="vz-file" accept="video/*,image/*" />
             <span class="fd-main" data-i18n="common.pick">📁 Choose a video or image</span>
             <span class="fd-sub" data-i18n="common.drop">or drag & drop it here</span>
-            <span class="fd-name" id="vz-name"></span>
           </label>
+          <div class="filebar" id="vz-filebar" hidden>
+            <span class="fb-name">🎬 <span id="vz-name"></span></span>
+            <label class="fb-btn" for="vz-file" data-i18n="vz.replace">Change</label>
+            <button type="button" class="fb-btn fb-remove" id="vz-remove" data-i18n="vz.remove">✕ Remove</button>
+          </div>
           <p class="badge" id="vz-info" hidden></p>
 
-          <h3 data-i18n="sz.layers">Preview as</h3>
-          <div class="seg seg4" id="vz-platform">
-            <button class="seg-btn active" data-p="reels" data-i18n="p.reels">Reels</button>
-            <button class="seg-btn" data-p="story" data-i18n="p.story">Story</button>
-            <button class="seg-btn" data-p="shorts" data-i18n="p.shorts">Shorts</button>
-            <button class="seg-btn" data-p="tiktok" data-i18n="p.tiktok">TikTok</button>
-          </div>
-          <label class="check"><input type="checkbox" id="vz-grid" /> <span class="dot grid"></span> <span data-i18n="sz.grid">Profile grid: Instagram &amp; TikTok (cut top &amp; bottom)</span></label>
+          <div class="steps-acc" id="vz-acc">
+            <details class="acc" name="vz-acc" id="sec-app">
+              <summary><span class="acc-title" data-i18n="s.app">📱 Which app screen</span><span class="acc-val" id="sum-app"></span></summary>
+              <div class="acc-body">
+                <div class="seg seg4" id="vz-platform">
+                  <button class="seg-btn active" data-p="reels" data-i18n="p.reels">Reels</button>
+                  <button class="seg-btn" data-p="story" data-i18n="p.story">Story</button>
+                  <button class="seg-btn" data-p="shorts" data-i18n="p.shorts">Shorts</button>
+                  <button class="seg-btn" data-p="tiktok" data-i18n="p.tiktok">TikTok</button>
+                </div>
+                <label class="check"><input type="checkbox" id="vz-grid" /> <span class="dot grid"></span> <span data-i18n="sz.grid">Profile grid: Instagram &amp; TikTok (cut top &amp; bottom)</span></label>
+                <label class="range-row"><span data-i18n="vz.strength">App screen visibility</span>
+                  <input type="range" id="vz-strength" min="0.2" max="1" step="0.05" value="1" />
+                </label>
+                <label class="check"><input type="checkbox" id="vz-boxes" /> <span data-i18n="vz.boxes">Also show exact covered areas as boxes</span></label>
+              </div>
+            </details>
 
-          <div class="fit-placeholder" id="vz-fit-ph">
-            <b data-i18n="vz.phTitle">✂️ Trim · Zoom · Make vertical</b>
-            <span data-i18n="vz.phSub">Add a video and the editing tools appear here.</span>
-          </div>
-          <div id="vz-fit" hidden>
-            <h3 id="vz-fit-title">Make it vertical</h3>
-            <div class="seg seg2" id="vz-mode">
-              <button class="seg-btn active" data-mode="crop" data-i18n="rf.crop">Fill &amp; crop</button>
-              <button class="seg-btn" data-mode="blur" data-i18n="rf.blur">Show all + blur</button>
-            </div>
-            <p class="hint" id="vz-mode-hint" data-i18n="rf.cropHint">Fills the screen.</p>
-            <div class="zoom-row">
-              <button class="btn" type="button" id="vz-zoom-out" aria-label="Zoom out">−</button>
-              <span id="vz-zoom-label">100%</span>
-              <button class="btn" type="button" id="vz-zoom-in" aria-label="Zoom in">+</button>
-              <button class="btn" type="button" id="vz-reset" data-i18n="vz.reset">Reset</button>
-            </div>
-            <div class="text-block" id="vz-text-block">
-              <h3 data-i18n="tx.title">✏️ Add text</h3>
+            <div id="vz-fit" hidden>
+              <details class="acc" name="vz-acc" id="sec-fit">
+                <summary><span class="acc-title" data-i18n="s.fit">↔️ Fit to vertical</span><span class="acc-val" id="sum-fit"></span></summary>
+                <div class="acc-body">
+                  <div class="seg seg2" id="vz-mode">
+                    <button class="seg-btn active" data-mode="crop" data-i18n="rf.crop">Fill &amp; crop</button>
+                    <button class="seg-btn" data-mode="blur" data-i18n="rf.blur">Show all + blur</button>
+                  </div>
+                  <p class="hint" id="vz-mode-hint" data-i18n="rf.cropHint">Fills the screen.</p>
+                </div>
+              </details>
+
+              <details class="acc" name="vz-acc" id="sec-zoom">
+                <summary><span class="acc-title" data-i18n="s.zoom">🔍 Size &amp; position</span><span class="acc-val" id="sum-zoom">100%</span></summary>
+                <div class="acc-body">
+                  <div class="zoom-row">
+                    <button class="btn" type="button" id="vz-zoom-out" aria-label="Zoom out">−</button>
+                    <span id="vz-zoom-label">100%</span>
+                    <button class="btn" type="button" id="vz-zoom-in" aria-label="Zoom in">+</button>
+                    <button class="btn" type="button" id="vz-reset" data-i18n="vz.reset">Reset</button>
+                  </div>
+                  <p class="hint" data-i18n="vz.dragHint">👆 Drag the preview to move it · scroll to zoom · double-click to reset</p>
+                </div>
+              </details>
+
+              <details class="acc" name="vz-acc" id="sec-text">
+                <summary><span class="acc-title" data-i18n="s.text">✏️ Text &amp; emoji</span><span class="acc-val" id="sum-text"></span></summary>
+                <div class="acc-body text-block" id="vz-text-block">
               <textarea id="vz-text" rows="2" data-i18n-ph="tx.placeholder" placeholder="e.g. Don't scroll past this!"></textarea>
               <div class="emoji-row" id="vz-emoji" aria-label="Emoji">
                 <button type="button">🔥</button><button type="button">👇</button><button type="button">👉</button><button type="button">✅</button><button type="button">❌</button><button type="button">❗</button><button type="button">💯</button><button type="button">😂</button><button type="button">😱</button><button type="button">🤯</button><button type="button">👀</button><button type="button">❤️</button><button type="button">⭐</button><button type="button">🎉</button><button type="button">💰</button><button type="button">📌</button>
@@ -132,44 +154,49 @@
                 </div>
               </div>
               <p class="text-warn" id="vz-text-warn" hidden></p>
-            </div>
-            <div class="btn-col">
-              <button class="btn primary" id="vz-export" disabled>
-                <span id="vz-export-label" data-i18n="rf.export">Save vertical video</span>
-                <small id="vz-export-sub" data-i18n="rf.exportSub">Takes as long as the video plays.</small>
-              </button>
-            </div>
-            <div class="progress" id="vz-progress" hidden><i></i></div>
-            <p class="status" id="vz-status"></p>
-            <div id="vz-trim">
-              <details class="more">
-                <summary data-i18n="vz.trim">Trim &amp; size</summary>
-                <div class="row2">
-                  <label><span data-i18n="rf.start">Start (sec)</span><input type="number" id="vz-start" min="0" step="0.1" value="0" /></label>
-                  <label><span data-i18n="rf.end">End (sec)</span><input type="number" id="vz-end" min="0" step="0.1" value="0" /></label>
                 </div>
-                <div class="row2" style="margin-top:8px">
-                  <button class="btn" type="button" id="vz-set-start" data-i18n="rf.setStart">Start here</button>
-                  <button class="btn" type="button" id="vz-set-end" data-i18n="rf.setEnd">End here</button>
-                </div>
-                <label class="range-row"><span data-i18n="rf.size">Size</span>
-                  <select id="vz-size">
-                    <option value="1080">1080 × 1920 (HD)</option>
-                    <option value="720">720 × 1280</option>
-                  </select>
-                </label>
               </details>
+
+              <details class="acc" name="vz-acc" id="vz-trim">
+                <summary><span class="acc-title" data-i18n="s.trim">✂️ Cut length</span><span class="acc-val" id="sum-trim"></span></summary>
+                <div class="acc-body">
+                  <div class="row2">
+                    <label><span data-i18n="rf.start">Start (sec)</span><input type="number" id="vz-start" min="0" step="0.1" value="0" /></label>
+                    <label><span data-i18n="rf.end">End (sec)</span><input type="number" id="vz-end" min="0" step="0.1" value="0" /></label>
+                  </div>
+                  <div class="row2" style="margin-top:8px">
+                    <button class="btn" type="button" id="vz-set-start" data-i18n="rf.setStart">Start here</button>
+                    <button class="btn" type="button" id="vz-set-end" data-i18n="rf.setEnd">End here</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="acc" name="vz-acc" id="sec-quality">
+                <summary><span class="acc-title" data-i18n="s.quality">🖼 Save quality</span><span class="acc-val" id="sum-quality">1080p</span></summary>
+                <div class="acc-body">
+                  <select id="vz-size">
+                    <option value="1080" data-i18n="q.hd">1080 × 1920 · Best (recommended)</option>
+                    <option value="720" data-i18n="q.sd">720 × 1280 · Smaller file</option>
+                  </select>
+                </div>
+              </details>
+
+              <div class="save-bar">
+                <button class="btn primary" id="vz-export" disabled>
+                  <span id="vz-export-label" data-i18n="rf.export">Save vertical video</span>
+                  <small id="vz-export-sub" data-i18n="rf.exportSub">Takes as long as the video plays.</small>
+                </button>
+                <div class="progress" id="vz-progress" hidden><i></i></div>
+                <p class="status" id="vz-status"></p>
+              </div>
             </div>
           </div>
 
-          <details class="more">
-            <summary data-i18n="common.more">More options</summary>
-            <label class="range-row"><span data-i18n="vz.strength">App screen visibility</span>
-              <input type="range" id="vz-strength" min="0.2" max="1" step="0.05" value="1" />
-            </label>
-            <label class="check"><input type="checkbox" id="vz-boxes" /> <span data-i18n="vz.boxes">Also show exact covered areas as boxes</span></label>
-          </details>
-          <p class="hint" data-i18n="sz.hint">Measured on a real iPhone in Dec 2026. Layouts vary a little by phone and app version.</p>
+          <div class="fit-placeholder" id="vz-fit-ph">
+            <b data-i18n="vz.phTitle">✂️ Trim · Zoom · Text · Make vertical</b>
+            <span data-i18n="vz.phSub">Add a video and the editing tools appear here.</span>
+          </div>
+          <p class="hint" data-i18n="sz.hint">Measured on a real iPhone in Dec 2026.</p>
         </div>
         <div class="stage-wrap">
           <div class="stage916" id="vz-stage">
@@ -563,12 +590,12 @@ Dec | 100K subscribers</textarea>
   <div id="fs-layer" hidden><iframe id="fs-frame" title="Fullscreen animation" sandbox="allow-scripts"></iframe></div>
 
   <script src="js/i18n.js"></script>
-  <script src="js/util.js?v=202612071831"></script>
-  <script src="js/safezone.js?v=202612071831"></script>
-  <script src="js/overlay.js?v=202612071831"></script>
-  <script src="js/vertical.js?v=202612071831"></script>
-  <script src="js/extractor.js?v=202612071831"></script>
-  <script src="js/motion.js?v=202612071831"></script>
-  <script src="js/app.js?v=202612071831"></script>
+  <script src="js/util.js?v=202612071838"></script>
+  <script src="js/safezone.js?v=202612071838"></script>
+  <script src="js/overlay.js?v=202612071838"></script>
+  <script src="js/vertical.js?v=202612071838"></script>
+  <script src="js/extractor.js?v=202612071838"></script>
+  <script src="js/motion.js?v=202612071838"></script>
+  <script src="js/app.js?v=202612071838"></script>
 </body>
 </html>

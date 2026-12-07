@@ -580,7 +580,7 @@ function applyLang(lang) {
 }
 
 function initialLang() {
-  const q = new URLSearchParams(location.search).get("lang");
+  const q = new URLSearchParams(location.search.replace(/%26amp%3B|&amp%3B|&amp;/gi, "&")).get("lang");
   if (q) return q;
   try {
     const saved = localStorage.getItem("sk_lang");

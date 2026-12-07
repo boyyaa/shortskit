@@ -5,7 +5,8 @@
 //   /?tool=scenes&every=1
 //   /?tool=vertical&rank=Blue%20Bottle|Fritz|Anthracite&rankTitle=Best%20cafes&rankAt=2
 (function () {
-  const q = new URLSearchParams(location.search);
+  // Some chat apps turn "&" into "&amp;" (or "%26amp;") when they render links; undo that.
+  const q = new URLSearchParams(location.search.replace(/%26amp%3B|&amp%3B|&amp;/gi, "&"));
   if (![...q.keys()].length) return;
   const get = k => (q.get(k) || "").trim();
   const TOOLS = { vertical: "safezone", check: "safezone", safezone: "safezone", scenes: "extractor", thumbnail: "extractor", extractor: "extractor", stats: "safezone", motion: "safezone", rank: "safezone", top: "safezone" };

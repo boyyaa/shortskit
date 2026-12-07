@@ -133,6 +133,27 @@ const Extractor = (() => {
     downloadBlob(makeZip(files), `${fileName}_${list.length}scenes.zip`);
   }
 
+  function removeVideo() {
+    buildId++; // stop any gallery still being laid out
+    busy = false;
+    scenes.forEach(s => URL.revokeObjectURL(s.url));
+    scenes = [];
+    $("ex-thumbs").innerHTML = "";
+    const v = $("ex-video");
+    v.pause(); v.removeAttribute("src"); v.load();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    $("ex-file").value = "";
+    $("ex-drop").hidden = false;
+    $("ex-filebar").hidden = true;
+    $("ex-tools").hidden = true;
+    $("ex-ph").hidden = false;
+    $("ex-empty").hidden = false;
+    $("ex-gallery").hidden = true;
+    status(""); progress(null);
+    updateButtons();
+  }
+
   function loadFile(file) {
     if (!file) return;
     if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -168,6 +189,7 @@ const Extractor = (() => {
     $("ex-save-all").addEventListener("click", () => run(() => saveMany(scenes)));
     $("ex-last").addEventListener("click", () => run(() => { const v = $("ex-video"); return saveOne(lastTime(v)); }));
     $("ex-select-all").addEventListener("click", () => { scenes.forEach(s => { s.selected = true; s.el.classList.add("selected"); }); updateButtons(); });
+    $("ex-remove").addEventListener("click", removeVideo);
     $("ex-select-none").addEventListener("click", () => { scenes.forEach(s => { s.selected = false; s.el.classList.remove("selected"); }); updateButtons(); });
     document.addEventListener("langchange", () => {
       updateButtons();

@@ -19,7 +19,30 @@ const Vertical = (() => {
     bottom: { cx: 0.5, cy: 0.70,  wrap: 0.62 }
   };
   const TEXT_SIZE = { s: 0.052, m: 0.066, l: 0.085 };
-  const textState = { pos: "bottom", style: "outline", size: "m", cx: 0.5, cy: 0.70, wrap: 0.62 };
+  const textState = { pos: "bottom", style: "outline", size: "m", cx: 0.5, cy: 0.70, wrap: 0.62, font: "base", color: "#ffffff" };
+  const EMOJI_FONTS = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';
+  // Free fonts loaded from jsDelivr (see <head>). scale evens out fonts that look smaller.
+  const FONTS = {
+    base:    { css: '"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif', weight: 800, scale: 1 },
+    bold:    { css: '"Black Han Sans",sans-serif', weight: 400, scale: 1.05 },
+    dohyeon: { css: '"Do Hyeon",sans-serif', weight: 400, scale: 1.08 },
+    jua:     { css: '"Jua",sans-serif', weight: 400, scale: 1.05 },
+    pen:     { css: '"Nanum Pen Script",cursive', weight: 400, scale: 1.4 }
+  };
+  const fontString = (fs, key = textState.font) => `${FONTS[key].weight} ${fs}px ${FONTS[key].css},${EMOJI_FONTS}`;
+  const loadingFonts = new Set();
+  // Canvas can't wait for a web font, so load it and redraw when it arrives.
+  function ensureFont(fs, text) {
+    if (!document.fonts || !document.fonts.check) return;
+    const f = fontString(fs);
+    if (document.fonts.check(f, text) || loadingFonts.has(f)) return;
+    loadingFonts.add(f);
+    document.fonts.load(f, text).then(() => { loadingFonts.delete(f); preview(); }).catch(() => loadingFonts.delete(f));
+  }
+  const luminance = hex => {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  };
   const textValue = () => $("vz-text").value.replace(/\s+$/, "");
 
   function wrapLines(ctx, text, maxW) {
@@ -48,8 +71,9 @@ const Vertical = (() => {
   function layoutText(ctx, W, H) {
     const text = textValue();
     if (!text) return null;
-    const fs = Math.round(W * TEXT_SIZE[textState.size]);
-    ctx.font = `800 ${fs}px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"`;
+    const fs = Math.round(W * TEXT_SIZE[textState.size] * FONTS[textState.font].scale);
+    ensureFont(fs, text);
+    ctx.font = fontString(fs);
     const lines = wrapLines(ctx, text, W * textState.wrap);
     const lh = fs * 1.28;
     const padX = textState.style === "box" ? fs * 0.45 : fs * 0.12;
@@ -76,19 +100,29 @@ const Vertical = (() => {
     ctx.lineJoin = "round";
     const cx = textState.cx * W;
     const top = L.box.y + (textState.style === "box" ? fs * 0.15 : 0);
+    const color = textState.color;
+    const dark = luminance(color) < 0.35;
     lines.forEach((line, i) => {
       const y = top + lh * i + lh / 2;
       if (textState.style === "box") {
+        // coloured box, text in black or white for contrast
         const w = ctx.measureText(line).width + fs * 0.9;
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = color;
         roundRect(ctx, cx - w / 2, y - lh / 2 - fs * 0.04, w, lh + fs * 0.08, fs * 0.28);
-        ctx.fillStyle = "#111";
+        ctx.fillStyle = luminance(color) > 0.6 ? "#111" : "#fff";
         ctx.fillText(line, cx, y + fs * 0.03);
+      } else if (textState.style === "shadow") {
+        ctx.shadowColor = dark ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.75)";
+        ctx.shadowBlur = fs * 0.35;
+        ctx.shadowOffsetY = fs * 0.06;
+        ctx.fillStyle = color;
+        ctx.fillText(line, cx, y);
+        ctx.shadowColor = "transparent";
       } else {
-        ctx.strokeStyle = "rgba(0,0,0,.92)";
+        ctx.strokeStyle = dark ? "rgba(255,255,255,.95)" : "rgba(0,0,0,.92)";
         ctx.lineWidth = fs * 0.17;
         ctx.strokeText(line, cx, y);
-        ctx.fillStyle = textState.style === "yellow" ? "#FFE14D" : "#fff";
+        ctx.fillStyle = color;
         ctx.fillText(line, cx, y);
       }
     });
@@ -373,6 +407,9 @@ const Vertical = (() => {
 
   async function exportOut() {
     if (exporting || !kind) return;
+    if (textValue() && document.fonts) {
+      try { await document.fonts.load(fontString(100), textValue()); } catch (e) {}
+    }
     const status = $("vz-status");
     const W = parseInt($("vz-size").value, 10), H = Math.round(W * 16 / 9);
     const out = document.createElement("canvas");
@@ -519,6 +556,18 @@ const Vertical = (() => {
       document.querySelectorAll("#vz-text-style .seg-btn").forEach(x => x.classList.toggle("active", x === b));
       preview();
     }));
+    document.querySelectorAll("#vz-text-font button").forEach(b => b.addEventListener("click", () => {
+      textState.font = b.dataset.font;
+      document.querySelectorAll("#vz-text-font button").forEach(x => x.classList.toggle("active", x === b));
+      preview();
+    }));
+    const pickColor = (c, el) => {
+      textState.color = c;
+      document.querySelectorAll("#vz-text-color button, #vz-text-color .color-custom").forEach(x => x.classList.toggle("active", x === el));
+      preview();
+    };
+    document.querySelectorAll("#vz-text-color button").forEach(b => b.addEventListener("click", () => pickColor(b.dataset.c, b)));
+    $("vz-text-custom").addEventListener("input", e => pickColor(e.target.value, e.target.closest(".color-custom")));
     document.querySelectorAll("#vz-text-size .seg-btn").forEach(b => b.addEventListener("click", () => {
       textState.size = b.dataset.size;
       document.querySelectorAll("#vz-text-size .seg-btn").forEach(x => x.classList.toggle("active", x === b));

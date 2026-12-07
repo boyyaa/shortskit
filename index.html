@@ -14,7 +14,14 @@
   <link rel="canonical" href="https://shortskit.app/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="css/style.css?v=202612071825" />
+  <!-- Free Korean+Latin fonts for the text tool (files load only when a font is used) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/black-han-sans/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
+  <link rel="stylesheet" href="css/style.css?v=202612071831" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -95,11 +102,28 @@
                 <button class="seg-btn" data-pos="middle" data-i18n="tx.middle">Middle</button>
                 <button class="seg-btn active" data-pos="bottom" data-i18n="tx.bottom">Subtitle</button>
               </div>
+              <div class="font-row" id="vz-text-font">
+                <button type="button" class="active" data-font="base" style="font-family:'Pretendard Variable',sans-serif;font-weight:800" data-i18n="tx.fBase">Basic</button>
+                <button type="button" data-font="bold" style="font-family:'Black Han Sans',sans-serif" data-i18n="tx.fBold">Bold</button>
+                <button type="button" data-font="dohyeon" style="font-family:'Do Hyeon',sans-serif" data-i18n="tx.fDohyeon">Neat</button>
+                <button type="button" data-font="jua" style="font-family:'Jua',sans-serif" data-i18n="tx.fJua">Cute</button>
+                <button type="button" data-font="pen" style="font-family:'Nanum Pen Script',cursive;font-size:17px" data-i18n="tx.fPen">Handwriting</button>
+              </div>
+              <div class="color-row" id="vz-text-color">
+                <button type="button" class="active" data-c="#ffffff" style="--c:#ffffff" aria-label="white"></button>
+                <button type="button" data-c="#FFE14D" style="--c:#FFE14D" aria-label="yellow"></button>
+                <button type="button" data-c="#FF4D4D" style="--c:#FF4D4D" aria-label="red"></button>
+                <button type="button" data-c="#FF7AB6" style="--c:#FF7AB6" aria-label="pink"></button>
+                <button type="button" data-c="#4DD8FF" style="--c:#4DD8FF" aria-label="sky blue"></button>
+                <button type="button" data-c="#5CFF8A" style="--c:#5CFF8A" aria-label="green"></button>
+                <button type="button" data-c="#111111" style="--c:#111111" aria-label="black"></button>
+                <label class="color-custom" aria-label="custom color"><input type="color" id="vz-text-custom" value="#a78bfa" /></label>
+              </div>
               <div class="tx-row">
                 <div class="seg seg3" id="vz-text-style">
                   <button class="seg-btn active" data-style="outline" data-i18n="tx.outline">Outline</button>
-                  <button class="seg-btn" data-style="box" data-i18n="tx.box">White box</button>
-                  <button class="seg-btn" data-style="yellow" data-i18n="tx.yellow">Yellow</button>
+                  <button class="seg-btn" data-style="box" data-i18n="tx.box">Box</button>
+                  <button class="seg-btn" data-style="shadow" data-i18n="tx.shadow">Shadow</button>
                 </div>
                 <div class="seg seg3" id="vz-text-size">
                   <button class="seg-btn" data-size="s">A</button>
@@ -539,12 +563,12 @@ Dec | 100K subscribers</textarea>
   <div id="fs-layer" hidden><iframe id="fs-frame" title="Fullscreen animation" sandbox="allow-scripts"></iframe></div>
 
   <script src="js/i18n.js"></script>
-  <script src="js/util.js?v=202612071825"></script>
-  <script src="js/safezone.js?v=202612071825"></script>
-  <script src="js/overlay.js?v=202612071825"></script>
-  <script src="js/vertical.js?v=202612071825"></script>
-  <script src="js/extractor.js?v=202612071825"></script>
-  <script src="js/motion.js?v=202612071825"></script>
-  <script src="js/app.js?v=202612071825"></script>
+  <script src="js/util.js?v=202612071831"></script>
+  <script src="js/safezone.js?v=202612071831"></script>
+  <script src="js/overlay.js?v=202612071831"></script>
+  <script src="js/vertical.js?v=202612071831"></script>
+  <script src="js/extractor.js?v=202612071831"></script>
+  <script src="js/motion.js?v=202612071831"></script>
+  <script src="js/app.js?v=202612071831"></script>
 </body>
 </html>

@@ -15,6 +15,26 @@
   <link rel="canonical" href="https://shortskit.app/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ShortsKit",
+    "url": "https://shortskit.app/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any browser",
+    "inLanguage": ["en", "ko"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free browser-only tools for short-form creators: check caption safe zones on Reels, Shorts and TikTok, turn any video into 9:16 vertical with text and TOP 5 rankings, and save any video frame in full quality. Nothing is uploaded.",
+    "featureList": [
+      "Caption safe-zone check for Instagram Reels, Story, YouTube Shorts and TikTok",
+      "Turn horizontal video into 9:16 vertical with crop or blurred background",
+      "Safe on-screen text and timed TOP 5 ranking overlay",
+      "Scene gallery with recommended cover frames and full-resolution frame saving"
+    ],
+    "publisher": { "@type": "Organization", "name": "ShortsKit", "url": "https://shortskit.app/" }
+  }
+  </script>
   <!-- Free Korean+Latin fonts for the text tool (files load only when a font is used) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -282,11 +302,30 @@
         </div>
       </div>
       <div class="ad-slot" hidden data-i18n="ad.label">Advertisement</div>
-      <div class="affiliate" hidden data-aff="safezone">
-        <strong data-i18n="aff.title">Recommended AI tools</strong>
+      <!-- Recommended tools. The addresses live in js/affiliate.js — edit that file,
+           not these hrefs, when you have your own referral links. -->
+      <div class="affiliate" data-aff="safezone">
+        <div class="aff-head">
+          <strong data-i18n="aff.title">Recommended AI tools</strong>
+          <span class="aff-note" data-i18n="aff.note">Some links are affiliate links. Using them costs you nothing extra.</span>
+        </div>
         <div class="aff-items">
-          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Video Editor →</a>
-          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Caption Tool →</a>
+          <a class="aff-card" href="https://www.opus.pro" data-aff-tool="opusclip" target="_blank" rel="noopener noreferrer sponsored">
+            <span class="aff-name">OpusClip<span class="aff-role" data-i18n="aff.opusclip.role">AI video editor</span></span>
+            <span class="aff-desc" data-i18n="aff.opusclip.desc">Cuts one long video into several vertical clips, captions included.</span>
+          </a>
+          <a class="aff-card" href="https://www.submagic.co" data-aff-tool="submagic" target="_blank" rel="noopener noreferrer sponsored">
+            <span class="aff-name">Submagic<span class="aff-role" data-i18n="aff.submagic.role">AI caption tool</span></span>
+            <span class="aff-desc" data-i18n="aff.submagic.desc">Burned-in captions you can restyle, plus quick cuts and zooms.</span>
+          </a>
+          <a class="aff-card" href="https://elevenlabs.io" data-aff-tool="elevenlabs" target="_blank" rel="noopener noreferrer sponsored">
+            <span class="aff-name">ElevenLabs<span class="aff-role" data-i18n="aff.elevenlabs.role">AI voiceover</span></span>
+            <span class="aff-desc" data-i18n="aff.elevenlabs.desc">Natural Korean and English narration without recording your own voice.</span>
+          </a>
+          <a class="aff-card" href="https://runwayml.com" data-aff-tool="runway" target="_blank" rel="noopener noreferrer sponsored">
+            <span class="aff-name">Runway<span class="aff-role" data-i18n="aff.runway.role">AI script &amp; video</span></span>
+            <span class="aff-desc" data-i18n="aff.runway.desc">Write a script, then build the shots you can't film yourself.</span>
+          </a>
         </div>
       </div>
 
@@ -325,6 +364,16 @@
 <details><summary>Is there a watermark or a length limit?</summary><p>No watermark. Saving happens in real time, so a 60-second clip takes about 60 seconds. Use "Trim &amp; size" to keep only the part you need.</p></details>
 <details><summary>What file do I get?</summary><p>An MP4 in Chrome, Edge and Safari. Some browsers, such as Firefox, save WebM. CapCut, Premiere and most apps open both.</p></details>
 <details><summary>Is my video uploaded?</summary><p>No. Everything happens on your device, so it's safe for unreleased or client videos.</p></details>
+<h3>On-screen text that reads on a phone</h3>
+<ul>
+  <li>The three A buttons set letter height to 5.2%, 6.6% and 8.5% of the frame width — about 56, 71 and 92 pixels at 1080×1920. The middle size suits subtitles; the large one is for the hook line you want read at a glance.</li>
+  <li>Keep a line shorter than about 80% of the frame width. Anything wider runs under the button column on the right, so break it into two lines instead.</li>
+  <li>If someone has to bring the phone closer than arm's length to read it, the text is too small — raise the size or cut words.</li>
+</ul>
+<h3>More creator questions</h3>
+<details><summary>My text looks safe here but gets covered after I post. Why?</summary><p>The apps change their interface. Instagram, YouTube and TikTok keep testing new button positions, and phones with a different screen ratio move them by a few percent. The overlay shows the layouts as they are now; leaving about 3–5% of extra margin inside each edge keeps your text safe through those changes.</p></details>
+<details><summary>Do I need to check every app separately?</summary><p>Switch the app buttons one by one — the overlay redraws instantly. Reels and Shorts both put buttons on the right edge, so a layout that is safe in Reels is usually safe in Shorts. TikTok is the tightest, because its button column starts higher up and the caption area is taller.</p></details>
+<details><summary>Can I use a screenshot instead of the video?</summary><p>Yes. A still image works the same way and is faster to check, which is handy when you only need to test where a title or logo sits. Use an export of the video at 1080×1920 for the most accurate result.</p></details>
         </div>
         <div class="g-ko" lang="ko">
 <h2>릴스·쇼츠·틱톡에서 자막이 가려지지 않게 하는 법</h2>
@@ -358,7 +407,67 @@
 <details><summary>워터마크나 길이 제한이 있나요?</summary><p>워터마크는 없어요. 저장은 실제 재생 속도로 진행돼서 60초 영상은 약 60초 걸려요. "앞뒤 자르기·크기"에서 필요한 부분만 남기세요.</p></details>
 <details><summary>어떤 파일로 저장되나요?</summary><p>크롬·엣지·사파리에서는 MP4로 저장돼요. 파이어폭스 같은 일부 브라우저는 WebM으로 저장되는데, 캡컷·프리미어 등 대부분의 앱에서 열려요.</p></details>
 <details><summary>영상이 업로드되나요?</summary><p>아니요. 모든 처리가 내 기기 안에서 이뤄져서 공개 전 영상이나 클라이언트 영상도 안심하고 쓸 수 있어요.</p></details>
+<h3>휴대폰에서 잘 읽히는 글자 크기</h3>
+<ul>
+  <li>A 버튼 세 개는 글자 높이를 화면 너비의 5.2%·6.6%·8.5%(1080×1920 기준 약 56·71·92픽셀)로 맞춰요. 가운데 크기는 자막에, 큰 크기는 한눈에 읽혀야 하는 첫 문장에 좋아요.</li>
+  <li>한 줄은 화면 너비의 80% 안쪽으로 유지하세요. 그보다 길면 오른쪽 버튼 자리에 걸려서 두 줄로 나누는 게 좋아요.</li>
+  <li>팔을 뻗은 거리보다 휴대폰을 가까이 대야 읽힌다면 글자가 작은 거예요. 크기를 올리거나 글자를 줄이세요.</li>
+</ul>
+<h3>크리에이터가 자주 묻는 질문</h3>
+<details><summary>여기서는 안전한데 올리고 나면 가려져요. 왜죠?</summary><p>앱 화면은 계속 바뀌어요. 인스타그램·유튜브·틱톡은 버튼 위치를 자주 실험하고, 화면 비율이 다른 휴대폰에서는 몇 퍼센트씩 밀려요. 이 화면은 지금의 배치를 보여 주니, 가장자리에서 3~5% 정도 여유를 두면 바뀐 뒤에도 글자가 살아남아요.</p></details>
+<details><summary>앱마다 하나씩 다 확인해야 하나요?</summary><p>앱 버튼을 하나씩 눌러 보세요. 화면이 바로 다시 그려져요. 릴스와 쇼츠는 오른쪽에 버튼을 두는 방식이 같아서, 릴스에서 안전하면 쇼츠에서도 대부분 안전해요. 틱톡이 가장 빡빡한데, 버튼 줄이 더 위에서 시작하고 캡션 영역도 더 넓어요.</p></details>
+<details><summary>영상 대신 사진으로 확인해도 되나요?</summary><p>네, 사진도 똑같이 확인할 수 있고 더 빨라요. 제목이나 로고가 어디에 놓일지만 볼 때 특히 편해요. 가장 정확하게 보려면 1080×1920으로 내보낸 영상을 쓰세요.</p></details>
         </div>
+        </details>
+      </section>
+
+      <section class="guide" aria-label="Safe-zone specs">
+        <details class="guide-wrap">
+          <summary class="guide-btn" data-i18n="spec.toggle">📐 Measured safe-zone specs</summary>
+          <div class="g-en" lang="en">
+<h2>Where each app covers your video</h2>
+<p>The overlay on this page is drawn from the numbers below. They were read off a 9:16 (1080×1920) calibration grid played on an iPhone in December 2026, so you can use the same values to set margins in any other editor.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>App</th><th>Top bar</th><th>Right buttons</th><th>Caption &amp; username</th></tr></thead>
+  <tbody>
+    <tr><td>Reels</td><td>top 12%</td><td>outer 15% of the width, from 62% down</td><td>bottom 18%, up to 85% wide</td></tr>
+    <tr><td>Story</td><td>top 9%</td><td>none</td><td>reply box in the bottom 7%</td></tr>
+    <tr><td>Shorts</td><td>top 12%</td><td>outer 16%, from 52% down</td><td>bottom 22%, up to 84% wide</td></tr>
+    <tr><td>TikTok</td><td>top 13%</td><td>outer 17%, from 45% down</td><td>bottom 20%, up to 83% wide</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="spec-foot">Percentages are shares of the frame, counted from the top and from the edge named.</p>
+<h3>Text that survives every app</h3>
+<p>Put together, the four layouts leave one common safe area: keep anything that must be read inside <strong>13%–78% of the height</strong> and the <strong>left 83% of the width</strong>. The bottom 20% and the right edge belong to captions and buttons.</p>
+<h3>What the profile grid cuts</h3>
+<p>Instagram and TikTok show your video as a 3:4 thumbnail on your profile, which trims 12.5% off the top and 12.5% off the bottom of a 9:16 frame — 1080×1440 out of 1080×1920. A face or a cover line inside the middle 75% of the height is never cut.</p>
+<h3>How the numbers were measured</h3>
+<p>A calibration video with a line every 1% of the frame was played full screen in each app, then photographed. The first pixel of each app element was read off the photo and rounded to whole percent. Apps redesign their interfaces and phones differ slightly, so treat each value as accurate to a few percent rather than to the pixel — and leave a margin on top of it.</p>
+          </div>
+          <div class="g-ko" lang="ko">
+<h2>각 앱이 영상을 가리는 위치</h2>
+<p>이 화면의 가림 영역은 아래 숫자로 그려져요. 2026년 12월 아이폰에서 9:16(1080×1920) 기준 격자 영상을 앱마다 전체 화면으로 재생하며 읽은 값이라, 다른 편집 앱에서 여백을 잡을 때도 그대로 쓸 수 있어요.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>앱</th><th>상단 메뉴</th><th>오른쪽 버튼</th><th>캡션·계정 이름</th></tr></thead>
+  <tbody>
+    <tr><td>릴스</td><td>위 12%</td><td>오른쪽 15%, 높이 62%부터</td><td>아래 18%, 너비 85%까지</td></tr>
+    <tr><td>스토리</td><td>위 9%</td><td>없음</td><td>아래 7%는 답장 입력창</td></tr>
+    <tr><td>쇼츠</td><td>위 12%</td><td>오른쪽 16%, 높이 52%부터</td><td>아래 22%, 너비 84%까지</td></tr>
+    <tr><td>틱톡</td><td>위 13%</td><td>오른쪽 17%, 높이 45%부터</td><td>아래 20%, 너비 83%까지</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="spec-foot">모든 값은 화면에서 차지하는 비율이고, 위쪽과 적힌 쪽 가장자리에서부터 세요.</p>
+<h3>모든 앱에서 살아남는 글자 자리</h3>
+<p>네 화면을 겹쳐 보면 공통으로 안전한 영역이 하나 남아요. 꼭 읽혀야 하는 글자는 <strong>높이 13%~78%</strong>, <strong>너비 왼쪽 83%</strong> 안에 두세요. 아래 20%와 오른쪽 가장자리는 캡션과 버튼 자리예요.</p>
+<h3>프로필 화면에서 잘리는 부분</h3>
+<p>인스타그램과 틱톡은 프로필에서 영상을 3:4 썸네일로 보여 줘요. 9:16 영상의 위아래에서 12.5%씩, 1080×1920 중 1080×1440만 남아요. 얼굴이나 커버 글자를 높이 가운데 75% 안에 두면 잘리지 않아요.</p>
+<h3>어떻게 측정했나요</h3>
+<p>화면 1%마다 선을 그은 격자 영상을 앱마다 전체 화면으로 재생하고 사진으로 찍어서, 앱 요소가 시작되는 첫 픽셀을 읽고 정수 퍼센트로 반올림했어요. 앱은 화면을 계속 새로 디자인하고 휴대폰마다 조금씩 달라서, 이 값은 픽셀 단위가 아니라 몇 퍼센트 오차 범위로 봐 주세요. 그래서 이 도구도 여유를 두라고 알려 드려요.</p>
+          </div>
         </details>
       </section>
     </section>
@@ -452,11 +561,24 @@
         </div>
       </div>
       <div class="ad-slot" hidden data-i18n="ad.label">Advertisement</div>
-      <div class="affiliate" hidden data-aff="extractor">
-        <strong data-i18n="aff.title">Recommended AI tools</strong>
+      <div class="affiliate" data-aff="extractor">
+        <div class="aff-head">
+          <strong data-i18n="aff.title">Recommended AI tools</strong>
+          <span class="aff-note" data-i18n="aff.note">Some links are affiliate links. Using them costs you nothing extra.</span>
+        </div>
         <div class="aff-items">
-          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Thumbnail Maker →</a>
-          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Upscaler →</a>
+          <a class="aff-card" href="https://vidiq.com" data-aff-tool="vidiq" target="_blank" rel="noopener noreferrer sponsored">
+            <span class="aff-name">vidIQ<span class="aff-role" data-i18n="aff.vidiq.role">AI thumbnail maker</span></span>
+            <span class="aff-desc" data-i18n="aff.vidiq.desc">Thumbnail and title ideas based on what already works on YouTube.</span>
+          </a>
+          <a class="aff-card" href="https://www.topazlabs.com" data-aff-tool="topaz" target="_blank" rel="noopener noreferrer sponsored">
+            <span class="aff-name">Topaz Labs<span class="aff-role" data-i18n="aff.topaz.role">AI upscaler</span></span>
+            <span class="aff-desc" data-i18n="aff.topaz.desc">Turns old or low-resolution footage into crisp 4K.</span>
+          </a>
+          <a class="aff-card" href="https://screen.studio" data-aff-tool="screenstudio" target="_blank" rel="noopener noreferrer sponsored">
+            <span class="aff-name">Screen Studio<span class="aff-role" data-i18n="aff.screenstudio.role">Screen recorder</span></span>
+            <span class="aff-desc" data-i18n="aff.screenstudio.desc">Polished screen recordings with smooth zooms, for demos and tutorials.</span>
+          </a>
         </div>
       </div>
 
@@ -509,9 +631,64 @@
 </div>
         </details>
       </section>
-    </section>
 
-    
+      <section class="guide" aria-label="Cover specs">
+        <details class="guide-wrap">
+          <summary class="guide-btn" data-i18n="cover.toggle">🖼 Cover &amp; thumbnail specs</summary>
+          <div class="g-en" lang="en">
+<h2>Cover sizes at a glance</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Where it shows</th><th>Shape</th><th>Size</th></tr></thead>
+  <tbody>
+    <tr><td>Reels · Shorts · TikTok</td><td>9:16</td><td>the frame you save — 1080×1920 for a Full HD export</td></tr>
+    <tr><td>Profile grid</td><td>3:4</td><td>1080×1440 — 12.5% cut off the top and the bottom</td></tr>
+    <tr><td>File from this tool</td><td>as filmed</td><td>PNG at the video's own resolution · no crop, no upscale</td></tr>
+    <tr><td>Long-form YouTube</td><td>16:9</td><td>1280×720 or larger, if you want to reuse the frame there</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>Which frame makes a good cover</h3>
+<ul>
+  <li>A face, or a hand in the middle of doing something — on a profile grid the thumbnail is about the size of your thumb.</li>
+  <li>Even, bright light. A dark frame swallows the title the app draws over it.</li>
+  <li>The subject inside the middle 75% of the height, so the 3:4 grid crop keeps it.</li>
+  <li>A moment that is not mid-motion, because motion blur cannot be sharpened back.</li>
+</ul>
+<h3>How the three recommendations are scored</h3>
+<p>Every scene is measured in your browser and scored on four things: sharpness (how much fine detail the frame holds), brightness (how close it is to a well-exposed middle), contrast, and how much of the detail stays inside the central 75% of the height. On browsers that can detect faces, frames where a face fills more of the picture get one extra point. Scenes close in time to a better one are skipped, so the three you see are different moments rather than three near-copies of the same one.</p>
+<h3>Two more questions</h3>
+<details><summary>Should I save PNG or JPG?</summary><p>"Save this scene" gives you a PNG — lossless, so letters and edges stay clean. Selecting several scenes gives you high-quality JPGs inside one ZIP, which keeps the download a sensible size.</p></details>
+<details><summary>Can I use the saved frame as a thumbnail?</summary><p>As a Reels or Shorts cover, yes — that is exactly the frame the app's cover picker asks for. A long-form YouTube thumbnail needs a 16:9 image (1280×720 or larger), so crop the frame to that shape in any editor first.</p></details>
+          </div>
+          <div class="g-ko" lang="ko">
+<h2>커버 크기 한눈에 보기</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>보이는 곳</th><th>비율</th><th>크기</th></tr></thead>
+  <tbody>
+    <tr><td>릴스·쇼츠·틱톡</td><td>9:16</td><td>저장한 장면 그대로 · 1080×1920 기준</td></tr>
+    <tr><td>프로필 화면</td><td>3:4</td><td>1080×1440 · 위아래 12.5%씩 잘림</td></tr>
+    <tr><td>이 도구로 받는 파일</td><td>원본 비율</td><td>영상 원본 해상도의 PNG · 자르기·확대 없음</td></tr>
+    <tr><td>롱폼 유튜브</td><td>16:9</td><td>같은 장면을 쓰려면 1280×720 이상으로 잘라서</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>좋은 커버가 되는 장면</h3>
+<ul>
+  <li>얼굴이 나오거나, 손으로 무언가 하는 중인 장면 — 프로필 화면에서는 썸네일이 엄지손가락만 한 크기로 보여요.</li>
+  <li>빛이 고르고 밝은 장면. 어두운 장면은 앱이 위에 얹는 제목을 삼켜 버려요.</li>
+  <li>중요한 피사체가 높이 가운데 75% 안에 있는 장면. 3:4로 잘려도 살아남아요.</li>
+  <li>움직임이 한창인 순간이 아닌 장면. 흔들림은 나중에 선명하게 되살릴 수 없어요.</li>
+</ul>
+<h3>추천 장면 세 개는 어떻게 고르나요</h3>
+<p>모든 장면을 브라우저에서 측정해 네 가지로 점수를 매겨요. 선명도(얼마나 세밀한 정보가 살아 있는지), 밝기(너무 어둡지도 밝지도 않은 정도), 대비, 그리고 중요한 부분이 높이 가운데 75% 안에 들어오는 비율이에요. 얼굴 인식을 지원하는 브라우저에서는 얼굴이 화면을 크게 채운 장면에 점수를 더 줘요. 더 좋은 장면과 시간이 너무 가까운 컷은 건너뛰어서, 추천 세 장이 비슷한 장면이 아니라 서로 다른 순간이 되도록 해요.</p>
+<h3>질문 두 가지</h3>
+<details><summary>PNG와 JPG 중 뭐가 좋아요?</summary><p>"이 장면 저장"은 PNG로 저장해요. 손실이 없어서 글자와 윤곽이 깨끗해요. 여러 장을 고르면 고화질 JPG를 ZIP 하나로 받는데, 용량이 너무 커지지 않게 하려는 거예요.</p></details>
+<details><summary>받은 장면을 썸네일로 써도 되나요?</summary><p>릴스·쇼츠 커버로는 그대로 쓰면 돼요. 앱의 커버 선택 화면이 딱 그 장면을 요구하거든요. 롱폼 유튜브 썸네일은 16:9(1280×720 이상)라서, 편집 앱에서 그 비율로 잘라야 해요.</p></details>
+          </div>
+        </details>
+      </section>
     </section>
   </main>
 
@@ -577,5 +754,6 @@ app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) 
   <script src="js/app.js?v=202612080010"></script>
   <script src="js/presets.js?v=202612080010"></script>
   <script src="js/aihelp.js?v=202612080010"></script>
+  <script src="js/affiliate.js?v=202612080010"></script>
 </body>
 </html>

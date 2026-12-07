@@ -6,19 +6,27 @@ A static web app that runs 100% in the browser (no backend, no upload, $0 server
 
 ```
 shortskit/
-├── index.html          # Single page: top tabs + 3 tool panels + ad/affiliate slots
+├── index.html          # Single page: 2 tool panels (#safezone, #extractor) + ad/affiliate slots + guides
+├── about.html          # About (EN + KO)
+├── privacy.html        # Privacy Policy (EN + KO)
+├── contact.html        # Contact (EN + KO)
 ├── css/
 │   └── style.css       # Dark creator-tool UI, responsive (mobile & desktop)
 ├── js/
 │   ├── i18n.js         # EN (default) / KO dictionary + language switch
 │   ├── util.js         # Download, PNG, escaping helpers
-│   ├── safezone.js     # 1. Safe Zone Checker (zone % values at the top of the file)
-│   ├── extractor.js    # 2. Last Frame & Sheet Extractor (Canvas)
-│   ├── motion.js       # 3. Motion Graphic Builder (self-contained HTML templates)
-│   └── app.js          # Tabs, hash routing (#safezone / #extractor / #motion), boot
-├── assets/             # Logo, OG image, favicon (to add)
+│   ├── safezone.js     # Safe-zone percentages (zone % values at the top of the file)
+│   ├── overlay.js      # Draws the app-button overlay on the preview
+│   ├── encoder.js      # MP4/WebM export (WebCodecs + own MP4 writer)
+│   ├── vertical.js     # 1. Check & make vertical: text, clips, TOP N ranking, export
+│   ├── extractor.js    # 2. Scene gallery, thumbnail picks, frame saving
+│   ├── affiliate.js    # Recommended-tool links — edit referral URLs here only
+│   ├── app.js          # Tabs, hash routing (#safezone / #extractor), boot
+│   ├── presets.js      # "?tool=…" link presets for AI assistants
+│   └── aihelp.js       # "Use with AI" modal
+├── assets/             # Logo, OG image, favicon
 ├── _headers            # Cloudflare Pages security/cache headers
-├── robots.txt
+├── robots.txt · sitemap.xml · llms.txt
 └── README.md
 ```
 
@@ -38,9 +46,10 @@ Alternatively, use "Upload assets" and drag-and-drop the folder.
 
 ## Monetization hooks
 
-- `.ad-slot`: one under each tool. After AdSense approval, replace the slot's content with your `<ins class="adsbygoogle">` unit. Put the AdSense loader script in `<head>` (there's a comment marking the spot).
-- `.affiliate`: change `href="#"` to your affiliate links. Keep `rel="sponsored"`.
-- Before applying to AdSense, add these pages: Privacy Policy, About, and Contact. Adding a short how-to text block under each tool also helps.
+- `.ad-slot`: ad slot exists but stays `hidden`. After AdSense approval, replace the slot's content with your `<ins class="adsbygoogle">` unit and remove `hidden`. Put the AdSense loader script in `<head>` (there's a comment marking the spot), and add the `google-adsense-account` meta tag or script with your `ca-pub-…` ID.
+- `.affiliate` cards: the address each card opens lives in **`js/affiliate.js`** (`AFFILIATE_LINKS`). Paste your referral URL there; the card `href` in `index.html` is only the no-JS fallback. Keep `rel="noopener noreferrer sponsored"` and `target="_blank"`.
+- Disclosure: an affiliate note sits next to the recommended-tools heading, in the footer, and in the About and Privacy pages. Keep it in all four places.
+- AdSense review: Privacy, About and Contact are complete and linked from every page; each tool has how-to, spec and FAQ text in `index.html` and both languages.
 
 ## Tuning safe zones
 

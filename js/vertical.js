@@ -1261,7 +1261,7 @@ const Vertical = (() => {
     if (p.app) click(`#vz-platform .seg-btn[data-p="${p.app}"]`);
     if (p.grid === "1") { $("vz-grid").checked = true; renderOverlay(); }
     if (p.mode) click(`#vz-mode .seg-btn[data-mode="${p.mode}"]`);
-    if (p.fill) click(`#vz-fill .seg-btn[data-fill="${p.fill}"]`);
+    if (p.fill) click(`#vz-fill .seg-btn[data-fill="${p.fill === "color" ? "color" : "soft"}"]`); // old "blur" links → blurred video
     if (p.text) { $("vz-text").value = p.text.slice(0, 200); }
     if (p.pos && TEXT_POS[p.pos]) setTextPos(p.pos);
     if (p.style) click(`#vz-text-style .seg-btn[data-style="${p.style}"]`);

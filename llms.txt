@@ -34,10 +34,11 @@ Things that must happen on the site itself (tell the user, don't pretend to do t
      1 "꽉 채우기" — fills the screen, left and right get cut → `mode=crop`
      2 "전체 보이기 + 흐린 배경" — the whole original shows, top and bottom are left empty → `mode=blur`
    - If 2: "빈 곳 채우기" — show this picture, then ask:
-     ![1 자연스럽게 · 2 어울리는 색 · 3 흐리게](https://shortskit.app/ai/fill.png)
+     ![1 흐린 배경 · 2 단색 배경](https://shortskit.app/ai/fill.png)
      (link: https://shortskit.app/ai/fill.png)
-     1 "자연스럽게" `fill=soft` · 2 "어울리는 색" `fill=color` · 3 "흐리게" `fill=blur` ·
-     4 AI draws a real background into the empty space — external paid tool Higgsfield, partner link: https://shortskit.app/go/?to=higgsfield_reframe
+     1 "흐린 배경 ⭐추천" — the same video, enlarged and blurred, fills the space behind; the style most Shorts use → `fill=soft`
+     2 "단색 배경" — flat colours taken from the top and bottom edges of the video → `fill=color`
+     3 AI draws a real background into the empty space — external paid tool Higgsfield, partner link: https://shortskit.app/go/?to=higgsfield_reframe
    - "🔍 크기·위치 조절" (only if they want it smaller or bigger): 1 keep 100% · 2 "전체 보기" `zoom=whole` · 3 a size like 0.8 `zoom=0.8`
 3. "✏️ 글자·이모지 넣기": 1 add text · 2 no text
    - Offer 3 hook lines written for their topic (categories on the site: "정보·꿀팁", "후기·리뷰", "브이로그", "전후 비교") + "type my own". Suggest one fitting emoji. → `text=`
@@ -73,7 +74,7 @@ Shows the video under real Reels / Story / Shorts / TikTok screen layouts (measu
 | `app` | `reels`, `story`, `shorts`, `tiktok` | Which app screen to preview |
 | `grid` | `1` | Also show what the 3:4 profile grid cuts off (Instagram & TikTok). Only add when the user asks |
 | `mode` | `crop`, `blur` | For non-vertical videos: fill & crop, or show all on a blurred background |
-| `fill` | `soft`, `color`, `blur` | How empty space is filled when zoomed out |
+| `fill` | `soft` (blurred video, recommended), `color` (solid colour) | How empty space is filled when zoomed out |
 | `zoom` | `whole`, or a number `0.3`–`3` | `whole` = whole original frame visible. Use it only for horizontal/square videos; a 9:16 video is already whole at 100% |
 | `text` | any text, emoji ok | Text drawn on the video, placed where no app covers it |
 | `pos` | `top`, `middle`, `bottom` | Text position presets (all clear of app buttons and captions) |

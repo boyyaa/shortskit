@@ -37,6 +37,45 @@
     notes.push(`${get("every")}s`);
   }
 
+  // Show the picked settings inside the video box, so the chat and the page clearly match.
+  if (tool === "safezone" && notes.length) {
+    const ref = (get("utm_source") + " " + document.referrer).toLowerCase();
+    const src = /chatgpt|openai/.test(ref) ? "ChatGPT" : /claude/.test(ref) ? "Claude" : /gemini|bard/.test(ref) ? "Gemini" : "AI";
+    const chips = () => {
+      const L = [];
+      const ko = typeof currentLang !== "undefined" && currentLang === "ko";
+      if (q.has("app")) L.push("📱 " + label("p." + get("app").toLowerCase().replace("instagram", "reels").replace("youtube", "shorts"), get("app")));
+      if (q.has("mode")) L.push("📐 " + label(get("mode") === "blur" ? "rf.blur" : "rf.crop", get("mode")));
+      if (q.get("track") === "1") L.push(label("ai.track", "track"));
+      if (q.has("fill") && get("mode") === "blur") L.push(label(get("fill") === "color" ? "fill.color" : "fill.soft", get("fill")));
+      if (q.has("text")) L.push(`✏️ “${get("text").slice(0, 30)}${get("text").length > 30 ? "…" : ""}”` + (q.has("pos") ? " · " + label("tx." + get("pos"), get("pos")) : ""));
+      if (q.has("rank")) L.push("🏆 " + (ko ? "순위표 " : "Ranking ") + "TOP " + get("rank").split(/[|;]/).filter(x => x.trim()).length);
+      if (q.has("chart")) L.push("📊 " + (ko ? "막대 차트 " : "Bar chart ") + get("chart").split(/[|;]/).filter(x => x.trim()).length + (ko ? "개" : ""));
+      if (q.has("speed") && get("speed") !== "1") L.push("⏩ " + get("speed") + "x");
+      if (q.has("clips")) {
+        const parts = get("clips").split(",").map(c => c.split("-")).filter(x => x.length === 2);
+        parts.forEach(([a, b]) => L.push(tf("ai.clip", { a: +a, b: +b })));
+        if (parts.length > 1 && q.get("join") === "1") L.push(label("ai.join", "join"));
+      }
+      return L;
+    };
+    const box = document.getElementById("vz-preset");
+    const paint = () => {
+      document.getElementById("vz-preset-title").textContent = tf("ai.from", { src });
+      document.getElementById("vz-preset-list").innerHTML = chips().map(c => `<i>${c.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[m])}</i>`).join("");
+      document.getElementById("vz-preset-hint").textContent = tf("ai.hint", { src });
+    };
+    if (box) {
+      paint(); box.hidden = false; document.addEventListener("langchange", paint);
+      // Phones show the preview first, so put a tappable copy at the top as well.
+      const bar = document.getElementById("ai-banner"), top = document.createElement("label");
+      top.htmlFor = "vz-file"; top.className = "fd-preset ai-preset-top"; bar.prepend(top); bar.classList.add("has-preset");
+      const copy = () => { top.innerHTML = box.innerHTML.replace(/ id="[^"]*"/g, ""); };
+      copy(); document.addEventListener("langchange", () => setTimeout(copy));
+      document.getElementById("vz-file").addEventListener("change", () => { bar.hidden = true; });
+    }
+  }
+
   // Tell people the page was set up for them.
   if (notes.length) {
     const bar = document.getElementById("ai-banner");

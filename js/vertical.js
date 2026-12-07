@@ -1362,7 +1362,7 @@ const Vertical = (() => {
       if (p.chartPos) click(`#ch-pos .seg-btn[data-pos="${p.chartPos === "middle" ? "middle" : "top"}"]`);
       updateChartUI();
     }
-    pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join, track: p.track };
+    pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join, track: p.track, chart: p.chart, rank: p.rank, text: p.text, mode: p.mode };
     if (p.text || p.pos) $("sec-text").open = !!p.text; // show the text section when the link set text
     preview();
     updateSummaries();
@@ -1379,12 +1379,16 @@ const Vertical = (() => {
       clips.length = 0;
       String(p.clips).split(",").forEach(part => {
         const [a, b] = part.split("-").map(Number);
-        if (isFinite(a) && isFinite(b) && b - a >= 0.2) clips.push({ start: Math.max(0, a), end: Math.min(v.duration, b) });
+        const s0 = Math.max(0, a), e0 = Math.min(v.duration, b);
+        if (isFinite(s0) && isFinite(e0) && e0 - s0 >= 0.2) clips.push({ start: s0, end: e0 }); // skip parts past the end of this video
       });
       if (p.join === "1" && clips.length > 1) document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]').click();
       renderClips();
     }
     if (p.track === "1" && kind === "video" && !isVertical() && mode === "crop") { $("sec-fit").open = true; runTrack(); }
+    // Open the part the person set up in the chat, so they land right where they left off.
+    const go = p.clips && kind === "video" ? "vz-trim" : p.chart ? "sec-chart" : p.rank ? "sec-rank" : p.text ? "sec-text" : p.track === "1" || p.mode ? "sec-fit" : null;
+    if (go && $(go)) { $(go).open = true; setTimeout(() => $(go).scrollIntoView({ behavior: "smooth", block: "nearest" }), 150); }
   }
 
   // ---------- loading ----------

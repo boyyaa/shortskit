@@ -72,7 +72,6 @@ const AFFILIATE_LINKS = {
       var set = function (ai, url) { var a = card.querySelector('.aff-ai[data-ai="' + ai + '"]'); if (a) a.href = url; };
       set("chatgpt", "https://chatgpt.com/?q=" + q);
       set("claude", "https://claude.ai/new?q=" + q);
-      set("pickle", "https://www.pickle.com/");
     });
   }
   document.addEventListener("click", function (e) {
@@ -89,10 +88,10 @@ const AFFILIATE_LINKS = {
       var card = ai.closest(".aff-card"), key = card.querySelector(".aff-help").dataset.help;
       var text = request(card, key), kind = ai.dataset.ai;
       if (kind === "pickle" || kind === "copy") {
-        if (kind === "copy") e.preventDefault();
+        e.preventDefault();
         copy(text).then(function () {
-          note(isKo() ? (kind === "pickle" ? "요청 문장을 복사했어요. 피클 앱 채팅창에 붙여 넣으세요." : "요청 문장을 복사했어요. 쓰는 AI에 붙여 넣으세요.")
-                      : (kind === "pickle" ? "Request copied. Paste it into the Pickle app." : "Request copied. Paste it into your AI."));
+          note(isKo() ? (kind === "pickle" ? "요청 문장을 복사했어요. 피클 앱을 열고 채팅창에 붙여 넣으세요." : "요청 문장을 복사했어요. 쓰는 AI에 붙여 넣으세요.")
+                      : (kind === "pickle" ? "Request copied. Open the Pickle app and paste it into the chat." : "Request copied. Paste it into your AI."));
         }, function () {});
       }
       return;

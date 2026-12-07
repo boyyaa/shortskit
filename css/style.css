@@ -707,3 +707,6 @@ html[lang="en"] .ai-launch-btn span::before { content: ""; }
 .aff-ai[data-ai="chatgpt"] { background: linear-gradient(135deg, var(--accent), #5b3fd6); color: #fff; border-color: transparent; }
 .aff-ai[data-ai="claude"] { background: linear-gradient(135deg, #c8714f, #a8553a); color: #fff; border-color: transparent; }
 .aff-ai[data-ai="pickle"] { background: #2f6b3a; color: #fff; border-color: transparent; }
+/* Pickle is a phone app: only offer it on touch devices */
+html:not(.touch) .only-touch { display: none !important; }
+html:not(.touch) .aff-pick .aff-ai[data-ai="copy"] { grid-column: 1 / -1; }

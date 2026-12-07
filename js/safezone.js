@@ -1,10 +1,12 @@
 // 1. Safe Zone Checker
 // Zone values are % of a 1080x1920 frame (approximate; apps change UI often — tweak here).
 const SAFE_ZONES = {
+  // Measured Dec 2026 on iPhone (Instagram app, Reels viewer) with a calibration grid video.
+  // Caption starts ~88% with a short caption; 82% leaves room for longer captions / music line.
   reels: [
-    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 7 },
-    { key: "zone.buttons", x: 85, y: 50, w: 15,  h: 34 },
-    { key: "zone.caption", x: 0,  y: 80, w: 100, h: 20 }
+    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 12 },
+    { key: "zone.buttons", x: 85, y: 62, w: 15,  h: 38 },
+    { key: "zone.caption", x: 0,  y: 82, w: 85,  h: 18 }
   ],
   // Measured Dec 2026 on iPhone (YouTube app) with a calibration grid video.
   // Note: on tall phones Shorts fills the height and crops ~4% off each side.

@@ -1,8 +1,11 @@
 // 2. Last Frame & Sheet Extractor
+const MAX_FRAMES = 120; // safety cap so long videos don't freeze the browser
+
 const Extractor = (() => {
   let objectUrl = null;
   let fileName = "video";
   let busy = false;
+  let mode = "count";
   const $ = id => document.getElementById(id);
 
   function seek(video, time) {
@@ -26,16 +29,43 @@ const Extractor = (() => {
   // Seeking exactly to `duration` often yields a black frame; step back slightly.
   const lastTime = v => Math.max(0, v.duration - 0.05);
 
-  function status(key) { $("ex-status").textContent = key ? t(key) : ""; }
+  // Which moments to capture, based on the selected mode.
+  function frameTimes(v) {
+    const d = v.duration;
+    if (!Number.isFinite(d) || d <= 0) return { times: [], capped: false };
+    const times = [];
+    if (mode === "count") {
+      const n = parseInt($("ex-count").value, 10);
+      for (let i = 0; i < n; i++) times.push(i === n - 1 ? lastTime(v) : (d * i) / (n - 1));
+      return { times, capped: false };
+    }
+    const step = Math.max(0.1, parseFloat($("ex-interval").value) || 1);
+    for (let k = 0; k * step < d - 0.05; k++) {
+      if (times.length >= MAX_FRAMES) return { times, capped: true };
+      times.push(+(k * step).toFixed(3));
+    }
+    if (times.length < MAX_FRAMES && lastTime(v) - times[times.length - 1] > 0.05) times.push(lastTime(v));
+    return { times, capped: false };
+  }
+
+  function updateCount() {
+    const v = $("ex-video");
+    const el = $("ex-preview-count");
+    if (!v.src || !Number.isFinite(v.duration)) { el.textContent = ""; return; }
+    const { times, capped } = frameTimes(v);
+    el.textContent = capped ? tf("ex.capped", { n: times.length, max: MAX_FRAMES }) : tf("ex.willExtract", { n: times.length });
+  }
+
+  function status(text) { $("ex-status").textContent = text || ""; }
 
   async function run(task) {
     if (busy) return;
     busy = true;
     const v = $("ex-video");
     v.pause();
-    status("ex.working");
-    try { await task(v); status("ex.done"); }
-    catch (e) { console.error(e); status("ex.error"); }
+    status(t("ex.working"));
+    try { await task(v); status(t("ex.done")); }
+    catch (e) { console.error(e); status(t("ex.error")); }
     finally { busy = false; }
   }
 
@@ -45,11 +75,14 @@ const Extractor = (() => {
     downloadBlob(blob, `${fileName}_${suffix}.png`);
   }
 
+  const stamp = sec => sec.toFixed(2).replace(".", "s") ; // 12.5 → "12s50"
+
   async function makeSheet(v) {
-    const n = parseInt($("ex-count").value, 10);
-    const cols = n === 6 ? 3 : 4;
+    const { times } = frameTimes(v);
+    const n = times.length;
+    const cols = n <= 4 ? n : n === 6 ? 3 : n <= 8 ? 4 : n <= 24 ? 6 : 8;
     const rows = Math.ceil(n / cols);
-    const cellW = 360;
+    const cellW = n <= 8 ? 360 : n <= 24 ? 260 : 200;
     const cellH = Math.round(cellW * v.videoHeight / v.videoWidth);
     const pad = 16, head = 56, label = 30;
 
@@ -61,25 +94,48 @@ const Extractor = (() => {
     ctx.fillRect(0, 0, sheet.width, sheet.height);
     ctx.fillStyle = "#e8eaf0";
     ctx.font = "bold 22px system-ui, sans-serif";
-    ctx.fillText(`${fileName}  ·  ${v.videoWidth}×${v.videoHeight}  ·  ${fmtTime(v.duration)}`, pad, 36);
+    ctx.fillText(`${fileName}  ·  ${v.videoWidth}×${v.videoHeight}  ·  ${fmtTime(v.duration)}  ·  ${n}`, pad, 36);
 
     for (let i = 0; i < n; i++) {
-      const time = i === n - 1 ? lastTime(v) : (v.duration * i) / (n - 1);
-      await seek(v, time);
+      status(tf("ex.progress", { i: i + 1, n }));
+      await seek(v, times[i]);
       const col = i % cols, row = Math.floor(i / cols);
       const x = pad + col * (cellW + pad);
       const y = head + row * (cellH + label + pad);
       ctx.drawImage(v, x, y, cellW, cellH);
       ctx.fillStyle = "#8b92a5";
       ctx.font = "16px system-ui, sans-serif";
-      ctx.fillText(`#${i + 1}  ${fmtTime(time)}`, x, y + cellH + 21);
+      ctx.fillText(`#${i + 1}  ${fmtTime(times[i])}`, x, y + cellH + 21);
     }
     sheet.hidden = false;
     downloadBlob(await canvasToPng(sheet), `${fileName}_sheet_${n}.png`);
   }
 
+  async function makeZip_(v) {
+    const { times } = frameTimes(v);
+    const files = [];
+    const digits = String(times.length).length;
+    for (let i = 0; i < times.length; i++) {
+      status(tf("ex.progress", { i: i + 1, n: times.length }));
+      await seek(v, times[i]);
+      const blob = await canvasToPng(frameCanvas(v));
+      files.push({
+        name: `${fileName}_${String(i + 1).padStart(digits, "0")}_${stamp(times[i])}.png`,
+        data: new Uint8Array(await blob.arrayBuffer())
+      });
+    }
+    downloadBlob(makeZip(files), `${fileName}_frames_${files.length}.zip`);
+  }
+
   function setEnabled(on) {
-    ["ex-last", "ex-current", "ex-sheet"].forEach(id => { $(id).disabled = !on; });
+    ["ex-last", "ex-current", "ex-sheet", "ex-zip"].forEach(id => { $(id).disabled = !on; });
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll("#ex-mode .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+    document.querySelectorAll("[data-ex-for]").forEach(el => { el.hidden = el.dataset.exFor !== m; });
+    updateCount();
   }
 
   function loadFile(file) {
@@ -92,19 +148,24 @@ const Extractor = (() => {
     $("ex-sheet-preview").hidden = true;
     status("");
     v.src = objectUrl;
-    v.onloadeddata = () => setEnabled(true);
-    v.onerror = () => status("ex.error");
+    v.hidden = false;
+    $("ex-empty").hidden = true;
+    $("ex-name").textContent = file.name;
+    v.onloadeddata = () => { setEnabled(true); updateCount(); };
+    v.onerror = () => status(t("ex.error"));
     document.querySelector("#ex-file").closest(".file-drop").classList.add("has-file");
   }
 
   function init() {
     $("ex-file").addEventListener("change", e => loadFile(e.target.files[0]));
     $("ex-last").addEventListener("click", () => run(v => saveFrame(v, lastTime(v), "last")));
-    $("ex-current").addEventListener("click", () => run(v => {
-      const tm = v.currentTime;
-      return saveFrame(v, tm, fmtTime(tm).replace(/[:.]/g, "-"));
-    }));
+    $("ex-current").addEventListener("click", () => run(v => saveFrame(v, v.currentTime, stamp(v.currentTime))));
     $("ex-sheet").addEventListener("click", () => run(makeSheet));
+    $("ex-zip").addEventListener("click", () => run(makeZip_));
+    document.querySelectorAll("#ex-mode .seg-btn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    $("ex-count").addEventListener("change", updateCount);
+    $("ex-interval").addEventListener("input", updateCount);
+    document.addEventListener("langchange", updateCount);
   }
   return { init };
 })();

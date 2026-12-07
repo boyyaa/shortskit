@@ -98,8 +98,9 @@ if(p<1)raf=requestAnimationFrame(f)})(s)}`
   function decimalsOf(n) { const s = String(n); return s.includes(".") ? Math.min(s.split(".")[1].length, 3) : 0; }
 
   function build() {
+    const durVal = parseFloat(document.querySelector(".m-dur").value);
     const c = { bg: $("m-bg").value, fg: $("m-fg").value, accent: $("m-accent").value,
-      dur: Math.min(20, Math.max(0.5, num("m-dur", 3))) };
+      dur: Math.min(20, Math.max(0.5, Number.isFinite(durVal) ? durVal : 3)) };
     return ({ counter, bars, timeline })[type](c);
   }
 
@@ -130,6 +131,10 @@ if(p<1)raf=requestAnimationFrame(f)})(s)}`
   function init() {
     document.querySelectorAll("#mo-type .seg-btn").forEach(b => b.addEventListener("click", () => setType(b.dataset.type)));
     document.querySelectorAll("#panel-motion input, #panel-motion textarea").forEach(el => el.addEventListener("input", refresh));
+    // The "Seconds" field appears once per style; keep them in sync.
+    document.querySelectorAll(".m-dur").forEach(el => el.addEventListener("input", () => {
+      document.querySelectorAll(".m-dur").forEach(o => { if (o !== el) o.value = el.value; });
+    }));
     $("mo-replay").addEventListener("click", () => { $("mo-frame").srcdoc = build(); });
     $("mo-full").addEventListener("click", playFullscreen);
     $("mo-download").addEventListener("click", () =>

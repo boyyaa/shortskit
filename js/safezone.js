@@ -38,7 +38,7 @@ const SafeZone = (() => {
           z.className = "zone grid";
           Object.assign(z.style, { left: "0", top: y + "%", width: "100%", height: h + "%",
             background: `rgba(250,204,21,${opacity * 0.6})`, borderStyle: "none" });
-          if (i === 0) z.dataset.label = "4:5 · " + t("zone.gridcut");
+          z.dataset.label = t("zone.gridcut");
           layer.appendChild(z);
         });
         [GRID_CUT, 100 - GRID_CUT].forEach(y => {
@@ -54,7 +54,7 @@ const SafeZone = (() => {
         z.className = "zone " + name;
         Object.assign(z.style, { left: zd.x + "%", top: zd.y + "%", width: zd.w + "%", height: zd.h + "%" });
         z.style.background = `color-mix(in srgb, currentColor ${Math.round(opacity * 100)}%, transparent)`;
-        z.dataset.label = name.toUpperCase() + " · " + t(zd.key);
+        z.dataset.label = ({ reels: "Reels", shorts: "Shorts", tiktok: "TikTok" })[name] + " · " + t(zd.key);
         layer.appendChild(z);
       });
     });
@@ -77,6 +77,7 @@ const SafeZone = (() => {
     }
     s.insertBefore(media, ov());
     s.querySelector(".empty").hidden = true;
+    document.getElementById("sz-name").textContent = file.name;
     document.querySelector("#sz-file").closest(".file-drop").classList.add("has-file");
   }
 

@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
   <title>ShortsKit – Free Tools for Reels, Shorts & TikTok Creators</title>
-  <meta name="description" content="Free tools for short-form creators: check if captions get covered on Reels, Shorts and TikTok, screenshot any video frame in HD, and make animated number & chart videos. No upload, no signup." />
+  <meta name="description" content="Free tools for short-form creators: check if captions get covered on Reels, Shorts and TikTok, make any video vertical with text and TOP 5 rankings, and screenshot any frame in HD. No upload, no signup." />
   <meta name="theme-color" content="#0b0d12" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="help" type="text/plain" href="/llms.txt" title="How AI assistants can use ShortsKit" />
   <meta property="og:title" content="ShortsKit – Free Tools for Short-form Creators" />
-  <meta property="og:description" content="Caption check, video screenshot, animated stats. 100% free, runs in your browser." />
+  <meta property="og:description" content="Caption check, vertical video with text & rankings, video screenshot. 100% free, runs in your browser." />
   <meta property="og:image" content="https://shortskit.app/assets/og-image.png" />
   <meta property="og:url" content="https://shortskit.app/" />
   <link rel="canonical" href="https://shortskit.app/" />
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612072325" />
+  <link rel="stylesheet" href="css/style.css?v=202612072355" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -34,7 +34,6 @@
     <nav class="tabs" role="tablist">
       <button class="tab active" role="tab" data-tab="safezone"><span class="tab-ico">📱</span><span class="tab-long" data-i18n="tab.safezone">Check &amp; Make Vertical</span><span class="tab-short" data-i18n="tabs.safezone"></span></button>
       <button class="tab" role="tab" data-tab="extractor"><span class="tab-ico">📸</span><span class="tab-long" data-i18n="tab.extractor">Scenes &amp; Thumbnail</span><span class="tab-short" data-i18n="tabs.extractor"></span></button>
-      <button class="tab" role="tab" data-tab="motion"><span class="tab-ico">📊</span><span class="tab-long" data-i18n="tab.motion">Animated Stats</span><span class="tab-short" data-i18n="tabs.motion"></span></button>
     </nav>
     <button type="button" class="ai-btn" id="ai-open" data-i18n="ai.btn">🤖 Use with AI</button>
     <div class="lang-switch">
@@ -176,6 +175,38 @@
                 </div>
               </details>
 
+              <details class="acc" name="vz-acc" id="sec-rank">
+                <summary><span class="acc-title" data-i18n="s.rank">🏆 Ranking (TOP 5)</span><span class="acc-val" id="sum-rank"></span></summary>
+                <div class="acc-body rank-block">
+                  <input type="text" id="rk-title" maxlength="40" data-i18n-ph="rk.titlePh" placeholder="Title (optional) e.g. Best cafés in Seoul TOP 5" />
+                  <textarea id="rk-items" rows="5" data-i18n-ph="rk.itemsPh" placeholder="One per line, #1 first"></textarea>
+                  <p class="hint" data-i18n="rk.itemsHint">Line 1 is #1. Up to 7 lines.</p>
+                  <div class="rk-when" id="rk-when">
+                    <div class="rk-at">
+                      <button type="button" class="btn" id="rk-set-at"><span data-i18n="rk.setAt">⏱ Start here</span></button>
+                      <span class="rk-at-label" id="rk-at-label"></span>
+                    </div>
+                    <p class="hint" data-i18n="rk.atHint">Play or drag the video to the moment, then tap. The marks on the trim bar show when each rank appears.</p>
+                    <span class="sub-label" data-i18n="rk.gapLabel">Time between ranks</span>
+                    <div class="seg seg4" id="rk-gap">
+                      <button class="seg-btn" data-gap="1">1s</button>
+                      <button class="seg-btn active" data-gap="2">2s</button>
+                      <button class="seg-btn" data-gap="3">3s</button>
+                      <button class="seg-btn" data-gap="5">5s</button>
+                    </div>
+                    <div class="seg" id="rk-from" style="grid-template-columns:1fr 1fr">
+                      <button class="seg-btn active" data-from="low" data-i18n="rk.fromLow">Last rank first</button>
+                      <button class="seg-btn" data-from="high" data-i18n="rk.fromHigh">#1 first</button>
+                    </div>
+                  </div>
+                  <div class="seg" id="rk-pos" style="grid-template-columns:1fr 1fr">
+                    <button class="seg-btn" data-pos="top" data-i18n="rk.posTop">Higher</button>
+                    <button class="seg-btn active" data-pos="middle" data-i18n="rk.posMid">Middle</button>
+                  </div>
+                  <p class="hint" data-i18n="rk.styleHint">Uses the font and color from "Text & emoji".</p>
+                </div>
+              </details>
+
               <details class="acc" name="vz-acc" id="vz-trim">
                 <summary><span class="acc-title" data-i18n="s.trim">✂️ Cut clips</span><span class="acc-val" id="sum-trim"></span></summary>
                 <div class="acc-body">
@@ -186,6 +217,7 @@
                         <span class="tl-h tl-h-r" data-h="r" aria-label="End"><b class="tl-tag" id="tl-tag-r"></b></span>
                       </div>
                       <div class="tl-head" id="tl-head"></div>
+                      <div class="tl-marks" id="tl-marks"></div>
                     </div>
                     <button class="tl-btn" type="button" id="vz-play-sel" aria-label="Preview selection">▶</button>
                     <button class="tl-btn tl-add" type="button" id="vz-add-clip" aria-label="Add clip">＋</button>
@@ -479,155 +511,7 @@
       </section>
     </section>
 
-    <!-- ============ 3. ANIMATED STATS ============ -->
-    <section class="panel" id="panel-motion">
-      <div class="panel-head">
-        <h1 data-i18n="mo.title">Make number & chart animations</h1>
-        <p data-i18n="mo.desc">Counting numbers, A-vs-B bar charts and timelines for your Shorts and Reels. Type, play, and screen-record.</p>
-        <ol class="steps">
-          <li data-i18n="mo.step1">Pick a style</li>
-          <li data-i18n="mo.step2">Type your words and numbers</li>
-          <li data-i18n="mo.step3">Play full screen and record your screen</li>
-        </ol>
-      </div>
-      <div class="tool-grid">
-        <div class="controls card">
-          <div class="seg" id="mo-type">
-            <button class="seg-btn active" data-type="counter" data-i18n="mo.counter">🔢 Counting number</button>
-            <button class="seg-btn" data-type="bars" data-i18n="mo.bars">📊 A vs B</button>
-            <button class="seg-btn" data-type="timeline" data-i18n="mo.timeline">🗓️ Timeline</button>
-          </div>
-
-          <div class="presets" id="mo-presets" aria-label="Examples"></div>
-
-          <div class="mo-fields" data-for="counter">
-            <label><span data-i18n="mo.label">Title</span><input id="c-title" value="Monthly views" /></label>
-            <label><span data-i18n="mo.to">Final number (e.g. 1.2M, 50K, 3,500)</span><input id="c-to" class="smart-num" type="text" inputmode="decimal" autocomplete="off" value="1,250,000" /><small class="num-hint" data-for="c-to"></small></label>
-          </div>
-
-          <div class="mo-fields" data-for="bars" hidden>
-            <label><span data-i18n="mo.label">Title</span><input id="b-title" value="Before vs After AI" /></label>
-            <div class="row2">
-              <label><span data-i18n="mo.itemA">Left name</span><input id="b-la" value="Before" /></label>
-              <label><span data-i18n="mo.value">Number</span><input id="b-va" class="smart-num" type="text" inputmode="decimal" autocomplete="off" value="32" /><small class="num-hint" data-for="b-va"></small></label>
-            </div>
-            <div class="row2">
-              <label><span data-i18n="mo.itemB">Right name</span><input id="b-lb" value="After" /></label>
-              <label><span data-i18n="mo.value">Number</span><input id="b-vb" class="smart-num" type="text" inputmode="decimal" autocomplete="off" value="87" /><small class="num-hint" data-for="b-vb"></small></label>
-            </div>
-          </div>
-
-          <div class="mo-fields" data-for="timeline" hidden>
-            <label><span data-i18n="mo.label">Title</span><input id="t-title" value="My channel journey" /></label>
-            <label><span data-i18n="mo.items">One per line: date | what happened</span>
-              <textarea id="t-items" rows="5">Jan | First upload
-Mar | 1K subscribers
-Jun | First viral Short
-Sep | Brand deal
-Dec | 100K subscribers</textarea>
-            </label>
-          </div>
-
-          <div class="btn-col">
-            <button class="btn primary" id="mo-full">
-              <span data-i18n="mo.full">▶ Play full screen</span>
-              <small data-i18n="mo.fullSub">Start your screen recorder first. Esc to exit.</small>
-            </button>
-            <button class="btn" id="mo-replay" data-i18n="mo.replay">↻ Replay preview</button>
-          </div>
-
-          <details class="more">
-            <summary data-i18n="common.more">More options</summary>
-            <div class="mo-fields" data-for="counter">
-              <div class="row2">
-                <label><span data-i18n="mo.from">Start from</span><input id="c-from" class="smart-num" type="text" inputmode="decimal" autocomplete="off" value="0" /><small class="num-hint" data-for="c-from"></small></label>
-                <label><span data-i18n="mo.duration">Seconds</span><input type="number" class="m-dur" min="1" max="20" step="0.5" value="3" /></label>
-              </div>
-              <div class="row2">
-                <label><span data-i18n="mo.prefix">Before number (e.g. $)</span><input id="c-prefix" value="" /></label>
-                <label><span data-i18n="mo.suffix">After number (e.g. +, %)</span><input id="c-suffix" value="+" /></label>
-              </div>
-            </div>
-            <div class="mo-fields" data-for="bars" hidden>
-              <div class="row2">
-                <label><span data-i18n="mo.suffix">After number (e.g. +, %)</span><input id="b-suffix" value="%" /></label>
-                <label><span data-i18n="mo.duration">Seconds</span><input type="number" class="m-dur" min="1" max="20" step="0.5" value="3" /></label>
-              </div>
-            </div>
-            <div class="mo-fields" data-for="timeline" hidden>
-              <label><span data-i18n="mo.duration">Seconds</span><input type="number" class="m-dur" min="1" max="20" step="0.5" value="3" /></label>
-            </div>
-            <div class="row3">
-              <label><span data-i18n="mo.bg">Background</span><input type="color" id="m-bg" value="#0b0d12" /></label>
-              <label><span data-i18n="mo.text">Text</span><input type="color" id="m-fg" value="#ffffff" /></label>
-              <label><span data-i18n="mo.accent">Highlight</span><input type="color" id="m-accent" value="#7c5cff" /></label>
-            </div>
-            <button class="btn" id="mo-download" style="width:100%;margin-top:12px">
-              <span data-i18n="mo.download">Save as a web file (HTML)</span>
-              <small data-i18n="mo.downloadSub">Open it later to play again, even offline</small>
-            </button>
-          </details>
-        </div>
-        <div class="stage-wrap">
-          <div class="stage916 motion-stage">
-            <iframe id="mo-frame" title="Animation preview" sandbox="allow-scripts"></iframe>
-          </div>
-        </div>
-      </div>
-      <div class="ad-slot" hidden data-i18n="ad.label">Advertisement</div>
-      <div class="affiliate" hidden data-aff="motion">
-        <strong data-i18n="aff.title">Recommended AI tools</strong>
-        <div class="aff-items">
-          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">Screen Recorder →</a>
-          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Script Writer →</a>
-        </div>
-      </div>
-
-      <section class="guide" aria-label="Guide">
-        <details class="guide-wrap">
-        <summary class="guide-btn" data-i18n="guide.toggle">📖 How to use &amp; FAQ</summary>
-        <div class="g-en" lang="en">
-<h2>How to make animated numbers and charts for Shorts</h2>
-<p>Numbers grab attention in short-form video: growth, results, before and after. Instead of opening an editing app, type your numbers here and get a clean 9:16 animation to screen-record and drop into your edit.</p>
-<h3>How to use it</h3>
-<ol>
-  <li>Pick a style: Counting number, A vs B, or Timeline.</li>
-  <li>Type your title and numbers. The preview updates as you type. Change colors under "More options".</li>
-  <li>Start your screen recorder, press "Play full screen", and click the screen to replay. Trim the recording in your editor.</li>
-</ol>
-<h3>Quick tips</h3>
-<ul>
-  <li>Screen recording: on Windows press Win + Alt + R (Game Bar). On Mac press Shift + Command + 5.</li>
-  <li>Match the highlight color to your brand or video.</li>
-  <li>Keep each animation to 2–3 seconds so viewers don't swipe away.</li>
-</ul>
-<h3>FAQ</h3>
-<details><summary>Can I use the animations in monetized videos?</summary><p>Yes. What you make is yours to use in any video, including monetized channels and client work.</p></details>
-<details><summary>Can I export a video file directly?</summary><p>Not yet. For now, screen-record the full-screen player. You can also save it as an HTML file and play it again later, even offline.</p></details>
-<details><summary>Why does my recording look blurry?</summary><p>Record at your screen's full resolution with the browser in full screen. On a 1080p monitor, the 9:16 area is about 608×1080, so a 1440p or 4K screen gives sharper results.</p></details>
-</div>
-        <div class="g-ko" lang="ko">
-<h2>쇼츠용 숫자·그래프 애니메이션 만드는 법</h2>
-<p>숏폼에서는 성장, 성과, 전후 비교 같은 숫자가 시선을 끌어요. 편집 앱을 열 필요 없이 여기에 숫자만 입력하면 깔끔한 9:16 애니메이션이 만들어져요. 화면 녹화해서 편집본에 넣으면 돼요.</p>
-<h3>사용 방법</h3>
-<ol>
-  <li>스타일을 고르세요: 숫자 올라가기, A vs B 비교, 타임라인.</li>
-  <li>제목과 숫자를 입력하면 미리보기가 바로 바뀌어요. 색상은 "옵션 더 보기"에서 바꿀 수 있어요.</li>
-  <li>화면 녹화를 켜고 "전체 화면으로 재생"을 누르세요. 화면을 클릭하면 다시 재생돼요. 녹화본은 편집 앱에서 앞뒤만 잘라 쓰세요.</li>
-</ol>
-<h3>간단한 팁</h3>
-<ul>
-  <li>화면 녹화: 윈도우는 Win + Alt + R(게임 바), 맥은 Shift + Command + 5를 누르세요.</li>
-  <li>강조색을 내 채널이나 영상 색에 맞추면 더 자연스러워요.</li>
-  <li>애니메이션 하나는 2~3초가 시청자가 넘기지 않는 길이예요.</li>
-</ul>
-<h3>자주 묻는 질문</h3>
-<details><summary>수익 창출 영상에 써도 되나요?</summary><p>네. 만든 애니메이션은 수익 채널이나 클라이언트 작업을 포함해 어떤 영상에든 자유롭게 쓸 수 있어요.</p></details>
-<details><summary>영상 파일로 바로 저장할 수 있나요?</summary><p>아직은 안 돼요. 지금은 전체 화면 재생을 화면 녹화해 주세요. HTML 파일로 저장해 두면 나중에 인터넷 없이도 다시 재생할 수 있어요.</p></details>
-<details><summary>녹화한 영상이 흐려요.</summary><p>브라우저를 전체 화면으로 두고 화면 원래 해상도로 녹화하세요. 1080p 모니터에서는 9:16 영역이 약 608×1080이라, 1440p나 4K 화면에서 녹화하면 더 선명해요.</p></details>
-</div>
-        </details>
-      </section>
+    
     </section>
   </main>
 
@@ -650,18 +534,16 @@ Dec | 100K subscribers</textarea>
       <textarea class="ai-prompt g-en" lang="en" readonly rows="12">From now on, when I ask for help with a short-form video, give me a ShortsKit link that opens with my settings already applied. Base: https://shortskit.app/ — add settings after "?" joined by "&" and URL-encode text.
 
 Tool 1 – check & make vertical (tool=vertical):
-app=reels|story|shorts|tiktok · text=on-screen text (emoji ok) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black or hex · size=s|m|l · mode=crop|blur (for horizontal videos) · fill=soft|color|blur · zoom=whole or 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=start-end,start-end (seconds) · join=1 to join clips into one video · grid=1 to show the profile crop
+app=reels|story|shorts|tiktok · text=on-screen text (emoji ok) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black or hex · size=s|m|l · mode=crop|blur (for horizontal videos) · fill=soft|color|blur · zoom=whole or 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=start-end,start-end (seconds) · join=1 to join clips into one video · grid=1 to show the profile crop · ranking on the video: rank=#1|#2|#3|#4|#5 (#1 first, up to 7) · rankTitle=title · rankAt=seconds when it starts · rankGap=1|2|3|5 · rankFrom=5 (last rank first) or 1 · rankPos=top|middle
 Tool 2 – scenes & thumbnail (tool=scenes): every=0.5|1|2|5
-Tool 3 – animated stats (tool=stats): type=counter|bars|timeline · title · from · to (10K, 1.2M, 125만 ok) · prefix · suffix · a · av · b · bv (bars) · items=date|text;date|text (timeline) · bg · fg · accent (hex) · dur (seconds)
 
 Example: https://shortskit.app/?tool=vertical&app=tiktok&text=Don%27t%20scroll%20past%20this%20%F0%9F%91%87&pos=top&speed=1.25
 Reply with the link and one short line on what it does. My video stays on my device; I'll drop it in myself.</textarea>
       <textarea class="ai-prompt g-ko" lang="ko" readonly rows="12">앞으로 내가 숏폼 영상 편집을 부탁하면, 내 설정이 미리 적용된 ShortsKit 링크를 만들어 줘. 기본 주소: https://shortskit.app/ — "?" 뒤에 설정을 "&"로 이어 붙이고, 글자는 URL 인코딩해 줘.
 
 도구 1 – 세로 영상 체크·변환 (tool=vertical):
-app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black 또는 hex · size=s|m|l · mode=crop|blur (가로 영상) · fill=soft|color|blur · zoom=whole 또는 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=시작-끝,시작-끝 (초) · join=1 이면 클립을 한 영상으로 이어 붙임 · grid=1 이면 프로필 잘림 표시
+app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black 또는 hex · size=s|m|l · mode=crop|blur (가로 영상) · fill=soft|color|blur · zoom=whole 또는 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=시작-끝,시작-끝 (초) · join=1 이면 클립을 한 영상으로 이어 붙임 · grid=1 이면 프로필 잘림 표시 · 영상 위 순위: rank=1위|2위|3위|4위|5위 (1위부터, 최대 7개) · rankTitle=제목 · rankAt=시작 초 · rankGap=1|2|3|5 · rankFrom=5(꼴찌부터) 또는 1 · rankPos=top|middle
 도구 2 – 장면 캡처·썸네일 (tool=scenes): every=0.5|1|2|5
-도구 3 – 숫자·그래프 영상 (tool=stats): type=counter|bars|timeline · title · from · to (10K, 1.2M, 125만 가능) · prefix · suffix · a · av · b · bv (막대) · items=날짜|내용;날짜|내용 (타임라인) · bg · fg · accent (hex) · dur (초)
 
 예시: https://shortskit.app/?tool=vertical&app=tiktok&text=%EC%9D%B4%EA%B1%B0%20%EB%AA%A8%EB%A5%B4%EB%A9%B4%20%EC%86%90%ED%95%B4%20%F0%9F%91%87&pos=top&speed=1.25
 링크와 함께 무엇을 설정했는지 한 줄로만 알려 줘. 영상은 내 기기에 그대로 두고 내가 직접 넣을게.</textarea>
@@ -685,16 +567,15 @@ app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) 
     </div>
   </div>
 
-  <script src="js/i18n.js?v=202612072325"></script>
-  <script src="js/util.js?v=202612072325"></script>
-  <script src="js/safezone.js?v=202612072325"></script>
-  <script src="js/overlay.js?v=202612072325"></script>
-  <script src="js/encoder.js?v=202612072325"></script>
-  <script src="js/vertical.js?v=202612072325"></script>
-  <script src="js/extractor.js?v=202612072325"></script>
-  <script src="js/motion.js?v=202612072325"></script>
-  <script src="js/app.js?v=202612072325"></script>
-  <script src="js/presets.js?v=202612072325"></script>
-  <script src="js/aihelp.js?v=202612072325"></script>
+  <script src="js/i18n.js?v=202612072355"></script>
+  <script src="js/util.js?v=202612072355"></script>
+  <script src="js/safezone.js?v=202612072355"></script>
+  <script src="js/overlay.js?v=202612072355"></script>
+  <script src="js/encoder.js?v=202612072355"></script>
+  <script src="js/vertical.js?v=202612072355"></script>
+  <script src="js/extractor.js?v=202612072355"></script>
+  <script src="js/app.js?v=202612072355"></script>
+  <script src="js/presets.js?v=202612072355"></script>
+  <script src="js/aihelp.js?v=202612072355"></script>
 </body>
 </html>

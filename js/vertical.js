@@ -158,6 +158,149 @@ const Vertical = (() => {
     ctx.restore();
   }
 
+  // ---------- ranking (TOP N) ----------
+  // Rows sit left of every app's button column and above every caption area (SAFE_ZONES):
+  // x 6%..80%, rows end before 70% of the height.
+  const rankState = { at: 0, gap: 2, from: "low", pos: "middle" }; // from: "low" = 5th first, "high" = 1st first
+  const RANK_TOP = { top: 0.17, middle: 0.29 };
+  const rankItems = () => $("rk-items").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 7);
+  const rankTitle = () => $("rk-title").value.trim();
+  const RANK_COLORS = ["#FFD54A", "#DDE3EC", "#E8A56F"];
+  // When does each rank appear? Returns seconds (source-video time) per index (0 = 1st).
+  function rankTimes(n) {
+    return Array.from({ length: n }, (_, i) => rankState.at + (rankState.from === "low" ? (n - 1 - i) : i) * rankState.gap);
+  }
+  function rankNow() {
+    if (kind !== "video") return Infinity;
+    const v = $("vz-video");
+    // While editing (section open, paused) show everything so the layout is visible.
+    if (!exporting && v.paused && $("sec-rank") && $("sec-rank").open) return Infinity;
+    return frameTime != null ? frameTime : v.currentTime;
+  }
+  function rankLayout(W, H) {
+    const items = rankItems();
+    if (!items.length) return null;
+    const n = items.length, title = rankTitle();
+    const x = W * 0.06, w = W * 0.74;
+    const maxBottom = H * 0.70;
+    let top = H * RANK_TOP[rankState.pos];
+    const titleH = title ? H * 0.06 : 0;
+    const rowH = Math.min(H * 0.072, (maxBottom - top - titleH) / n);
+    return { items, n, title, x, w, top, titleH, rowH, gap: rowH * 0.16 };
+  }
+  function fitFont(ctx, text, fs, maxW, key) {
+    ctx.font = fontString(fs, key);
+    const tw = ctx.measureText(text).width;
+    if (tw > maxW) { fs = Math.max(10, fs * maxW / tw); ctx.font = fontString(fs, key); }
+    return fs;
+  }
+  function drawRank(ctx, W, H) {
+    const L = rankLayout(W, H);
+    if (!L) return;
+    const now = rankNow();
+    const times = rankTimes(L.n);
+    const first = Math.min(...times);
+    if (now < first - 0.0001) return; // nothing before the chosen start
+    const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    const boardIn = ease((now - first) / 0.35);
+    ctx.globalAlpha = boardIn;
+    let y = L.top;
+    if (L.title) {
+      const fs = fitFont(ctx, L.title, L.titleH * 0.62, L.w, textState.font);
+      ensureFont(fs, L.title);
+      ctx.textAlign = "left";
+      ctx.strokeStyle = "rgba(0,0,0,.9)"; ctx.lineWidth = fs * 0.18;
+      ctx.strokeText(L.title, L.x, y + L.titleH / 2);
+      ctx.fillStyle = "#fff"; ctx.fillText(L.title, L.x, y + L.titleH / 2);
+      y += L.titleH;
+    }
+    for (let i = 0; i < L.n; i++) {
+      const rowY = y + i * L.rowH, h = L.rowH - L.gap, cy = rowY + h / 2;
+      const shown = now >= times[i];
+      const k = shown ? ease((now - times[i]) / 0.4) : 0;
+      // row background
+      ctx.globalAlpha = boardIn;
+      ctx.fillStyle = "rgba(0,0,0,.45)";
+      roundRect(ctx, L.x, rowY, L.w, h, h * 0.28);
+      // rank badge
+      const bw = h * 1.55;
+      ctx.fillStyle = RANK_COLORS[i] || "#7c5cff";
+      roundRect(ctx, L.x, rowY, bw, h, h * 0.28);
+      const badge = currentLang === "ko" ? `${i + 1}위` : `#${i + 1}`;
+      const bfs = fitFont(ctx, badge, h * 0.5, bw * 0.84, "base");
+      ctx.textAlign = "center";
+      ctx.fillStyle = i < 3 ? "#1a1a1a" : "#fff";
+      ctx.fillText(badge, L.x + bw / 2, cy + bfs * 0.04);
+      // label: "???" until its moment, then slides in
+      const lx = L.x + bw + h * 0.35, maxW = L.w - bw - h * 0.6;
+      ctx.textAlign = "left";
+      if (!shown || k < 1) {
+        ctx.globalAlpha = boardIn * (1 - k) * 0.55;
+        fitFont(ctx, "???", h * 0.5, maxW, "base");
+        ctx.fillStyle = "#fff"; ctx.fillText("???", lx, cy);
+      }
+      if (shown) {
+        const label = L.items[i];
+        const fs = fitFont(ctx, label, h * 0.5 * FONTS[textState.font].scale, maxW, textState.font);
+        ensureFont(fs, label);
+        ctx.globalAlpha = boardIn * k;
+        const off = (1 - k) * W * 0.05;
+        ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = fs * 0.14;
+        ctx.strokeText(label, lx + off, cy);
+        ctx.fillStyle = textState.color === "#111111" ? "#fff" : textState.color;
+        ctx.fillText(label, lx + off, cy);
+      }
+    }
+    ctx.restore();
+  }
+  function fmtClock(s) { s = Math.max(0, s); return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+  function updateRankUI() {
+    const has = rankItems().length > 0;
+    const isVideo = kind === "video";
+    $("rk-when").hidden = !isVideo;
+    $("rk-at-label").textContent = tf("rk.atLabel", { t: fmtClock(rankState.at) });
+    const n = rankItems().length;
+    $("sum-rank").textContent = has ? `TOP ${n}` + (isVideo ? ` · ${fmtClock(rankState.at)}` : "") : t("sum.none");
+    renderRankMarks();
+  }
+  // Small marks on the trim timeline where each rank appears.
+  function renderRankMarks() {
+    const box = $("tl-marks"); if (!box) return;
+    const v = $("vz-video");
+    box.innerHTML = "";
+    if (kind !== "video" || !v.duration) return;
+    const n = rankItems().length;
+    rankTimes(n).forEach((tm, i) => {
+      if (tm > v.duration) return;
+      const m = document.createElement("i");
+      m.style.left = (tm / v.duration * 100) + "%";
+      m.textContent = i + 1;
+      box.appendChild(m);
+    });
+  }
+  function bindRank() {
+    $("rk-items").addEventListener("input", () => { updateRankUI(); preview(); });
+    $("rk-title").addEventListener("input", () => { updateRankUI(); preview(); });
+    $("rk-set-at").addEventListener("click", () => {
+      rankState.at = Math.round($("vz-video").currentTime * 10) / 10;
+      updateRankUI(); preview();
+      const lab = $("rk-at-label"); lab.classList.remove("flash"); void lab.offsetWidth; lab.classList.add("flash");
+    });
+    const seg = (id, key, attr, cast = x => x) => document.querySelectorAll(`#${id} .seg-btn`).forEach(b => b.addEventListener("click", () => {
+      rankState[key] = cast(b.dataset[attr]);
+      document.querySelectorAll(`#${id} .seg-btn`).forEach(x => x.classList.toggle("active", x === b));
+      updateRankUI(); preview();
+    }));
+    seg("rk-gap", "gap", "gap", Number);
+    seg("rk-from", "from", "from");
+    seg("rk-pos", "pos", "pos");
+    $("sec-rank").addEventListener("toggle", () => preview());
+    updateRankUI();
+  }
+
   // Which apps would cover the text block? Uses the measured zones of every app.
   function coveringApps(b) {
     const names = { reels: "p.reels", story: "p.story", shorts: "p.shorts", tiktok: "p.tiktok" };
@@ -324,6 +467,7 @@ const Vertical = (() => {
       const px = Math.abs(dw - W) > 0.5 ? posX : 0.5, py = Math.abs(dh - H) > 0.5 ? posY : 0.5;
       drawPicture(ctx, m, vw, vh, W, H, (W - dw) * px, (H - dh) * py, dw, dh);
     }
+    drawRank(ctx, W, H);
     drawText(ctx, W, H);
   }
   function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); updateTextBox(); }
@@ -499,6 +643,7 @@ const Vertical = (() => {
     $("sum-zoom").textContent = Math.round(zoom * 100) + "%";
     const tv = textValue().replace(/\s+/g, " ");
     $("sum-text").textContent = tv ? (tv.length > 8 ? tv.slice(0, 8) + "…" : tv) : t("sum.none");
+    updateRankUI();
     const v = $("vz-video");
     if (kind === "video" && v.duration) {
       const { start, end } = trimRange(v);
@@ -996,6 +1141,15 @@ const Vertical = (() => {
       }
     }
     if (p.speed) { const r = [0.5, 0.75, 1, 1.25, 1.5, 2].find(x => x === +p.speed); if (r) setSpeed(r); }
+    if (p.rank) {
+      $("rk-items").value = p.rank.split(/[|;]/).map(x => x.trim()).filter(Boolean).slice(0, 7).join("\n");
+      if (p.rankTitle) $("rk-title").value = p.rankTitle.slice(0, 40);
+      if (p.rankAt && !isNaN(+p.rankAt)) rankState.at = Math.max(0, +p.rankAt);
+      if (p.rankGap) click(`#rk-gap .seg-btn[data-gap="${[1, 2, 3, 5].includes(+p.rankGap) ? +p.rankGap : 2}"]`);
+      if (p.rankFrom) click(`#rk-from .seg-btn[data-from="${p.rankFrom === "1" || p.rankFrom === "high" ? "high" : "low"}"]`);
+      if (p.rankPos) click(`#rk-pos .seg-btn[data-pos="${p.rankPos === "top" ? "top" : "middle"}"]`);
+      updateRankUI();
+    }
     pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join };
     if (p.text || p.pos) $("sec-text").open = !!p.text; // show the text section when the link set text
     preview();
@@ -1068,6 +1222,7 @@ const Vertical = (() => {
     bindFraming();
     $("vz-text").addEventListener("input", () => { preview(); updateSummaries(); });
     $("vz-remove").addEventListener("click", removeMedia);
+    bindRank();
     document.querySelectorAll("#vz-hook-cats button").forEach(b => b.addEventListener("click", () => {
       hookCat = b.dataset.cat;
       document.querySelectorAll("#vz-hook-cats button").forEach(x => x.classList.toggle("active", x === b));

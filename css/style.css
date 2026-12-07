@@ -590,3 +590,19 @@ body { overflow-x: hidden; overscroll-behavior-x: none; } /* body→viewport: iP
   #vz-stage.can-frame, #vz-timeline, .tl-h { touch-action: none; }
   .tabs { overflow-x: clip; }
 }
+
+/* ---------- v2.0: ranking ---------- */
+.rank-block { display: grid; gap: 10px; }
+.rank-block input[type=text], .rank-block textarea { width: 100%; box-sizing: border-box; background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; }
+.rank-block textarea { resize: vertical; line-height: 1.5; }
+.rank-block .hint { margin: -4px 0 0; font-size: 12px; color: var(--muted); }
+.rk-when { display: grid; gap: 10px; }
+.rk-when[hidden] { display: none; }
+.rk-at { display: flex; align-items: center; gap: 10px; }
+.rk-at .btn { width: auto; align-items: center; padding: 10px 14px; }
+.rk-at-label { font-weight: 700; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.rk-at-label.flash { animation: rkflash .6s ease-out; }
+@keyframes rkflash { from { color: #fff; transform: scale(1.25); } }
+.tl-marks { position: absolute; inset: 0; pointer-events: none; }
+.tl-marks i { position: absolute; top: -9px; transform: translateX(-50%); font-style: normal; font-size: 10px; font-weight: 800; line-height: 1;
+  background: #FFD54A; color: #1a1a1a; border-radius: 4px; padding: 2px 4px; z-index: 3; }

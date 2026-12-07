@@ -33,9 +33,18 @@ Shows the video under real Reels / Story / Shorts / TikTok screen layouts (measu
 | `speed` | `0.5`, `0.75`, `1`, `1.25`, `1.5`, `2` | Playback and export speed (pitch preserved) |
 | `clips` | `start-end,start-end` in seconds, e.g. `2-5,9-12.5` | Parts of the video to keep |
 | `join` | `1` | Join the clips into one video (default: one file per clip) |
+| `rank` | items separated by `|`, #1 first, up to 7 | TOP N ranking drawn on the video; unrevealed ranks show `???` |
+| `rankTitle` | text | Optional title above the ranking |
+| `rankAt` | seconds, e.g. `3` | When the ranking starts (source video time) |
+| `rankGap` | `1`, `2`, `3`, `5` | Seconds between ranks |
+| `rankFrom` | `5` (last rank first, default) or `1` | Reveal order |
+| `rankPos` | `top`, `middle` | Ranking position (both clear of app buttons and captions) |
 
 Example: TikTok, hook text on top, 1.25x:
 `https://shortskit.app/?tool=vertical&app=tiktok&text=Don%27t%20scroll%20past%20this%20%F0%9F%91%87&pos=top&speed=1.25`
+
+Example: TOP 5 cafés revealed from 5th to 1st, starting at 2s, 3s apart:
+`https://shortskit.app/?tool=vertical&rank=Blue%20Bottle|Fritz|Anthracite|Onion|Terarosa&rankTitle=Best%20caf%C3%A9s%20in%20Seoul&rankAt=2&rankGap=3`
 
 Example: turn a horizontal clip into a vertical Reel showing the whole frame, keep 0–8s and 20–26s joined:
 `https://shortskit.app/?tool=vertical&app=reels&zoom=whole&fill=soft&clips=0-8,20-26&join=1`
@@ -49,23 +58,6 @@ Lays out a scene every N seconds as a gallery, recommends three thumbnails (shar
 | `every` | `0.5`, `1`, `2`, `5` (seconds between scenes) |
 
 Example: `https://shortskit.app/?tool=scenes&every=1`
-
-## Tool 3: Animated stats (`tool=stats`)
-
-Makes a 9:16 animation to screen-record or save as an HTML file. No video needed.
-
-| Parameter | Values |
-|---|---|
-| `type` | `counter`, `bars`, `timeline` |
-| `title` | text |
-| `from`, `to` | numbers; `10K`, `1.2M`, `3,500`, `125만`, `3억` are understood (counter) |
-| `prefix`, `suffix` | e.g. `$`, `+`, `%` |
-| `a`, `av`, `b`, `bv` | left label & value, right label & value (bars) |
-| `items` | `date|text;date|text;…` (timeline) |
-| `bg`, `fg`, `accent` | hex colours without `#` |
-| `dur` | seconds, 1–20 |
-
-Example: `https://shortskit.app/?tool=stats&type=counter&title=Subscribers&to=10K&suffix=%2B`
 
 ## Notes
 

@@ -43,11 +43,10 @@
 
   Vertical.init();
   Extractor.init();
-  Motion.init();
 
   applyLang(initialLang());
   const fromHash = location.hash.slice(1) === "reframe" ? "safezone" : location.hash.slice(1);
-  showTab(["safezone", "extractor", "motion"].includes(fromHash) ? fromHash : "safezone");
+  showTab(["safezone", "extractor"].includes(fromHash) ? fromHash : "safezone");
 })();
 
 // Mobile: pinned preview sits right under the sticky header; keep its offset exact.

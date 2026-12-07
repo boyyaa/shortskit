@@ -561,3 +561,20 @@ html.touch .tl-h::after { width: 3px; }
   #panel-extractor .ex-main { order: -1; }
   .drag-bubble { font-size: 13px; padding: 8px 12px; }
 }
+
+/* ---------- v1.8: mobile pinned preview ---------- */
+@media (max-width: 820px) {
+  #panel-safezone:has(#vz-drop.has-file) .stage-wrap {
+    position: sticky; top: var(--top-h, 96px); z-index: 15;
+    background: var(--bg); padding: 6px 0 8px; margin: 0 -12px; box-shadow: 0 10px 18px -10px rgba(0,0,0,.8);
+  }
+  #panel-safezone:has(#vz-drop.has-file) .stage916 { height: min(46svh, 520px); }
+  #panel-safezone:has(#vz-drop.has-file) #vz-player { max-width: calc(min(46svh, 520px) * 9 / 16 + 90px); margin-top: 6px; gap: 6px; }
+  #panel-safezone:has(#vz-drop.has-file) #vz-speed .seg-btn,
+  #panel-safezone:has(#vz-drop.has-file) #vz-speed button { min-height: 30px; padding: 4px 8px; font-size: 12px; }
+}
+@media (max-width: 820px) {
+  #vz-speed { flex-wrap: nowrap !important; gap: 4px; justify-content: center; }
+  #panel-safezone:has(#vz-drop.has-file) #vz-speed button { padding: 4px 7px; min-height: 30px; }
+  #panel-safezone:has(#vz-drop.has-file) .drag-bubble { font-size: 11px; padding: 6px 10px; }
+}

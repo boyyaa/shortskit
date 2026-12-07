@@ -508,6 +508,7 @@ const Vertical = (() => {
     if (exporting) return;
     const v = $("vz-video");
     v.pause();
+    document.querySelector("#vz-file").closest(".file-drop").classList.remove("has-file");
     v.removeAttribute("src");
     v.load();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -752,7 +753,102 @@ const Vertical = (() => {
 
   // Record one or more [start, end] ranges into ONE file. Between ranges the recorder is
   // paused while we jump, so the jumps don't appear in the video. Returns a Blob.
+  // Clean path: WebCodecs encoder + exact timestamps (fixes broken/green video on iPhone).
+  // Audio is captured as raw samples while each range plays (speed and pitch already applied).
+  async function recordRangesWC(v, ctx, out, W, H, ranges, onProgress) {
+    audioTrack(v); // makes sure the Web Audio graph exists
+    if (!(await WcEncoder.audioOk(audioCtx ? audioCtx.sampleRate : 48000))) return null;
+    const enc = await WcEncoder.create(W, H);
+    if (!enc) return null;
+    let tap = null, sink = null, capturing = false;
+    const pcm = { sampleRate: audioCtx ? audioCtx.sampleRate : 48000, channels: [[], []] };
+    let heard = false;
+    if (audioCtx && audioCtx.createScriptProcessor) {
+      tap = audioCtx.createScriptProcessor(4096, 2, 2);
+      sink = audioCtx.createGain(); sink.gain.value = 0;
+      tap.onaudioprocess = e => {
+        if (!capturing) return;
+        const ib = e.inputBuffer;
+        for (let c = 0; c < 2; c++) {
+          const d = new Float32Array(ib.getChannelData(Math.min(c, ib.numberOfChannels - 1)));
+          if (!heard) for (let i = 0; i < d.length; i += 64) if (d[i] !== 0) { heard = true; break; }
+          pcm.channels[c].push(d);
+        }
+      };
+      audioSource.connect(tap); tap.connect(sink); sink.connect(audioCtx.destination);
+    }
+    const merged = [[], []]; // per range, trimmed/padded to the exact range length
+    let offset = 0;
+    try {
+      for (let k = 0; k < ranges.length; k++) {
+        const { start, end } = ranges[k];
+        const outLen = (end - start) / speed;
+        v.pause();
+        v.currentTime = start;
+        await new Promise(r => v.addEventListener("seeked", r, { once: true }));
+        frameTime = start;
+        drawFrame(ctx, W, H);
+        enc.add(out, offset);
+        pcm.channels = [[], []];
+        v.playbackRate = speed;
+        if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
+        await v.play();
+        capturing = true;
+        await new Promise(resolve => {
+          let lastUi = 0;
+          const draw = mediaTime => {
+            frameTime = mediaTime;
+            const tOut = offset + Math.min(outLen - 0.001, (mediaTime - start) / speed);
+            drawFrame(ctx, W, H);
+            enc.add(out, tOut);
+            const nowMs = performance.now();
+            if (nowMs - lastUi > 120) { lastUi = nowMs; preview(); updateTimelineHead(); onProgress(k, (mediaTime - start) / (end - start)); }
+            return mediaTime >= end - 0.02 || v.ended;
+          };
+          if (hasRVFC) {
+            const onFrame = (now, meta) => { if (draw(meta.mediaTime)) resolve(); else v.requestVideoFrameCallback(onFrame); };
+            v.requestVideoFrameCallback(onFrame);
+            v.addEventListener("ended", resolve, { once: true });
+          } else {
+            const tick = () => { if (draw(v.currentTime)) resolve(); else requestAnimationFrame(tick); };
+            tick();
+          }
+        });
+        capturing = false;
+        v.pause();
+        const need = Math.round(outLen * pcm.sampleRate);
+        for (let c = 0; c < 2; c++) {
+          const flat = new Float32Array(need);
+          let o = 0;
+          for (const d of pcm.channels[c]) { if (o >= need) break; flat.set(d.subarray(0, need - o), o); o += d.length; }
+          merged[c].push(flat);
+        }
+        offset += outLen;
+      }
+    } finally {
+      capturing = false;
+      if (tap) { try { audioSource.disconnect(tap); tap.disconnect(); sink.disconnect(); } catch (e) {} }
+    }
+    frameTime = null;
+    let audio = null;
+    if (heard) {
+      const join = arr => { const n = arr.reduce((a, x) => a + x.length, 0), r = new Float32Array(n); let o = 0; for (const x of arr) { r.set(x, o); o += x.length; } return r; };
+      audio = { sampleRate: pcm.sampleRate, channels: [join(merged[0]), join(merged[1])] };
+    }
+    return enc.finish(offset, audio);
+  }
+
   async function recordRanges(v, ctx, out, W, H, mime, ranges, onProgress) {
+    if (typeof WcEncoder !== "undefined" && WcEncoder.supported()) {
+      try {
+        const blob = await recordRangesWC(v, ctx, out, W, H, ranges, onProgress);
+        if (blob) return blob;
+      } catch (e) { console.warn("WebCodecs save failed, using MediaRecorder", e); }
+    }
+    return recordRangesMR(v, ctx, out, W, H, mime, ranges, onProgress);
+  }
+
+  async function recordRangesMR(v, ctx, out, W, H, mime, ranges, onProgress) {
     let stream = out.captureStream(0);
     let vtrack = stream.getVideoTracks()[0];
     const manual = vtrack && typeof vtrack.requestFrame === "function";
@@ -823,11 +919,12 @@ const Vertical = (() => {
     }
 
     const v = $("vz-video");
+    const wc = typeof WcEncoder !== "undefined" && WcEncoder.supported();
     const mime = pickMime();
-    if (!mime || !HTMLCanvasElement.prototype.captureStream) { status.textContent = t("rf.unsupported"); return; }
+    if (!wc && (!mime || !HTMLCanvasElement.prototype.captureStream)) { status.textContent = t("rf.unsupported"); return; }
     const ranges = clips.length ? clips.slice() : [trimRange(v)];
     const total = ranges.reduce((s, r) => s + (r.end - r.start), 0);
-    const ext = mime.startsWith("video/mp4") ? "mp4" : "webm";
+    const extOf = b => /webm/.test(b.type) ? "webm" : "mp4";
 
     exporting = true;
     leaveRange();
@@ -850,12 +947,12 @@ const Vertical = (() => {
     };
     if (join) {
       const blob = await recordRanges(v, ctx, out, W, H, mime, ranges, (k, frac) => showProgress(k, frac, p => tf("rf.saving", { p })));
-      downloadBlob(blob, `${fileName}_highlight_${ranges.length}clips.${ext}`);
+      downloadBlob(blob, `${fileName}_highlight_${ranges.length}clips.${extOf(blob)}`);
     } else {
       for (let i = 0; i < ranges.length; i++) {
         const blob = await recordRanges(v, ctx, out, W, H, mime, [ranges[i]], (k, frac) =>
           showProgress(i, frac, p => ranges.length > 1 ? tf("clip.saving", { i: i + 1, n: ranges.length, p }) : tf("rf.saving", { p })));
-        const name = ranges.length > 1 ? `${fileName}_clip${i + 1}.${ext}` : `${fileName}_vertical_${W}x${H}.${ext}`;
+        const name = ranges.length > 1 ? `${fileName}_clip${i + 1}.${extOf(blob)}` : `${fileName}_vertical_${W}x${H}.${extOf(blob)}`;
         downloadBlob(blob, name);
       }
     }

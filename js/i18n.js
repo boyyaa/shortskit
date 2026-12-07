@@ -484,7 +484,7 @@ const I18N_TOUCH = {
     "common.drop": "from your Photos or Files"
   },
   ko: {
-    "vz.bubble": "👆 끌어서 이동 · 두 손가락으로 확대",
+    "vz.bubble": "👆 끌어서 이동 · 두 손가락 확대",
     "vz.emptyDrop": "눌러서 영상 선택",
     "vz.emptySub": "사진도 돼요 · 릴스·쇼츠·틱톡 화면으로 바로 보여 드려요",
     "ex2.dropTitle": "눌러서 영상 선택",

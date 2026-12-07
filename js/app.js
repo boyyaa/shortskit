@@ -49,3 +49,12 @@
   const fromHash = location.hash.slice(1) === "reframe" ? "safezone" : location.hash.slice(1);
   showTab(["safezone", "extractor", "motion"].includes(fromHash) ? fromHash : "safezone");
 })();
+
+// Mobile: pinned preview sits right under the sticky header; keep its offset exact.
+(() => {
+  const bar = document.querySelector(".topbar");
+  if (!bar) return;
+  const set = () => document.documentElement.style.setProperty("--top-h", bar.offsetHeight + "px");
+  set();
+  if (window.ResizeObserver) new ResizeObserver(set).observe(bar); else window.addEventListener("resize", set);
+})();

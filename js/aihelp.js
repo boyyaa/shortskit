@@ -11,16 +11,16 @@
   // One click into ChatGPT / Claude with a short starter message (links can't carry the full prompt).
   function starter() {
     const ko = currentLang === "ko";
-    return "From now on, when I ask for help with a short-form video, give me a ShortsKit link with my settings already applied. " +
-      "Read https://shortskit.app/llms.txt for every setting. Key ones: base https://shortskit.app/?tool=vertical then " +
-      "app=reels|story|shorts|tiktok, text= (URL-encoded, emoji ok), pos=top|middle|bottom, font=base|bold|dohyeon|jua|pen, " +
-      "color=white|yellow|red|pink|sky|green|black, speed=0.5-2, clips=start-end,start-end with join=1 to join, " +
-      "rank=#1|#2|#3 (#1 first) puts a ranking text board on my own video, with rankTitle and rankAt=seconds; tool=scenes&every=1 for thumbnails. Use zoom=whole only if I say my video is horizontal, and grid=1 only if I ask" + (ko ? "; add lang=ko" : "") + ". " +
-      "Reply with a clickable markdown link [▶ " + (ko ? "ShortsKit에서 열기" : "Open in ShortsKit") + "](URL), one line on what it sets, and the URL again in a code block. " +
+    return "Help me with short-form videos using ShortsKit. First read https://shortskit.app/llms.txt and follow its 'Guided menu': " +
+      "ask about every option, one step at a time, as numbered choices I answer with one number (last one: type my own), using the same names as the site's buttons. " +
+      "If you can't open it: base https://shortskit.app/?tool=vertical with app=reels|story|shorts|tiktok, text=, pos=top|middle|bottom, " +
+      "font=base|bold|dohyeon|jua|pen, color=white|yellow|red|pink|sky|green|black, style=outline|box|shadow, size=s|m|l, speed=0.5-2, " +
+      "clips=start-end,... (join=1 to join), rank=#1|#2|... (a ranking text board over my own video) with rankAt=seconds; zoom=whole only for horizontal videos; tool=scenes&every=1 for stills" +
+      (ko ? "; add lang=ko" : "") + ". " +
+      "Adding the video, fine-cutting, picking scenes and saving happen on the site; ShortsKit can't shorten videos automatically. " +
+      "Reply with a clickable link [▶ " + (ko ? "ShortsKit에서 열기" : "Open in ShortsKit") + "](URL), one line on what it sets, and the URL in a code block. " +
       "My video stays on my device. " + (ko ? "Reply in Korean. " : "") +
-      "Never ask open questions. Always give short numbered choices I can answer with one number, plus a last option to type my own. " +
-      "Start now with: 1 horizontal video to vertical, 2 add a hook line on top, 3 TOP 5 ranking on my video, 4 cut highlights into clips, 5 pick a thumbnail. " +
-      "Then ask one step at a time, each with numbered choices (which app; 3 hook lines written for my topic; position; speed), and make the link as soon as you have enough.";
+      "Start now: 1 make a video vertical, 2 add a hook line, 3 ranking board on my video, 4 cut parts, 5 save stills/thumbnail.";
   }
   function updateLaunch() {
     const q = encodeURIComponent(starter());

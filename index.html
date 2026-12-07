@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612080040" />
+  <link rel="stylesheet" href="css/style.css?v=202612080050" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -715,7 +715,7 @@ app=reels|story|shorts|tiktok · text=on-screen text (emoji ok) · pos=top|middl
 Tool 2 – scenes & thumbnail (tool=scenes): every=0.5|1|2|5
 
 Example: https://shortskit.app/?tool=vertical&app=tiktok&text=Don%27t%20scroll%20past%20this%20%F0%9F%91%87&pos=top&speed=1.25
-Reply with the link and one short line on what it does. My video stays on my device; I'll drop it in myself.</textarea>
+Reply format: first a clickable markdown link exactly like [▶ Open in ShortsKit](FULL_URL), then one short line on what it sets, then the full URL again in a code block so I can copy it. Never write the URL as plain text outside those two places. My video stays on my device; I'll drop it in myself.</textarea>
       <textarea class="ai-prompt g-ko" lang="ko" readonly rows="12">앞으로 내가 숏폼 영상 편집을 부탁하면, 내 설정이 미리 적용된 ShortsKit 링크를 만들어 줘. 기본 주소: https://shortskit.app/ — "?" 뒤에 설정을 "&"로 이어 붙이고, 글자는 URL 인코딩해 줘.
 
 도구 1 – 세로 영상 체크·변환 (tool=vertical):
@@ -723,7 +723,7 @@ app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) 
 도구 2 – 장면 캡처·썸네일 (tool=scenes): every=0.5|1|2|5
 
 예시: https://shortskit.app/?tool=vertical&app=tiktok&text=%EC%9D%B4%EA%B1%B0%20%EB%AA%A8%EB%A5%B4%EB%A9%B4%20%EC%86%90%ED%95%B4%20%F0%9F%91%87&pos=top&speed=1.25
-링크와 함께 무엇을 설정했는지 한 줄로만 알려 줘. 영상은 내 기기에 그대로 두고 내가 직접 넣을게.</textarea>
+답변 형식: 먼저 [▶ ShortsKit에서 열기](전체_주소) 모양의 클릭되는 마크다운 링크, 다음 줄에 무엇을 설정했는지 한 줄, 마지막으로 복사할 수 있게 전체 주소를 코드 블록에 한 번 더 넣어 줘. 주소를 이 두 곳 말고 일반 글자로 쓰지 마. 영상은 내 기기에 그대로 두고 내가 직접 넣을게.</textarea>
       <div class="ai-actions">
         <button type="button" class="btn primary" id="ai-copy" data-i18n="ai.copy">Copy</button>
         <a class="ai-try" id="ai-try" href="./?tool=vertical&app=tiktok&text=%EC%9D%B4%EA%B1%B0%20%EB%AA%A8%EB%A5%B4%EB%A9%B4%20%EC%86%90%ED%95%B4%20%F0%9F%91%87&pos=top&speed=1.25" data-i18n="ai.try">See an example link →</a>
@@ -744,16 +744,16 @@ app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) 
     </div>
   </div>
 
-  <script src="js/i18n.js?v=202612080040"></script>
-  <script src="js/util.js?v=202612080040"></script>
-  <script src="js/safezone.js?v=202612080040"></script>
-  <script src="js/overlay.js?v=202612080040"></script>
-  <script src="js/encoder.js?v=202612080040"></script>
-  <script src="js/vertical.js?v=202612080040"></script>
-  <script src="js/extractor.js?v=202612080040"></script>
-  <script src="js/app.js?v=202612080040"></script>
-  <script src="js/presets.js?v=202612080040"></script>
-  <script src="js/aihelp.js?v=202612080040"></script>
-  <script src="js/affiliate.js?v=202612080040"></script>
+  <script src="js/i18n.js?v=202612080050"></script>
+  <script src="js/util.js?v=202612080050"></script>
+  <script src="js/safezone.js?v=202612080050"></script>
+  <script src="js/overlay.js?v=202612080050"></script>
+  <script src="js/encoder.js?v=202612080050"></script>
+  <script src="js/vertical.js?v=202612080050"></script>
+  <script src="js/extractor.js?v=202612080050"></script>
+  <script src="js/app.js?v=202612080050"></script>
+  <script src="js/presets.js?v=202612080050"></script>
+  <script src="js/aihelp.js?v=202612080050"></script>
+  <script src="js/affiliate.js?v=202612080050"></script>
 </body>
 </html>

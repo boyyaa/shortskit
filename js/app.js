@@ -12,6 +12,7 @@
   // Drag & drop: drop a file anywhere on the Caption Check or Screenshot panel.
   const dropTargets = {
     safezone: { load: f => SafeZone.loadFile(f), accepts: f => /^(video|image)\//.test(f.type), err: "common.wrongType" },
+    reframe: { load: f => Reframe.loadFile(f), accepts: f => /^video\//.test(f.type), err: "ex.wrongType" },
     extractor: { load: f => Extractor.loadFile(f), accepts: f => /^video\//.test(f.type), err: "ex.wrongType" }
   };
   // Stop the browser from opening a dropped file in place of the site.
@@ -42,10 +43,11 @@
   }
 
   SafeZone.init();
+  Reframe.init();
   Extractor.init();
   Motion.init();
 
   applyLang(initialLang());
   const fromHash = location.hash.slice(1);
-  showTab(["safezone", "extractor", "motion"].includes(fromHash) ? fromHash : "safezone");
+  showTab(["safezone", "reframe", "extractor", "motion"].includes(fromHash) ? fromHash : "safezone");
 })();

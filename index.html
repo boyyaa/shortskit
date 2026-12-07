@@ -25,6 +25,7 @@
     </a>
     <nav class="tabs" role="tablist">
       <button class="tab active" role="tab" data-tab="safezone"><span class="tab-ico">👀</span><span data-i18n="tab.safezone">Caption Check</span></button>
+      <button class="tab" role="tab" data-tab="reframe"><span class="tab-ico">✂️</span><span data-i18n="tab.reframe">Make it Vertical</span></button>
       <button class="tab" role="tab" data-tab="extractor"><span class="tab-ico">📸</span><span data-i18n="tab.extractor">Video Screenshot</span></button>
       <button class="tab" role="tab" data-tab="motion"><span class="tab-ico">📊</span><span data-i18n="tab.motion">Animated Stats</span></button>
     </nav>
@@ -132,6 +133,113 @@
 <details><summary>프로필 화면 옵션은 뭔가요?</summary><p>인스타그램과 틱톡 모두 프로필 화면에서 영상을 3:4 썸네일로 보여 줘서 9:16 영상의 위아래가 잘려요. 노란 영역이 잘리는 부분이에요.</p></details>
 <details><summary>어떤 파일을 쓸 수 있나요?</summary><p>브라우저에서 재생되는 영상·사진이면 돼요. MP4(H.264)는 어디서나 잘 열려요. 아이폰의 HEVC/MOV 파일은 사파리에서만 열리는 경우가 있어요.</p></details>
 </div>
+      </section>
+    </section>
+
+    <!-- ============ 1b. MAKE IT VERTICAL (reframe to 9:16) ============ -->
+    <section class="panel" id="panel-reframe" data-drop="reframe">
+      <div class="panel-head">
+        <h1 data-i18n="rf.title">Turn any video into a 9:16 vertical video</h1>
+        <p data-i18n="rf.desc">Crop a horizontal or square video for Reels, Shorts and TikTok — or keep the whole frame with a blurred background. No upload, no watermark.</p>
+        <ol class="steps">
+          <li data-i18n="rf.step1">Pick your video</li>
+          <li data-i18n="rf.step2">Choose how to fit it</li>
+          <li data-i18n="rf.step3">Save the vertical video</li>
+        </ol>
+      </div>
+      <div class="tool-grid">
+        <div class="controls card">
+          <label class="file-drop">
+            <input type="file" id="rf-file" accept="video/*" />
+            <span class="fd-main" data-i18n="common.pickVideo">📁 Choose a video</span>
+            <span class="fd-sub" data-i18n="common.drop">or drag & drop it here</span>
+            <span class="fd-name" id="rf-name"></span>
+          </label>
+
+          <h3 data-i18n="rf.how">How to fit</h3>
+          <div class="seg seg2" id="rf-mode">
+            <button class="seg-btn active" data-mode="crop" data-i18n="rf.crop">Fill & crop</button>
+            <button class="seg-btn" data-mode="blur" data-i18n="rf.blur">Show all + blur</button>
+          </div>
+          <p class="hint" id="rf-mode-hint" data-i18n="rf.cropHint">Fills the screen. Slide to choose which part to keep.</p>
+
+          <label class="range-row" id="rf-pos-row"><span data-i18n="rf.position">Which part to keep</span>
+            <input type="range" id="rf-pos" min="0" max="100" step="1" value="50" />
+          </label>
+          <label class="check"><input type="checkbox" id="rf-guide" checked /> <span class="dot reels"></span> <span data-i18n="rf.guide">Show Reels buttons & captions</span></label>
+
+          <div class="btn-col">
+            <button class="btn primary" id="rf-export" disabled>
+              <span data-i18n="rf.export">Save vertical video</span>
+              <small data-i18n="rf.exportSub">Takes as long as the video plays. Keep this tab open.</small>
+            </button>
+          </div>
+          <div class="progress" id="rf-progress" hidden><i></i></div>
+          <p class="status" id="rf-status"></p>
+
+          <details class="more">
+            <summary data-i18n="common.more">More options</summary>
+            <label class="range-row"><span data-i18n="rf.zoom">Zoom</span>
+              <input type="range" id="rf-zoom" min="1" max="2" step="0.01" value="1" />
+            </label>
+            <div class="row2">
+              <label><span data-i18n="rf.start">Start (sec)</span><input type="number" id="rf-start" min="0" step="0.1" value="0" /></label>
+              <label><span data-i18n="rf.end">End (sec)</span><input type="number" id="rf-end" min="0" step="0.1" value="0" /></label>
+            </div>
+            <div class="row2" style="margin-top:8px">
+              <button class="btn" type="button" id="rf-set-start" data-i18n="rf.setStart">Start here</button>
+              <button class="btn" type="button" id="rf-set-end" data-i18n="rf.setEnd">End here</button>
+            </div>
+            <label class="range-row"><span data-i18n="rf.size">Size</span>
+              <select id="rf-size">
+                <option value="1080">1080 × 1920 (HD)</option>
+                <option value="720">720 × 1280</option>
+              </select>
+            </label>
+          </details>
+        </div>
+        <div class="stage-wrap">
+          <div class="stage916" id="rf-stage">
+            <canvas id="rf-canvas" width="540" height="960"></canvas>
+            <div class="empty" id="rf-empty" data-i18n="rf.empty">Your vertical video will appear here</div>
+            <div class="ov" id="rf-overlays"></div>
+          </div>
+          <div class="rf-player" id="rf-player" hidden>
+            <button class="btn" type="button" id="rf-play">▶</button>
+            <input type="range" id="rf-seek" min="0" max="1000" step="1" value="0" />
+            <span id="rf-time">0:00</span>
+          </div>
+          <video id="rf-video" playsinline preload="auto" hidden></video>
+        </div>
+      </div>
+
+      <section class="guide" aria-label="Guide">
+        <div class="g-en" lang="en">
+<h2>How to turn a horizontal video into a vertical Reel</h2>
+<p>Reels, Shorts and TikTok are made for 9:16 vertical video. If you post a horizontal clip as-is, it shows up small with big empty bars. This tool reframes your video to 1080×1920 right in your browser.</p>
+<h3>Two ways to fit</h3>
+<ul>
+  <li><strong>Fill & crop</strong>: fills the whole screen. Use the slider to keep the person or object that matters.</li>
+  <li><strong>Show all + blur</strong>: keeps the entire original frame and fills the empty space with a blurred copy. Good for wide shots, slides and screen recordings.</li>
+</ul>
+<h3>FAQ</h3>
+<details><summary>Is there a watermark or a length limit?</summary><p>No watermark. Saving happens in real time, so a 60-second clip takes about 60 seconds. Use Start and End under "More options" to keep only the part you need.</p></details>
+<details><summary>What file do I get?</summary><p>An MP4 in Chrome, Edge and Safari. Some browsers, such as Firefox, save WebM. CapCut, Premiere and most apps open both.</p></details>
+<details><summary>Is my video uploaded?</summary><p>No. Everything happens on your device, so it's safe for unreleased or client videos.</p></details>
+        </div>
+        <div class="g-ko" lang="ko">
+<h2>가로 영상을 세로 릴스로 바꾸는 법</h2>
+<p>릴스·쇼츠·틱톡은 9:16 세로 영상에 맞춰져 있어요. 가로 영상을 그대로 올리면 작게 보이고 위아래가 텅 비어요. 이 도구는 브라우저 안에서 영상을 1080×1920 세로로 바꿔 줘요.</p>
+<h3>두 가지 방식</h3>
+<ul>
+  <li><strong>꽉 채우기</strong>: 화면을 꽉 채우도록 잘라요. 슬라이더로 사람이나 중요한 물건이 남도록 위치를 옮기세요.</li>
+  <li><strong>전체 보이기 + 흐린 배경</strong>: 원본 화면을 다 보여 주고 빈 곳은 흐리게 처리한 같은 영상으로 채워요. 넓은 풍경, 발표 화면, 화면 녹화에 좋아요.</li>
+</ul>
+<h3>자주 묻는 질문</h3>
+<details><summary>워터마크나 길이 제한이 있나요?</summary><p>워터마크는 없어요. 저장은 실제 재생 속도로 진행돼서 60초 영상은 약 60초 걸려요. "옵션 더 보기"의 시작·끝 시간으로 필요한 부분만 남기세요.</p></details>
+<details><summary>어떤 파일로 저장되나요?</summary><p>크롬·엣지·사파리에서는 MP4로 저장돼요. 파이어폭스 같은 일부 브라우저는 WebM으로 저장되는데, 캡컷·프리미어 등 대부분의 앱에서 열려요.</p></details>
+<details><summary>영상이 업로드되나요?</summary><p>아니요. 모든 처리가 내 기기 안에서 이뤄져서 공개 전 영상이나 클라이언트 영상도 안심하고 쓸 수 있어요.</p></details>
+        </div>
       </section>
     </section>
 
@@ -422,6 +530,7 @@ Dec | 100K subscribers</textarea>
   <script src="js/util.js"></script>
   <script src="js/safezone.js"></script>
   <script src="js/extractor.js"></script>
+  <script src="js/reframe.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/app.js"></script>
 </body>

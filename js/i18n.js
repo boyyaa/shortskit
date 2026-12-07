@@ -74,6 +74,13 @@ const I18N = {
     "tab.reframe": "Make it Vertical",
     "tab.extractor": "Scenes & Thumbnail",
     "tab.motion": "Animated Stats",
+    "tabs.safezone": "Vertical",
+    "tabs.extractor": "Scenes",
+    "tabs.motion": "Stats",
+    "share.title": "Your file is ready",
+    "share.titleN": "{n} files are ready",
+    "share.photos": "📲 Save to Photos / share",
+    "share.download": "Download as a file",
     "privacy": "🔒 100% in your browser. Your files are never uploaded.",
     "common.pick": "📁 Choose a video or image",
     "common.drop": "or drag & drop it here",
@@ -301,6 +308,13 @@ const I18N = {
     "tab.reframe": "세로 영상 만들기",
     "tab.extractor": "장면 캡처·썸네일",
     "tab.motion": "숫자·그래프 영상",
+    "tabs.safezone": "세로 변환",
+    "tabs.extractor": "장면 캡처",
+    "tabs.motion": "숫자 영상",
+    "share.title": "파일이 준비됐어요",
+    "share.titleN": "파일 {n}개가 준비됐어요",
+    "share.photos": "📲 사진 앱에 저장·공유",
+    "share.download": "파일로 다운로드",
     "privacy": "🔒 모든 작업은 내 브라우저 안에서만 처리돼요. 파일은 업로드되지 않아요.",
     "common.pick": "📁 영상 또는 사진 선택",
     "common.drop": "또는 여기에 끌어다 놓기",
@@ -458,7 +472,33 @@ const I18N = {
 
 let currentLang = "en";
 
+// Phones/tablets: swap mouse wording ("drag & drop", "scroll") for touch wording.
+const IS_TOUCH = typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches;
+const I18N_TOUCH = {
+  en: {
+    "vz.bubble": "👆 Drag to move · pinch to zoom",
+    "vz.emptyDrop": "Tap to pick a video",
+    "vz.emptySub": "or a photo · see it on Reels, Shorts & TikTok",
+    "ex2.dropTitle": "Tap to pick a video",
+    "ex2.dropSub": "scenes appear instantly",
+    "common.drop": "from your Photos or Files"
+  },
+  ko: {
+    "vz.bubble": "👆 끌어서 이동 · 두 손가락으로 확대",
+    "vz.emptyDrop": "눌러서 영상 선택",
+    "vz.emptySub": "사진도 돼요 · 릴스·쇼츠·틱톡 화면으로 바로 보여 드려요",
+    "ex2.dropTitle": "눌러서 영상 선택",
+    "ex2.dropSub": "장면이 바로 펼쳐져요",
+    "common.drop": "사진 앱이나 파일에서 고르기"
+  }
+};
+if (IS_TOUCH) document.documentElement.classList.add("touch");
+
 function t(key) {
+  if (IS_TOUCH) {
+    const tt = (I18N_TOUCH[currentLang] || I18N_TOUCH.en)[key];
+    if (tt) return tt;
+  }
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
 }
 

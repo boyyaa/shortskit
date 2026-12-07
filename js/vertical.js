@@ -954,6 +954,7 @@ const Vertical = (() => {
       kind = "video";
       img = null;
       v.src = objectUrl;
+      v.load(); // iOS Safari will not fetch data for a blob video until load() is called
       v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); clips.length = 0; renderClips(); };
       v.onloadeddata = () => { $("vz-player").hidden = false; setSpeed(speed); ready(); };
       v.onerror = () => { $("vz-status").textContent = t("ex.error"); };

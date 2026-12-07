@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612071955" />
+  <link rel="stylesheet" href="css/style.css?v=202612072130" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -32,9 +32,9 @@
       <span class="brand-name">ShortsKit</span>
     </a>
     <nav class="tabs" role="tablist">
-      <button class="tab active" role="tab" data-tab="safezone"><span class="tab-ico">📱</span><span data-i18n="tab.safezone">Check &amp; Make Vertical</span></button>
-      <button class="tab" role="tab" data-tab="extractor"><span class="tab-ico">📸</span><span data-i18n="tab.extractor">Scenes &amp; Thumbnail</span></button>
-      <button class="tab" role="tab" data-tab="motion"><span class="tab-ico">📊</span><span data-i18n="tab.motion">Animated Stats</span></button>
+      <button class="tab active" role="tab" data-tab="safezone"><span class="tab-ico">📱</span><span class="tab-long" data-i18n="tab.safezone">Check &amp; Make Vertical</span><span class="tab-short" data-i18n="tabs.safezone"></span></button>
+      <button class="tab" role="tab" data-tab="extractor"><span class="tab-ico">📸</span><span class="tab-long" data-i18n="tab.extractor">Scenes &amp; Thumbnail</span><span class="tab-short" data-i18n="tabs.extractor"></span></button>
+      <button class="tab" role="tab" data-tab="motion"><span class="tab-ico">📊</span><span class="tab-long" data-i18n="tab.motion">Animated Stats</span><span class="tab-short" data-i18n="tabs.motion"></span></button>
     </nav>
     <button type="button" class="ai-btn" id="ai-open" data-i18n="ai.btn">🤖 Use with AI</button>
     <div class="lang-switch">
@@ -676,15 +676,24 @@ app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) 
   <!-- Fullscreen player for animations -->
   <div id="fs-layer" hidden><iframe id="fs-frame" title="Fullscreen animation" sandbox="allow-scripts"></iframe></div>
 
-  <script src="js/i18n.js"></script>
-  <script src="js/util.js?v=202612071955"></script>
-  <script src="js/safezone.js?v=202612071955"></script>
-  <script src="js/overlay.js?v=202612071955"></script>
-  <script src="js/vertical.js?v=202612071955"></script>
-  <script src="js/extractor.js?v=202612071955"></script>
-  <script src="js/motion.js?v=202612071955"></script>
-  <script src="js/app.js?v=202612071955"></script>
-  <script src="js/presets.js?v=202612071955"></script>
-  <script src="js/aihelp.js?v=202612071955"></script>
+  <div class="share-sheet" id="share-sheet" hidden>
+    <div class="share-card">
+      <button type="button" class="share-x" id="share-close" aria-label="Close">✕</button>
+      <b id="share-title"></b>
+      <button type="button" class="btn primary" id="share-photos"><span data-i18n="share.photos">Save to Photos</span></button>
+      <button type="button" class="btn" id="share-dl"><span data-i18n="share.download">Download</span></button>
+    </div>
+  </div>
+
+  <script src="js/i18n.js?v=202612072130"></script>
+  <script src="js/util.js?v=202612072130"></script>
+  <script src="js/safezone.js?v=202612072130"></script>
+  <script src="js/overlay.js?v=202612072130"></script>
+  <script src="js/vertical.js?v=202612072130"></script>
+  <script src="js/extractor.js?v=202612072130"></script>
+  <script src="js/motion.js?v=202612072130"></script>
+  <script src="js/app.js?v=202612072130"></script>
+  <script src="js/presets.js?v=202612072130"></script>
+  <script src="js/aihelp.js?v=202612072130"></script>
 </body>
 </html>

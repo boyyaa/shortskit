@@ -1,5 +1,50 @@
 // Shared helpers
+// On phones, a plain download lands in Files/Downloads, not the photo gallery.
+// For videos and images we collect the files and offer the share sheet ("Save Video" / "Save Image").
+// The sheet needs a fresh tap, because long exports lose the original tap's permission.
+const ShareSave = (() => {
+  let queue = [];
+  const can = f => {
+    try { return !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; }
+  };
+  function el(id) { return document.getElementById(id); }
+  function show() {
+    const n = queue.length;
+    el("share-title").textContent = n > 1 ? tf("share.titleN", { n }) : t("share.title");
+    el("share-sheet").hidden = false;
+  }
+  function close() { el("share-sheet").hidden = true; queue = []; }
+  function init() {
+    if (!el("share-sheet")) return;
+    el("share-close").addEventListener("click", close);
+    el("share-sheet").addEventListener("click", e => { if (e.target.id === "share-sheet") close(); });
+    el("share-photos").addEventListener("click", async () => {
+      const files = queue.map(q => q.file);
+      try { await navigator.share({ files }); close(); }
+      catch (e) { if (e && e.name === "AbortError") return; queue.forEach(q => plainDownload(q.blob, q.name)); close(); }
+    });
+    el("share-dl").addEventListener("click", () => { queue.forEach(q => plainDownload(q.blob, q.name)); close(); });
+  }
+  function offer(blob, name) {
+    if (!(typeof IS_TOUCH !== "undefined" && IS_TOUCH) || !el("share-sheet")) return false;
+    if (!/^(video|image)\//.test(blob.type)) return false;
+    let file;
+    try { file = new File([blob], name, { type: blob.type.split(";")[0] }); } catch (e) { return false; }
+    if (!can(file)) return false;
+    queue.push({ blob, name, file });
+    show();
+    return true;
+  }
+  document.addEventListener("DOMContentLoaded", init);
+  return { offer };
+})();
+
 function downloadBlob(blob, filename) {
+  if (ShareSave.offer(blob, filename)) return;
+  plainDownload(blob, filename);
+}
+
+function plainDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

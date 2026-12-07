@@ -2,7 +2,8 @@
 // save selected / save all (ZIP). Full-quality frames are re-captured from the video at save time.
 const Extractor = (() => {
   const $ = id => document.getElementById(id);
-  const MAX_THUMBS = 150; // keep the page fast on long videos
+  // keep the page fast on long videos (phones have less memory)
+  const MAX_THUMBS = (typeof IS_TOUCH !== "undefined" && IS_TOUCH) ? 90 : 150;
   let objectUrl = null, fileName = "video", busy = false, interval = 0.5, buildId = 0;
   let scenes = []; // { t, url, selected, el }
   let preferred = null; // interval asked for by a preset link
@@ -250,6 +251,7 @@ const Extractor = (() => {
     const v = $("ex-video");
     status("");
     v.src = objectUrl;
+    v.load();
     $("ex-name").textContent = file.name;
     v.onloadeddata = () => {
       $("ex-drop").hidden = true;

@@ -872,6 +872,55 @@ const Vertical = (() => {
     updateTextBox();
   }
 
+  // ---------- presets from a link (e.g. made by an AI assistant) ----------
+  const COLOR_NAMES = { white: "#ffffff", yellow: "#FFE14D", red: "#FF4D4D", pink: "#FF7AB6", sky: "#4DD8FF", blue: "#4DD8FF", green: "#5CFF8A", black: "#111111" };
+  let pendingPreset = null;
+  function applyPreset(p) {
+    const click = sel => { const el = document.querySelector(sel); if (el) el.click(); return !!el; };
+    if (p.app) click(`#vz-platform .seg-btn[data-p="${p.app}"]`);
+    if (p.grid === "1") { $("vz-grid").checked = true; renderOverlay(); }
+    if (p.mode) click(`#vz-mode .seg-btn[data-mode="${p.mode}"]`);
+    if (p.fill) click(`#vz-fill .seg-btn[data-fill="${p.fill}"]`);
+    if (p.text) { $("vz-text").value = p.text.slice(0, 200); }
+    if (p.pos && TEXT_POS[p.pos]) setTextPos(p.pos);
+    if (p.style) click(`#vz-text-style .seg-btn[data-style="${p.style}"]`);
+    if (p.font) click(`#vz-text-font button[data-font="${p.font}"]`);
+    if (p.size) click(`#vz-text-size .seg-btn[data-size="${p.size}"]`);
+    if (p.color) {
+      const raw = String(p.color).toLowerCase();
+      const hex = COLOR_NAMES[raw] || (/^#?[0-9a-f]{6}$/.test(raw) ? "#" + raw.replace("#", "") : null);
+      if (hex) {
+        textState.color = hex;
+        const sw = [...document.querySelectorAll("#vz-text-color button")].find(b => b.dataset.c.toLowerCase() === hex.toLowerCase());
+        document.querySelectorAll("#vz-text-color button, #vz-text-color .color-custom").forEach(x => x.classList.toggle("active", x === (sw || document.querySelector("#vz-text-color .color-custom"))));
+        if (!sw) $("vz-text-custom").value = hex;
+      }
+    }
+    if (p.speed) { const r = [0.5, 0.75, 1, 1.25, 1.5, 2].find(x => x === +p.speed); if (r) setSpeed(r); }
+    pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join };
+    if (p.text || p.pos) $("sec-text").open = !!p.text; // show the text section when the link set text
+    preview();
+    updateSummaries();
+  }
+  // Settings that need the video's size or length are applied once it has loaded.
+  function applyPendingPreset() {
+    const p = pendingPreset;
+    if (!p) return;
+    pendingPreset = null;
+    if (p.zoom === "whole") fitWhole();
+    else if (p.zoom && isFinite(+p.zoom)) setZoom(+p.zoom);
+    const v = $("vz-video");
+    if (p.clips && kind === "video" && v.duration) {
+      clips.length = 0;
+      String(p.clips).split(",").forEach(part => {
+        const [a, b] = part.split("-").map(Number);
+        if (isFinite(a) && isFinite(b) && b - a >= 0.2) clips.push({ start: Math.max(0, a), end: Math.min(v.duration, b) });
+      });
+      if (p.join === "1" && clips.length > 1) document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]').click();
+      renderClips();
+    }
+  }
+
   // ---------- loading ----------
   function ready() {
     posX = posY = 0.5; zoom = 1; $("vz-zoom-label").textContent = "100%";
@@ -880,6 +929,7 @@ const Vertical = (() => {
     updateFitUI();
     preview();
     updatePlayer();
+    applyPendingPreset();
   }
 
   function loadFile(file) {
@@ -1010,5 +1060,5 @@ const Vertical = (() => {
     setMode("crop");
     setPlatform("reels");
   }
-  return { init, loadFile };
+  return { init, loadFile, applyPreset };
 })();

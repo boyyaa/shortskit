@@ -7,6 +7,7 @@
   <meta name="description" content="Free tools for short-form creators: check if captions get covered on Reels, Shorts and TikTok, screenshot any video frame in HD, and make animated number & chart videos. No upload, no signup." />
   <meta name="theme-color" content="#0b0d12" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="help" type="text/plain" href="/llms.txt" title="How AI assistants can use ShortsKit" />
   <meta property="og:title" content="ShortsKit – Free Tools for Short-form Creators" />
   <meta property="og:description" content="Caption check, video screenshot, animated stats. 100% free, runs in your browser." />
   <meta property="og:image" content="https://shortskit.app/assets/og-image.png" />
@@ -21,7 +22,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612071949" />
+  <link rel="stylesheet" href="css/style.css?v=202612071955" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -35,12 +36,14 @@
       <button class="tab" role="tab" data-tab="extractor"><span class="tab-ico">📸</span><span data-i18n="tab.extractor">Scenes &amp; Thumbnail</span></button>
       <button class="tab" role="tab" data-tab="motion"><span class="tab-ico">📊</span><span data-i18n="tab.motion">Animated Stats</span></button>
     </nav>
+    <button type="button" class="ai-btn" id="ai-open" data-i18n="ai.btn">🤖 Use with AI</button>
     <div class="lang-switch">
       <button class="lang-btn active" data-lang="en">EN</button>
       <button class="lang-btn" data-lang="ko">KO</button>
     </div>
   </header>
 
+  <div class="ai-banner" id="ai-banner" hidden><span id="ai-banner-text"></span><button type="button" id="ai-banner-close" aria-label="Close">✕</button></div>
   <p class="privacy-note" data-i18n="privacy">🔒 100% in your browser. Files are never uploaded.</p>
 
   <main>
@@ -637,16 +640,51 @@ Dec | 100K subscribers</textarea>
     <span>© 2026 ShortsKit · <span data-i18n="footer.note">Free tools for short-form creators. Some links are affiliate links.</span></span>
   </footer>
 
+
+  <!-- "Use with AI": a prompt people paste into their own assistant so it can build ShortsKit links -->
+  <div class="ai-modal" id="ai-modal" hidden>
+    <div class="ai-card" role="dialog" aria-modal="true" aria-labelledby="ai-title">
+      <button type="button" class="ai-x" id="ai-close" aria-label="Close">✕</button>
+      <h2 id="ai-title" data-i18n="ai.title">🤖 Let your AI set things up for you</h2>
+      <p data-i18n="ai.desc">Paste this into ChatGPT, Claude, Gemini or any AI assistant once. After that, just say what you want (e.g. "make it vertical for TikTok with this hook on top") and it will give you a ShortsKit link with everything already set. Open it, drop your video, save.</p>
+      <textarea class="ai-prompt g-en" lang="en" readonly rows="12">From now on, when I ask for help with a short-form video, give me a ShortsKit link that opens with my settings already applied. Base: https://shortskit.app/ — add settings after "?" joined by "&" and URL-encode text.
+
+Tool 1 – check & make vertical (tool=vertical):
+app=reels|story|shorts|tiktok · text=on-screen text (emoji ok) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black or hex · size=s|m|l · mode=crop|blur (for horizontal videos) · fill=soft|color|blur · zoom=whole or 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=start-end,start-end (seconds) · join=1 to join clips into one video · grid=1 to show the profile crop
+Tool 2 – scenes & thumbnail (tool=scenes): every=0.5|1|2|5
+Tool 3 – animated stats (tool=stats): type=counter|bars|timeline · title · from · to (10K, 1.2M, 125만 ok) · prefix · suffix · a · av · b · bv (bars) · items=date|text;date|text (timeline) · bg · fg · accent (hex) · dur (seconds)
+
+Example: https://shortskit.app/?tool=vertical&app=tiktok&text=Don%27t%20scroll%20past%20this%20%F0%9F%91%87&pos=top&speed=1.25
+Reply with the link and one short line on what it does. My video stays on my device; I'll drop it in myself.</textarea>
+      <textarea class="ai-prompt g-ko" lang="ko" readonly rows="12">앞으로 내가 숏폼 영상 편집을 부탁하면, 내 설정이 미리 적용된 ShortsKit 링크를 만들어 줘. 기본 주소: https://shortskit.app/ — "?" 뒤에 설정을 "&"로 이어 붙이고, 글자는 URL 인코딩해 줘.
+
+도구 1 – 세로 영상 체크·변환 (tool=vertical):
+app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black 또는 hex · size=s|m|l · mode=crop|blur (가로 영상) · fill=soft|color|blur · zoom=whole 또는 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=시작-끝,시작-끝 (초) · join=1 이면 클립을 한 영상으로 이어 붙임 · grid=1 이면 프로필 잘림 표시
+도구 2 – 장면 캡처·썸네일 (tool=scenes): every=0.5|1|2|5
+도구 3 – 숫자·그래프 영상 (tool=stats): type=counter|bars|timeline · title · from · to (10K, 1.2M, 125만 가능) · prefix · suffix · a · av · b · bv (막대) · items=날짜|내용;날짜|내용 (타임라인) · bg · fg · accent (hex) · dur (초)
+
+예시: https://shortskit.app/?tool=vertical&app=tiktok&text=%EC%9D%B4%EA%B1%B0%20%EB%AA%A8%EB%A5%B4%EB%A9%B4%20%EC%86%90%ED%95%B4%20%F0%9F%91%87&pos=top&speed=1.25
+링크와 함께 무엇을 설정했는지 한 줄로만 알려 줘. 영상은 내 기기에 그대로 두고 내가 직접 넣을게.</textarea>
+      <div class="ai-actions">
+        <button type="button" class="btn primary" id="ai-copy" data-i18n="ai.copy">Copy</button>
+        <a class="ai-try" id="ai-try" href="./?tool=vertical&app=tiktok&text=%EC%9D%B4%EA%B1%B0%20%EB%AA%A8%EB%A5%B4%EB%A9%B4%20%EC%86%90%ED%95%B4%20%F0%9F%91%87&pos=top&speed=1.25" data-i18n="ai.try">See an example link →</a>
+      </div>
+      <p class="hint" data-i18n="ai.note">Your video is never sent to the AI or to us. The link only carries settings.</p>
+    </div>
+  </div>
+
   <!-- Fullscreen player for animations -->
   <div id="fs-layer" hidden><iframe id="fs-frame" title="Fullscreen animation" sandbox="allow-scripts"></iframe></div>
 
   <script src="js/i18n.js"></script>
-  <script src="js/util.js?v=202612071949"></script>
-  <script src="js/safezone.js?v=202612071949"></script>
-  <script src="js/overlay.js?v=202612071949"></script>
-  <script src="js/vertical.js?v=202612071949"></script>
-  <script src="js/extractor.js?v=202612071949"></script>
-  <script src="js/motion.js?v=202612071949"></script>
-  <script src="js/app.js?v=202612071949"></script>
+  <script src="js/util.js?v=202612071955"></script>
+  <script src="js/safezone.js?v=202612071955"></script>
+  <script src="js/overlay.js?v=202612071955"></script>
+  <script src="js/vertical.js?v=202612071955"></script>
+  <script src="js/extractor.js?v=202612071955"></script>
+  <script src="js/motion.js?v=202612071955"></script>
+  <script src="js/app.js?v=202612071955"></script>
+  <script src="js/presets.js?v=202612071955"></script>
+  <script src="js/aihelp.js?v=202612071955"></script>
 </body>
 </html>

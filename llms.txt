@@ -1,0 +1,73 @@
+# ShortsKit
+
+> Free, browser-only tools for Instagram Reels, YouTube Shorts and TikTok creators. Videos are processed on the user's own device and are never uploaded. AI assistants can send users a link with settings already applied; the user then drops in their video and saves.
+
+Site: https://shortskit.app/
+Languages: English (default) and Korean (add `lang=ko`).
+
+## How to help a user
+
+1. Build a link from the parameters below. Join them after `?` with `&`, and URL-encode text.
+2. Give the user the link with one line saying what it sets.
+3. The user opens it, drops their video (or image) onto the phone preview, and presses the save button.
+
+You cannot upload the user's video for them through the link. The link only carries settings.
+
+## Tool 1: Check & make vertical (`tool=vertical`)
+
+Shows the video under real Reels / Story / Shorts / TikTok screen layouts (measured on a real iPhone, Dec 2026), converts any aspect ratio to 9:16, adds safe on-screen text, cuts clips and saves a 1080x1920 video (MP4 where the browser supports it) or PNG.
+
+| Parameter | Values | Meaning |
+|---|---|---|
+| `app` | `reels`, `story`, `shorts`, `tiktok` | Which app screen to preview |
+| `grid` | `1` | Also show what the 3:4 profile grid cuts off (Instagram & TikTok) |
+| `mode` | `crop`, `blur` | For non-vertical videos: fill & crop, or show all on a blurred background |
+| `fill` | `soft`, `color`, `blur` | How empty space is filled when zoomed out |
+| `zoom` | `whole`, or a number `0.3`–`3` | `whole` = whole original frame visible |
+| `text` | any text, emoji ok | Text drawn on the video, placed where no app covers it |
+| `pos` | `top`, `middle`, `bottom` | Text position presets (all clear of app buttons and captions) |
+| `style` | `outline`, `box`, `shadow` | Text style |
+| `font` | `base`, `bold`, `dohyeon`, `jua`, `pen` | Basic, Bold, Neat, Cute, Handwriting |
+| `color` | `white`, `yellow`, `red`, `pink`, `sky`, `green`, `black`, or hex like `ff8800` | Text colour |
+| `size` | `s`, `m`, `l` | Text size |
+| `speed` | `0.5`, `0.75`, `1`, `1.25`, `1.5`, `2` | Playback and export speed (pitch preserved) |
+| `clips` | `start-end,start-end` in seconds, e.g. `2-5,9-12.5` | Parts of the video to keep |
+| `join` | `1` | Join the clips into one video (default: one file per clip) |
+
+Example: TikTok, hook text on top, 1.25x:
+`https://shortskit.app/?tool=vertical&app=tiktok&text=Don%27t%20scroll%20past%20this%20%F0%9F%91%87&pos=top&speed=1.25`
+
+Example: turn a horizontal clip into a vertical Reel showing the whole frame, keep 0–8s and 20–26s joined:
+`https://shortskit.app/?tool=vertical&app=reels&zoom=whole&fill=soft&clips=0-8,20-26&join=1`
+
+## Tool 2: Scenes & thumbnail (`tool=scenes`)
+
+Lays out a scene every N seconds as a gallery, recommends three thumbnails (sharp, well-lit, safe on the 3:4 profile grid) and saves full-quality images.
+
+| Parameter | Values |
+|---|---|
+| `every` | `0.5`, `1`, `2`, `5` (seconds between scenes) |
+
+Example: `https://shortskit.app/?tool=scenes&every=1`
+
+## Tool 3: Animated stats (`tool=stats`)
+
+Makes a 9:16 animation to screen-record or save as an HTML file. No video needed.
+
+| Parameter | Values |
+|---|---|
+| `type` | `counter`, `bars`, `timeline` |
+| `title` | text |
+| `from`, `to` | numbers; `10K`, `1.2M`, `3,500`, `125만`, `3억` are understood (counter) |
+| `prefix`, `suffix` | e.g. `$`, `+`, `%` |
+| `a`, `av`, `b`, `bv` | left label & value, right label & value (bars) |
+| `items` | `date|text;date|text;…` (timeline) |
+| `bg`, `fg`, `accent` | hex colours without `#` |
+| `dur` | seconds, 1–20 |
+
+Example: `https://shortskit.app/?tool=stats&type=counter&title=Subscribers&to=10K&suffix=%2B`
+
+## Notes
+
+- Measured safe zones (percent of a 1080x1920 frame, iPhone, Dec 2026): Reels top 12%, buttons x≥85% from y 62%, caption from y 82%. Shorts top 12%, buttons x≥84% from y 52%, caption from y 78%. TikTok top 13%, buttons x≥83% from y 45%, caption from y 80%. Story top 9%, reply box from y 93%. Profile grid (Instagram & TikTok) crops 12.5% off the top and bottom (3:4).
+- Pages: [About](https://shortskit.app/about.html) · [Privacy](https://shortskit.app/privacy.html) · [Contact](https://shortskit.app/contact.html)

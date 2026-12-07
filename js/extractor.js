@@ -5,6 +5,7 @@ const Extractor = (() => {
   const MAX_THUMBS = 150; // keep the page fast on long videos
   let objectUrl = null, fileName = "video", busy = false, interval = 0.5, buildId = 0;
   let scenes = []; // { t, url, selected, el }
+  let preferred = null; // interval asked for by a preset link
 
   function seek(video, time) {
     return new Promise((resolve, reject) => {
@@ -257,7 +258,7 @@ const Extractor = (() => {
       $("ex-ph").hidden = true;
       $("ex-empty").hidden = true;
       $("ex-gallery").hidden = false;
-      interval = autoInterval(v.duration);
+      interval = preferred && v.duration / preferred <= MAX_THUMBS ? preferred : autoInterval(v.duration);
       setIntervalBtn(interval);
       buildGallery();
     };
@@ -289,5 +290,6 @@ const Extractor = (() => {
       if (v.duration === undefined) return;
     });
   }
-  return { init, loadFile };
+  function setPreferredInterval(s) { if ([0.5, 1, 2, 5].includes(+s)) { preferred = +s; setIntervalBtn(preferred); } }
+  return { init, loadFile, setPreferredInterval };
 })();

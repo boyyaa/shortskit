@@ -53,3 +53,4 @@ Edit `SAFE_ZONES` in `js/safezone.js`. The values are percentages of a 1080×192
 - Extractor: pick exact timestamps per cell, JPG/WebP output
 - Motion: more templates (progress ring, quote card, ranking list), font picker, and direct WebM export via `MediaRecorder` + canvas
 - SEO: a separate landing page per tool (`/safe-zone-checker`, …), OG images, and sitemap.xml
+- Live: https://shortskit.woflrhkd.workers.dev

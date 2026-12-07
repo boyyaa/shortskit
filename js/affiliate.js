@@ -25,7 +25,10 @@ const AFFILIATE_LINKS = {
   // Tool 2 — scenes, covers and screen capture
   vidiq:        "https://vidiq.com",           // vidIQ · AI thumbnail maker
   topaz:        "https://www.topazlabs.com",   // Topaz Labs · AI upscaler
-  screenstudio: "https://screen.studio"        // Screen Studio · screen recorder
+  screenstudio: "https://screen.studio",       // Screen Studio · screen recorder
+
+  // In-tool buttons (show up only when they help)
+  higgsfield:   "https://higgsfield.ai/ai-video-reframer" // Higgsfield · AI background fill (under "Fill empty space")
 };
 
 (function () {

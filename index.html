@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612080120" />
+  <link rel="stylesheet" href="css/style.css?v=202612080150" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -137,6 +137,7 @@
                     <button class="seg-btn" data-fill="color" data-i18n="fill.color">Matching color</button>
                     <button class="seg-btn" data-fill="blur" data-i18n="fill.blur">Blur</button>
                   </div>
+                  <a class="aff-inline" id="fill-aff" hidden data-aff-tool="higgsfield" href="https://higgsfield.ai/ai-video-reframer" target="_blank" rel="noopener noreferrer sponsored"><span data-i18n="fill.aff">✨ Fill the empty space with real AI-made background → Higgsfield</span><small data-i18n="aff.small">Partner link</small></a>
                 </div>
               </details>
 
@@ -230,6 +231,21 @@
               <details class="acc" name="vz-acc" id="vz-trim">
                 <summary><span class="acc-title" data-i18n="s.trim">✂️ Cut clips</span><span class="acc-val" id="sum-trim"></span></summary>
                 <div class="acc-body">
+                  <div class="auto-cut" id="ac-box">
+                    <span class="sub-label" data-i18n="ac.label">⚡ Shorten automatically</span>
+                    <div class="ac-row">
+                      <div class="seg seg3" id="ac-len">
+                        <button class="seg-btn active" data-len="15" data-i18n="ac.s15">15s</button>
+                        <button class="seg-btn" data-len="30" data-i18n="ac.s30">30s</button>
+                        <button class="seg-btn" data-len="60" data-i18n="ac.s60">60s</button>
+                      </div>
+                      <label class="ac-custom"><input type="number" id="ac-custom" min="3" max="600" step="1" inputmode="numeric" data-i18n-ph="ac.customPh" placeholder="Other" /><span data-i18n="ac.sec">s</span></label>
+                    </div>
+                    <button type="button" class="btn primary ac-run" id="ac-run"><span id="ac-run-label">⚡ Make it 15s</span><small data-i18n="ac.runSub">Picks the liveliest parts · fine-tune below</small></button>
+                    <div class="progress" id="ac-progress" hidden><i></i></div>
+                    <p class="hint" id="ac-status" hidden></p>
+                    <a class="aff-inline" id="ac-aff" hidden data-aff-tool="opusclip" href="https://www.opus.pro" target="_blank" rel="noopener noreferrer sponsored"><span data-i18n="ac.aff">🧠 Shorten by what's said, not just what moves → OpusClip</span><small data-i18n="aff.small">Partner link</small></a>
+                  </div>
                   <div class="tl-wrap">
                     <div class="timeline" id="vz-timeline">
                       <div class="tl-sel" id="tl-sel">
@@ -716,22 +732,22 @@
       <textarea class="ai-prompt g-en" lang="en" readonly rows="12">From now on, when I ask for help with a short-form video, give me a ShortsKit link that opens with my settings already applied. Base: https://shortskit.app/ — add settings after "?" joined by "&" and URL-encode text.
 
 Tool 1 – check & make vertical (tool=vertical):
-app=reels|story|shorts|tiktok · text=on-screen text (emoji ok) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black or hex · size=s|m|l · mode=crop|blur (for horizontal videos) · fill=soft|color|blur · zoom=whole or 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=start-end,start-end (seconds) · join=1 to join clips into one video · grid=1 to show the profile crop · ranking on the video: rank=#1|#2|#3|#4|#5 (#1 first, up to 7) · rankTitle=title · rankAt=seconds when it starts · rankGap=1|2|3|5 · rankFrom=5 (last rank first) or 1 · rankPos=top|middle
+app=reels|story|shorts|tiktok · text=on-screen text (emoji ok) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black or hex · size=s|m|l · mode=crop|blur (for horizontal videos) · fill=soft|color|blur · zoom=whole or 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=start-end,start-end (seconds) · join=1 to join clips into one video · length=seconds to auto-shorten to that length (e.g. 1-min video → length=17) · grid=1 to show the profile crop · ranking on the video: rank=#1|#2|#3|#4|#5 (#1 first, up to 7) · rankTitle=title · rankAt=seconds when it starts · rankGap=1|2|3|5 · rankFrom=5 (last rank first) or 1 · rankPos=top|middle
 Tool 2 – scenes & thumbnail (tool=scenes): every=0.5|1|2|5
 
 Example: https://shortskit.app/?tool=vertical&app=tiktok&text=Don%27t%20scroll%20past%20this%20%F0%9F%91%87&pos=top&speed=1.25
 Use zoom=whole only when I say my video is horizontal (a vertical video needs no zoom), and grid=1 only if I ask.
-Always ask with short numbered choices I can answer with one number (plus "type your own"), never open questions. Start by offering: 1 horizontal to vertical, 2 hook line on top, 3 TOP 5 ranking, 4 cut highlights, 5 pick a thumbnail; then one step at a time with numbered choices (app, 3 hook lines for my topic, position, speed).
+Always ask with short numbered choices I can answer with one number (plus "type your own"), never open questions. Start by offering: 1 horizontal to vertical, 2 hook line on top, 3 TOP 5 ranking, 4 shorten to N seconds, 5 pick a thumbnail; then one step at a time with numbered choices (app, 3 hook lines for my topic, position, speed).
 Reply format: first a clickable markdown link exactly like [▶ Open in ShortsKit](FULL_URL), then one short line on what it sets, then the full URL again in a code block so I can copy it. Never write the URL as plain text outside those two places. My video stays on my device; I'll drop it in myself.</textarea>
       <textarea class="ai-prompt g-ko" lang="ko" readonly rows="12">앞으로 내가 숏폼 영상 편집을 부탁하면, 내 설정이 미리 적용된 ShortsKit 링크를 만들어 줘. 기본 주소: https://shortskit.app/ — "?" 뒤에 설정을 "&"로 이어 붙이고, 글자는 URL 인코딩해 줘.
 
 도구 1 – 세로 영상 체크·변환 (tool=vertical):
-app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black 또는 hex · size=s|m|l · mode=crop|blur (가로 영상) · fill=soft|color|blur · zoom=whole 또는 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=시작-끝,시작-끝 (초) · join=1 이면 클립을 한 영상으로 이어 붙임 · grid=1 이면 프로필 잘림 표시 · 영상 위 순위: rank=1위|2위|3위|4위|5위 (1위부터, 최대 7개) · rankTitle=제목 · rankAt=시작 초 · rankGap=1|2|3|5 · rankFrom=5(꼴찌부터) 또는 1 · rankPos=top|middle
+app=reels|story|shorts|tiktok · text=화면에 넣을 글자(이모지 가능) · pos=top|middle|bottom · style=outline|box|shadow · font=base|bold|dohyeon|jua|pen · color=white|yellow|red|pink|sky|green|black 또는 hex · size=s|m|l · mode=crop|blur (가로 영상) · fill=soft|color|blur · zoom=whole 또는 0.3–3 · speed=0.5|0.75|1|1.25|1.5|2 · clips=시작-끝,시작-끝 (초) · join=1 이면 클립을 한 영상으로 이어 붙임 · length=초 이면 그 길이로 자동으로 줄임(예: 1분 → length=17) · grid=1 이면 프로필 잘림 표시 · 영상 위 순위: rank=1위|2위|3위|4위|5위 (1위부터, 최대 7개) · rankTitle=제목 · rankAt=시작 초 · rankGap=1|2|3|5 · rankFrom=5(꼴찌부터) 또는 1 · rankPos=top|middle
 도구 2 – 장면 캡처·썸네일 (tool=scenes): every=0.5|1|2|5
 
 예시: https://shortskit.app/?tool=vertical&app=tiktok&text=%EC%9D%B4%EA%B1%B0%20%EB%AA%A8%EB%A5%B4%EB%A9%B4%20%EC%86%90%ED%95%B4%20%F0%9F%91%87&pos=top&speed=1.25
 zoom=whole은 내 영상이 가로라고 했을 때만 쓰고(세로 영상은 zoom 필요 없음), grid=1은 내가 요청할 때만 넣어 줘.
-질문은 항상 번호로 고를 수 있는 짧은 선택지로 해 줘(마지막은 "직접 입력"). 열린 질문은 하지 마. 처음엔 1 가로 영상 세로로 바꾸기, 2 위에 첫 문장 넣기, 3 TOP 5 순위 넣기, 4 하이라이트 구간 자르기, 5 썸네일 고르기 중에서 고르게 하고, 그다음 한 단계씩 번호 선택지로 물어봐 줘(앱, 내 주제에 맞춘 첫 문장 3개, 위치, 속도).
+질문은 항상 번호로 고를 수 있는 짧은 선택지로 해 줘(마지막은 "직접 입력"). 열린 질문은 하지 마. 처음엔 1 가로 영상 세로로 바꾸기, 2 위에 첫 문장 넣기, 3 TOP 5 순위 넣기, 4 N초로 자동으로 줄이기, 5 썸네일 고르기 중에서 고르게 하고, 그다음 한 단계씩 번호 선택지로 물어봐 줘(앱, 내 주제에 맞춘 첫 문장 3개, 위치, 속도).
 답변 형식: 먼저 [▶ ShortsKit에서 열기](전체_주소) 모양의 클릭되는 마크다운 링크, 다음 줄에 무엇을 설정했는지 한 줄, 마지막으로 복사할 수 있게 전체 주소를 코드 블록에 한 번 더 넣어 줘. 주소를 이 두 곳 말고 일반 글자로 쓰지 마. 영상은 내 기기에 그대로 두고 내가 직접 넣을게.</textarea>
       <div class="ai-actions">
         <button type="button" class="btn primary" id="ai-copy" data-i18n="ai.copy">Copy</button>
@@ -753,16 +769,17 @@ zoom=whole은 내 영상이 가로라고 했을 때만 쓰고(세로 영상은 z
     </div>
   </div>
 
-  <script src="js/i18n.js?v=202612080120"></script>
-  <script src="js/util.js?v=202612080120"></script>
-  <script src="js/safezone.js?v=202612080120"></script>
-  <script src="js/overlay.js?v=202612080120"></script>
-  <script src="js/encoder.js?v=202612080120"></script>
-  <script src="js/vertical.js?v=202612080120"></script>
-  <script src="js/extractor.js?v=202612080120"></script>
-  <script src="js/app.js?v=202612080120"></script>
-  <script src="js/presets.js?v=202612080120"></script>
-  <script src="js/aihelp.js?v=202612080120"></script>
-  <script src="js/affiliate.js?v=202612080120"></script>
+  <script src="js/i18n.js?v=202612080150"></script>
+  <script src="js/util.js?v=202612080150"></script>
+  <script src="js/safezone.js?v=202612080150"></script>
+  <script src="js/overlay.js?v=202612080150"></script>
+  <script src="js/encoder.js?v=202612080150"></script>
+  <script src="js/autocut.js?v=202612080150"></script>
+  <script src="js/vertical.js?v=202612080150"></script>
+  <script src="js/extractor.js?v=202612080150"></script>
+  <script src="js/app.js?v=202612080150"></script>
+  <script src="js/presets.js?v=202612080150"></script>
+  <script src="js/aihelp.js?v=202612080150"></script>
+  <script src="js/affiliate.js?v=202612080150"></script>
 </body>
 </html>

@@ -643,3 +643,21 @@ body { overflow-x: hidden; overscroll-behavior-x: none; } /* body→viewport: iP
 #ai-claude { background: linear-gradient(135deg, #c8714f, #a8553a); }
 .ai-or { margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
 html[lang="en"] .ai-launch-btn span::before { content: ""; }
+
+/* ---------- v2.3: auto-shorten + in-tool partner links ---------- */
+.auto-cut { display: grid; gap: 8px; padding: 12px; margin-bottom: 14px; border-radius: 12px; background: rgba(124,92,255,.08); border: 1px solid rgba(124,92,255,.35); }
+.ac-row { display: flex; gap: 8px; align-items: stretch; }
+.ac-row .seg { flex: 1; }
+.ac-custom { display: flex; align-items: center; gap: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; }
+.ac-custom input { width: 52px; background: transparent; border: 0; color: var(--text); font: inherit; text-align: right; outline: none; }
+.ac-custom span { color: var(--muted); font-size: 13px; }
+.ac-run { width: 100%; }
+#ac-status { margin: 0; }
+.aff-inline { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  border: 1px dashed rgba(34,211,238,.55); color: var(--accent2); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+.aff-inline small { flex: none; font-weight: 400; font-size: 11px; color: var(--muted); }
+.aff-inline:hover { background: rgba(34,211,238,.08); }
+.aff-inline[hidden] { display: none !important; }
+.ac-row .seg-btn { white-space: nowrap; padding: 8px 2px; font-size: 13px; }
+.ac-custom { flex: none; width: 76px; white-space: nowrap; }
+.ac-custom input { width: 38px !important; min-width: 0; padding: 6px 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }

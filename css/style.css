@@ -420,3 +420,7 @@ details.acc[open] { border-color: rgba(124,92,255,.55); }
 .tl-ruler span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tl-ruler span::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1px; height: 4px; background: var(--line); }
 .tl-ruler span:first-child { transform: none; }
+/* clips: translucent colours so overlaps are visible */
+.tl-clip { background: color-mix(in srgb, var(--cc) 38%, transparent); border: 1.5px solid var(--cc); color: #fff; text-shadow: 0 0 3px #000; top: 3px; bottom: 3px; }
+.tl-sel { background: rgba(34,211,238,.10); }
+.clip-no { color: #0b0d12 !important; }

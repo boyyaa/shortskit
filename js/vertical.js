@@ -306,7 +306,7 @@ const Vertical = (() => {
     const v = $("vz-video");
     if (exporting) return;
     frameTime = meta.mediaTime;
-    preview(); updatePlayer();
+    preview(); updatePlayer(); keepInRange();
     if (!v.paused && !v.ended) v.requestVideoFrameCallback(frameLoop);
     else frameTime = null;
   }
@@ -414,7 +414,7 @@ const Vertical = (() => {
   function updatePlayer() {
     const v = $("vz-video");
     if (kind !== "video" || !v.duration) return;
-    if (stopAt !== null && !exporting && v.currentTime >= stopAt) { v.pause(); stopAt = null; }
+    keepInRange();
     updateTimelineHead();
     $("vz-seek").value = Math.round((v.currentTime / v.duration) * 1000);
     $("vz-time").textContent = fmtTime(v.currentTime).replace(/\.\d+$/, "");
@@ -551,12 +551,15 @@ const Vertical = (() => {
 
   function fmtClip(sec) { const m = Math.floor(sec / 60); return `${m}:${(sec % 60).toFixed(1).padStart(4, "0")}`; }
 
+  const CLIP_COLORS = ["#f472b6", "#facc15", "#34d399", "#60a5fa", "#fb923c", "#a78bfa", "#f87171", "#2dd4bf"];
+  const clipColor = i => CLIP_COLORS[i % CLIP_COLORS.length];
+
   function renderClips() {
     const list = $("vz-clips"), v = $("vz-video");
     list.innerHTML = "";
     clips.forEach((c, i) => {
       const li = document.createElement("li");
-      li.innerHTML = `<span class="clip-no">${i + 1}</span><span class="clip-time">${fmtClip(c.start)} – ${fmtClip(c.end)}</span>`
+      li.innerHTML = `<span class="clip-no" style="background:${clipColor(i)}">${i + 1}</span><span class="clip-time">${fmtClip(c.start)} – ${fmtClip(c.end)}</span>`
         + `<span class="clip-len">${(c.end - c.start).toFixed(1)}s</span>`
         + `<button type="button" class="clip-btn" data-act="play" aria-label="Preview">▶</button>`
         + `<button type="button" class="clip-btn" data-act="del" aria-label="Remove">✕</button>`;
@@ -573,6 +576,7 @@ const Vertical = (() => {
       clips.forEach((c, i) => {
         const d = document.createElement("div");
         d.className = "tl-clip";
+        d.style.setProperty("--cc", clipColor(i));
         d.style.left = (c.start / v.duration) * 100 + "%";
         d.style.width = ((c.end - c.start) / v.duration) * 100 + "%";
         d.textContent = i + 1;
@@ -606,6 +610,7 @@ const Vertical = (() => {
       const { start, end } = trimRange(v);
       drag = { what: e.target.dataset.h || "move", x0: timeAt(e.clientX), start, end };
       v.pause();
+      leaveRange();
       sel.classList.add("dragging");
     });
     sel.addEventListener("pointermove", e => {
@@ -626,6 +631,7 @@ const Vertical = (() => {
     sel.addEventListener("pointercancel", stop);
     bar.addEventListener("pointerdown", e => {
       if (exporting || !v.duration || e.target !== bar) return;
+      leaveRange();
       v.currentTime = timeAt(e.clientX);
     });
   }
@@ -652,15 +658,29 @@ const Vertical = (() => {
     if (v.duration) $("tl-head").style.left = (v.currentTime / v.duration) * 100 + "%";
   }
 
-  let stopAt = null;
-  function playRange(start, end) {
+  // Preview only [start, end]: seek first, then play, looping inside the range.
+  let range = null; // { start, end } while previewing a part
+  async function playRange(start, end) {
     const v = $("vz-video");
     if (exporting) return;
-    stopAt = end;
+    if (range && range.start === start && range.end === end && !v.paused) { v.pause(); return; } // ▶ again = stop
+    v.pause();
+    range = { start, end };
+    v.loop = false;
     v.currentTime = start;
+    await new Promise(r => v.addEventListener("seeked", r, { once: true }));
     audioCtx && audioCtx.resume();
     v.play();
   }
+  function keepInRange() {
+    const v = $("vz-video");
+    if (!range || exporting) return;
+    if (v.currentTime >= range.end - 0.03 || v.ended || v.currentTime < range.start - 0.25) {
+      v.currentTime = range.start;
+      if (v.paused) v.play();
+    }
+  }
+  function leaveRange() { range = null; $("vz-video").loop = true; }
 
   function addClip() {
     const v = $("vz-video");
@@ -768,7 +788,8 @@ const Vertical = (() => {
     const ext = mime.startsWith("video/mp4") ? "mp4" : "webm";
 
     exporting = true;
-    stopAt = null;
+    leaveRange();
+    v.loop = false;
     renderOverlay();
     updateTextBox();
     $("vz-export").disabled = true;
@@ -799,6 +820,7 @@ const Vertical = (() => {
 
     if (audioCtx) audioSource.connect(audioCtx.destination);
     v.muted = wasMuted;
+    v.loop = true;
     status.textContent = ranges.length > 1 && !join ? tf("clip.done", { n: ranges.length }) : t("rf.done");
     $("vz-progress").hidden = true;
     $("vz-export").disabled = false;
@@ -905,7 +927,7 @@ const Vertical = (() => {
     $("vz-strength").addEventListener("input", renderOverlay);
     $("vz-play").addEventListener("click", () => {
       if (exporting || kind !== "video") return;
-      if (v.paused) { audioCtx && audioCtx.resume(); v.play(); } else v.pause();
+      if (v.paused) { leaveRange(); audioCtx && audioCtx.resume(); v.play(); } else v.pause();
     });
     v.addEventListener("play", () => {
       if (exporting) return;

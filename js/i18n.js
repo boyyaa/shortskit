@@ -598,8 +598,10 @@ function tf(key, vars) {
 function applyLang(lang) {
   currentLang = I18N[lang] ? lang : "en";
   document.documentElement.lang = currentLang;
-  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
-  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  // If a key is missing (e.g. a page opened mid-update), keep the built-in English text rather than showing the key.
+  const has = k => t(k) !== k;
+  document.querySelectorAll("[data-i18n]").forEach(el => { if (has(el.dataset.i18n)) el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { if (has(el.dataset.i18nPh)) el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); el.setAttribute("aria-label", el.title); });
   document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
   document.querySelectorAll("[data-drop]").forEach(el => { el.dataset.dropLabel = "📥 " + t("common.dropHere"); });

@@ -188,3 +188,16 @@ html[lang="ko"] .g-en, html[lang="en"] .g-ko { display: none; }
 
 .dot.story { background: var(--story); }
 .zone.story { color: var(--story); }
+
+/* ---------- v0.4: easier numbers, examples, sticky preview ---------- */
+.num-hint { display: block; min-height: 1em; margin-top: 4px; font-size: 12px; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.num-hint.bad { color: #f87171; }
+.presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 2px; }
+.presets-label { font-size: 12px; color: var(--muted); margin-right: 2px; }
+.chip { background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: #fff; }
+/* Keep the preview in view while scrolling the controls (desktop only) */
+@media (min-width: 821px) {
+  .tool-grid > .stage-wrap { position: sticky; top: 76px; align-self: start; }
+  .stage916 { height: min(calc(100vh - 110px), 760px); }
+}

@@ -276,20 +276,22 @@
             <button class="seg-btn" data-type="timeline" data-i18n="mo.timeline">🗓️ Timeline</button>
           </div>
 
+          <div class="presets" id="mo-presets" aria-label="Examples"></div>
+
           <div class="mo-fields" data-for="counter">
             <label><span data-i18n="mo.label">Title</span><input id="c-title" value="Monthly views" /></label>
-            <label><span data-i18n="mo.to">Final number</span><input id="c-to" type="number" value="1250000" /></label>
+            <label><span data-i18n="mo.to">Final number (e.g. 1.2M, 50K, 3,500)</span><input id="c-to" class="smart-num" type="text" inputmode="decimal" autocomplete="off" value="1,250,000" /><small class="num-hint" data-for="c-to"></small></label>
           </div>
 
           <div class="mo-fields" data-for="bars" hidden>
             <label><span data-i18n="mo.label">Title</span><input id="b-title" value="Before vs After AI" /></label>
             <div class="row2">
               <label><span data-i18n="mo.itemA">Left name</span><input id="b-la" value="Before" /></label>
-              <label><span data-i18n="mo.value">Number</span><input id="b-va" type="number" value="32" /></label>
+              <label><span data-i18n="mo.value">Number</span><input id="b-va" class="smart-num" type="text" inputmode="decimal" autocomplete="off" value="32" /><small class="num-hint" data-for="b-va"></small></label>
             </div>
             <div class="row2">
               <label><span data-i18n="mo.itemB">Right name</span><input id="b-lb" value="After" /></label>
-              <label><span data-i18n="mo.value">Number</span><input id="b-vb" type="number" value="87" /></label>
+              <label><span data-i18n="mo.value">Number</span><input id="b-vb" class="smart-num" type="text" inputmode="decimal" autocomplete="off" value="87" /><small class="num-hint" data-for="b-vb"></small></label>
             </div>
           </div>
 
@@ -316,7 +318,7 @@ Dec | 100K subscribers</textarea>
             <summary data-i18n="common.more">More options</summary>
             <div class="mo-fields" data-for="counter">
               <div class="row2">
-                <label><span data-i18n="mo.from">Start from</span><input id="c-from" type="number" value="0" /></label>
+                <label><span data-i18n="mo.from">Start from</span><input id="c-from" class="smart-num" type="text" inputmode="decimal" autocomplete="off" value="0" /><small class="num-hint" data-for="c-from"></small></label>
                 <label><span data-i18n="mo.duration">Seconds</span><input type="number" class="m-dur" min="1" max="20" step="0.5" value="3" /></label>
               </div>
               <div class="row2">

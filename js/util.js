@@ -70,6 +70,39 @@ function makeZip(files) {
   return new Blob([...parts, ...central, end], { type: "application/zip" });
 }
 
+// Reads numbers the way people type them:
+// "1,250,000", "1.2M", "50K", "3B", "125만", "3억 5천만", "1조", "12.5%", "₩3,500"
+function parseSmartNumber(input) {
+  let s = String(input || "").trim().replace(/[,\s]/g, "").replace(/[₩$€£¥%+]/g, "");
+  if (!s) return NaN;
+  const neg = s.startsWith("-");
+  if (neg) s = s.slice(1);
+  const latin = s.match(/^(\d*\.?\d+)([kmb])?$/i);
+  if (latin) {
+    const mult = { k: 1e3, m: 1e6, b: 1e9 }[(latin[2] || "").toLowerCase()] || 1;
+    return (neg ? -1 : 1) * parseFloat(latin[1]) * mult;
+  }
+  // Korean units: 조 > 억 > 만 are big groups; 천/백/십 are small multipliers inside a group.
+  const big = { "조": 1e12, "억": 1e8, "만": 1e4 };
+  const small = { "천": 1e3, "백": 1e2, "십": 10 };
+  if (!/^[\d.조억만천백십]+$/.test(s) || !/[조억만천백십]/.test(s)) return NaN;
+  let total = 0, group = 0, buf = "";
+  for (const ch of s) {
+    if (/[\d.]/.test(ch)) { buf += ch; continue; }
+    if (small[ch]) {                       // e.g. "5천" → 5000 inside the current group
+      group += (buf === "" ? 1 : parseFloat(buf)) * small[ch];
+    } else {                               // 만/억/조 closes the group: "3억" → 3 × 1e8
+      if (buf !== "") group += parseFloat(buf);
+      total += (group || 1) * big[ch];
+      group = 0;
+    }
+    buf = "";
+  }
+  if (buf !== "") group += parseFloat(buf);
+  total += group;
+  return (neg ? -1 : 1) * total;
+}
+
 function fmtTime(sec) {
   const m = Math.floor(sec / 60);
   const s = (sec % 60).toFixed(2).padStart(5, "0");

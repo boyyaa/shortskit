@@ -4,7 +4,65 @@
 const Motion = (() => {
   let type = "counter";
   const $ = id => document.getElementById(id);
-  const num = (id, d = 0) => { const n = parseFloat($(id).value); return Number.isFinite(n) ? n : d; };
+  const num = (id, d = 0) => { const n = parseSmartNumber($(id).value); return Number.isFinite(n) ? n : d; };
+
+  // Show "= 1,250,000" under each number box so people can see how we read it.
+  function updateHints() {
+    document.querySelectorAll(".num-hint").forEach(h => {
+      const raw = $(h.dataset.for).value.trim();
+      const n = parseSmartNumber(raw);
+      h.classList.toggle("bad", raw !== "" && !Number.isFinite(n));
+      h.textContent = raw === "" ? "" : Number.isFinite(n) ? "= " + n.toLocaleString() : "?";
+    });
+  }
+
+  // One-tap examples per style. Values are filled in the current language.
+  const PRESETS = {
+    counter: [
+      { en: ["Subscribers", "0", "10K", "", "+"],          ko: ["구독자", "0", "1만", "", "명"] },
+      { en: ["Total views", "0", "1M", "", "+"],           ko: ["누적 조회수", "0", "100만", "", "회"] },
+      { en: ["Monthly revenue", "0", "5,000", "$", ""],    ko: ["월 수익", "0", "350만", "₩", ""] },
+      { en: ["Growth", "0", "250", "", "%"],               ko: ["성장률", "0", "250", "", "%"] }
+    ],
+    bars: [
+      { en: ["Before vs After AI", "Before", "32", "After", "87", "%"], ko: ["AI 쓰기 전 vs 후", "전", "32", "후", "87", "%"] },
+      { en: ["Hours spent editing", "Manual", "8", "With AI", "2", "h"], ko: ["편집 시간", "직접", "8", "AI 활용", "2", "시간"] },
+      { en: ["Views per video", "Long-form", "1.2K", "Shorts", "15K", ""], ko: ["영상당 조회수", "롱폼", "1200", "쇼츠", "1.5만", ""] }
+    ],
+    timeline: [
+      { en: ["My channel journey", "Jan | First upload\nMar | 1K subscribers\nJun | First viral Short\nSep | Brand deal\nDec | 100K subscribers"],
+        ko: ["내 채널 성장기", "1월 | 첫 업로드\n3월 | 구독자 1천 명\n6월 | 첫 떡상 쇼츠\n9월 | 첫 광고 협찬\n12월 | 구독자 10만 명"] },
+      { en: ["Launch plan", "Week 1 | Teaser\nWeek 2 | Beta open\nWeek 3 | Reviews\nWeek 4 | Official launch"],
+        ko: ["출시 계획", "1주차 | 티저 공개\n2주차 | 베타 오픈\n3주차 | 후기 모으기\n4주차 | 정식 출시"] }
+    ]
+  };
+  const FIELDS = {
+    counter: ["c-title", "c-from", "c-to", "c-prefix", "c-suffix"],
+    bars: ["b-title", "b-la", "b-va", "b-lb", "b-vb", "b-suffix"],
+    timeline: ["t-title", "t-items"]
+  };
+
+  function renderPresets() {
+    const box = $("mo-presets");
+    box.innerHTML = "";
+    const label = document.createElement("span");
+    label.className = "presets-label";
+    label.textContent = t("mo.examples");
+    box.appendChild(label);
+    PRESETS[type].forEach(p => {
+      const vals = p[currentLang] || p.en;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = vals[0];
+      b.addEventListener("click", () => {
+        FIELDS[type].forEach((id, i) => { $(id).value = vals[i]; });
+        updateHints();
+        refresh();
+      });
+      box.appendChild(b);
+    });
+  }
 
   function shell({ bg, fg, accent, title, css, body, script }) {
     return `<!DOCTYPE html>
@@ -71,7 +129,7 @@ function play(){cancelAnimationFrame(raf);var s=performance.now();
 (function f(now){var p=Math.min(1,(now-s)/(dur*1000));
 items.forEach(function(v,i){var d=i*0.15,q=Math.max(0,Math.min(1,(p-d)/(1-d))),e=ease(q);
 document.getElementById('b'+i).style.height=(Math.abs(v)/max*area*e)+'px';
-document.getElementById('v'+i).textContent=Math.round(v*e).toLocaleString()+suf});
+var d=(Math.round(v)===v)?0:1;document.getElementById('v'+i).textContent=(v*e).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d})+suf});
 if(p<1)raf=requestAnimationFrame(f)})(s)}`
     });
   }
@@ -95,7 +153,7 @@ if(p<1)raf=requestAnimationFrame(f)})(s)}`
     });
   }
 
-  function decimalsOf(n) { const s = String(n); return s.includes(".") ? Math.min(s.split(".")[1].length, 3) : 0; }
+  function decimalsOf(n) { if (Number.isInteger(n)) return 0; const s = String(n); return s.includes(".") ? Math.min(s.split(".")[1].length, 2) : 0; }
 
   function build() {
     const durVal = parseFloat(document.querySelector(".m-dur").value);
@@ -114,6 +172,7 @@ if(p<1)raf=requestAnimationFrame(f)})(s)}`
     type = nt;
     document.querySelectorAll("#mo-type .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.type === nt));
     document.querySelectorAll(".mo-fields").forEach(f => { f.hidden = f.dataset.for !== nt; });
+    renderPresets();
     refresh();
   }
 
@@ -141,6 +200,9 @@ if(p<1)raf=requestAnimationFrame(f)})(s)}`
       downloadBlob(new Blob([build()], { type: "text/html" }), `motion_${type}.html`));
     document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) closeFullscreen(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("fs-layer").hidden) closeFullscreen(); });
+    document.querySelectorAll(".smart-num").forEach(el => el.addEventListener("input", updateHints));
+    document.addEventListener("langchange", () => { renderPresets(); updateHints(); });
+    updateHints();
     setType("counter");
   }
   return { init };

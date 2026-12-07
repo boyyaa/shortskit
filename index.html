@@ -24,8 +24,7 @@
       <span class="brand-name">ShortsKit</span>
     </a>
     <nav class="tabs" role="tablist">
-      <button class="tab active" role="tab" data-tab="safezone"><span class="tab-ico">👀</span><span data-i18n="tab.safezone">Caption Check</span></button>
-      <button class="tab" role="tab" data-tab="reframe"><span class="tab-ico">✂️</span><span data-i18n="tab.reframe">Make it Vertical</span></button>
+      <button class="tab active" role="tab" data-tab="safezone"><span class="tab-ico">📱</span><span data-i18n="tab.safezone">Check &amp; Make Vertical</span></button>
       <button class="tab" role="tab" data-tab="extractor"><span class="tab-ico">📸</span><span data-i18n="tab.extractor">Video Screenshot</span></button>
       <button class="tab" role="tab" data-tab="motion"><span class="tab-ico">📊</span><span data-i18n="tab.motion">Animated Stats</span></button>
     </nav>
@@ -38,44 +37,104 @@
   <p class="privacy-note" data-i18n="privacy">🔒 100% in your browser. Files are never uploaded.</p>
 
   <main>
-    <!-- ============ 1. CAPTION CHECK (safe zones) ============ -->
+    <!-- ============ 1. VERTICAL CHECK & CONVERT ============ -->
     <section class="panel active" id="panel-safezone" data-drop="safezone">
       <div class="panel-head">
         <h1 data-i18n="sz.title">Will your captions get covered?</h1>
-        <p data-i18n="sz.desc">See where Reels, Shorts and TikTok buttons and captions sit on top of your video — before you post.</p>
+        <p data-i18n="sz.desc">Preview your video under real Reels, Shorts and TikTok screens before you post. Horizontal video? Turn it into 9:16 right here.</p>
         <ol class="steps">
           <li data-i18n="sz.step1">Pick your video or image</li>
           <li data-i18n="sz.step2">Choose the app</li>
-          <li data-i18n="sz.step3">Keep text out of the colored areas</li>
+          <li data-i18n="sz.step3">Keep text away from the buttons</li>
         </ol>
       </div>
       <div class="tool-grid">
         <div class="controls card">
           <label class="file-drop">
-            <input type="file" id="sz-file" accept="video/*,image/*" />
+            <input type="file" id="vz-file" accept="video/*,image/*" />
             <span class="fd-main" data-i18n="common.pick">📁 Choose a video or image</span>
             <span class="fd-sub" data-i18n="common.drop">or drag & drop it here</span>
-            <span class="fd-name" id="sz-name"></span>
+            <span class="fd-name" id="vz-name"></span>
           </label>
-          <h3 data-i18n="sz.layers">Show buttons for</h3>
-          <label class="check"><input type="checkbox" class="sz-layer" value="reels" checked /> <span class="dot reels"></span> <span data-i18n="sz.reels">Instagram Reels</span></label>
-          <label class="check"><input type="checkbox" class="sz-layer" value="story" /> <span class="dot story"></span> <span data-i18n="sz.story">Instagram Story</span></label>
-          <label class="check"><input type="checkbox" class="sz-layer" value="shorts" /> <span class="dot shorts"></span> <span data-i18n="sz.shorts">YouTube Shorts</span></label>
-          <label class="check"><input type="checkbox" class="sz-layer" value="tiktok" /> <span class="dot tiktok"></span> <span data-i18n="sz.tiktok">TikTok</span></label>
-          <label class="check"><input type="checkbox" class="sz-layer" value="grid" /> <span class="dot grid"></span> <span data-i18n="sz.grid">Profile grid: Instagram &amp; TikTok (cut top &amp; bottom)</span></label>
+          <p class="badge" id="vz-info" hidden></p>
+
+          <h3 data-i18n="sz.layers">Preview as</h3>
+          <div class="seg seg4" id="vz-platform">
+            <button class="seg-btn active" data-p="reels" data-i18n="p.reels">Reels</button>
+            <button class="seg-btn" data-p="story" data-i18n="p.story">Story</button>
+            <button class="seg-btn" data-p="shorts" data-i18n="p.shorts">Shorts</button>
+            <button class="seg-btn" data-p="tiktok" data-i18n="p.tiktok">TikTok</button>
+          </div>
+          <label class="check"><input type="checkbox" id="vz-grid" /> <span class="dot grid"></span> <span data-i18n="sz.grid">Profile grid: Instagram &amp; TikTok (cut top &amp; bottom)</span></label>
+
+          <div id="vz-fit" hidden>
+            <h3 data-i18n="vz.fitTitle">Make it vertical</h3>
+            <div class="seg seg2" id="vz-mode">
+              <button class="seg-btn active" data-mode="crop" data-i18n="rf.crop">Fill &amp; crop</button>
+              <button class="seg-btn" data-mode="blur" data-i18n="rf.blur">Show all + blur</button>
+            </div>
+            <p class="hint" id="vz-mode-hint" data-i18n="rf.cropHint">Fills the screen.</p>
+            <div class="zoom-row">
+              <button class="btn" type="button" id="vz-zoom-out" aria-label="Zoom out">−</button>
+              <span id="vz-zoom-label">100%</span>
+              <button class="btn" type="button" id="vz-zoom-in" aria-label="Zoom in">+</button>
+              <button class="btn" type="button" id="vz-reset" data-i18n="vz.reset">Reset</button>
+            </div>
+            <div class="btn-col">
+              <button class="btn primary" id="vz-export" disabled>
+                <span id="vz-export-label" data-i18n="rf.export">Save vertical video</span>
+                <small id="vz-export-sub" data-i18n="rf.exportSub">Takes as long as the video plays.</small>
+              </button>
+            </div>
+            <div class="progress" id="vz-progress" hidden><i></i></div>
+            <p class="status" id="vz-status"></p>
+            <div id="vz-trim">
+              <details class="more">
+                <summary data-i18n="vz.trim">Trim &amp; size</summary>
+                <div class="row2">
+                  <label><span data-i18n="rf.start">Start (sec)</span><input type="number" id="vz-start" min="0" step="0.1" value="0" /></label>
+                  <label><span data-i18n="rf.end">End (sec)</span><input type="number" id="vz-end" min="0" step="0.1" value="0" /></label>
+                </div>
+                <div class="row2" style="margin-top:8px">
+                  <button class="btn" type="button" id="vz-set-start" data-i18n="rf.setStart">Start here</button>
+                  <button class="btn" type="button" id="vz-set-end" data-i18n="rf.setEnd">End here</button>
+                </div>
+                <label class="range-row"><span data-i18n="rf.size">Size</span>
+                  <select id="vz-size">
+                    <option value="1080">1080 × 1920 (HD)</option>
+                    <option value="720">720 × 1280</option>
+                  </select>
+                </label>
+              </details>
+            </div>
+          </div>
+
           <details class="more">
             <summary data-i18n="common.more">More options</summary>
-            <label class="range-row"><span data-i18n="sz.opacity">Overlay darkness</span>
-              <input type="range" id="sz-opacity" min="0.1" max="0.9" step="0.05" value="0.45" />
+            <label class="range-row"><span data-i18n="vz.strength">App screen visibility</span>
+              <input type="range" id="vz-strength" min="0.2" max="1" step="0.05" value="1" />
             </label>
+            <label class="check"><input type="checkbox" id="vz-boxes" /> <span data-i18n="vz.boxes">Also show exact covered areas as boxes</span></label>
           </details>
-          <p class="hint" data-i18n="sz.hint">Areas are approximate and vary by phone and app version.</p>
+          <p class="hint" data-i18n="sz.hint">Measured on a real iPhone in Dec 2026. Layouts vary a little by phone and app version.</p>
         </div>
         <div class="stage-wrap">
-          <div class="stage916" id="sz-stage">
-            <div class="empty" data-i18n="sz.empty">Your video will appear here</div>
-            <div class="ov" id="sz-overlays"></div>
+          <div class="stage916" id="vz-stage">
+            <canvas id="vz-canvas" width="720" height="1280"></canvas>
+            <label class="empty drop-phone" id="vz-empty" for="vz-file">
+              <span class="drop-ico">⬇</span>
+              <b data-i18n="vz.emptyDrop">Drop your video here</b>
+              <span data-i18n="vz.emptySub">See how it looks on Reels, Shorts and TikTok</span>
+            </label>
+            <div class="drag-bubble" id="vz-bubble" hidden data-i18n="vz.bubble">👆 Drag to move · scroll to zoom</div>
+            <div class="ov" id="vz-overlays"></div>
           </div>
+          <div class="rf-player" id="vz-player" hidden>
+            <button class="btn" type="button" id="vz-play">▶</button>
+            <input type="range" id="vz-seek" min="0" max="1000" step="1" value="0" />
+            <span id="vz-time">0:00</span>
+          </div>
+          <video id="vz-video" playsinline preload="auto" loop hidden></video>
         </div>
       </div>
       <div class="ad-slot" hidden data-i18n="ad.label">Advertisement</div>
@@ -84,7 +143,6 @@
         <div class="aff-items">
           <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Video Editor →</a>
           <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Caption Tool →</a>
-          <a href="#" rel="sponsored noopener" target="_blank" class="aff-card">AI Voiceover →</a>
         </div>
       </div>
 
@@ -95,8 +153,8 @@
 <h3>How to use it</h3>
 <ol>
   <li>Export your edit as a vertical 9:16 video (1080×1920), or use a screenshot of a key frame.</li>
-  <li>Open it here and turn on the app you're posting to. Turn on several at once if you post everywhere.</li>
-  <li>Play through the video. Wherever text or a face touches a colored area, move it toward the center.</li>
+  <li>Open it here and pick the app you're posting to. Switch between apps to check each one.</li>
+  <li>Play through the video. Wherever text or a face sits under a button or the caption, move it toward the center.</li>
 </ol>
 <h3>Quick tips</h3>
 <ul>
@@ -110,15 +168,26 @@
 <details><summary>How accurate are the safe zones?</summary><p>They're based on typical phone screens and current app layouts. Apps change their interface from time to time and phones differ slightly, so leave a little extra margin.</p></details>
 <details><summary>What does the profile grid option show?</summary><p>On your profile page, both Instagram and TikTok show videos as 3:4 thumbnails, which cuts off the top and bottom of a 9:16 video. The yellow areas show what gets cut.</p></details>
 <details><summary>Which files work?</summary><p>Any video or image your browser can play. MP4 (H.264) works everywhere. Some iPhone HEVC/MOV files only open in Safari.</p></details>
-</div>
+<h3>How to turn a horizontal video into a vertical Reel</h3>
+<p>Reels, Shorts and TikTok are made for 9:16 vertical video. If you post a horizontal clip as-is, it shows up small with big empty bars. This tool reframes your video to 1080×1920 right in your browser.</p>
+
+<ul>
+  <li><strong>Fill & crop</strong>: fills the whole screen. Use the slider to keep the person or object that matters.</li>
+  <li><strong>Show all + blur</strong>: keeps the entire original frame and fills the empty space with a blurred copy. Good for wide shots, slides and screen recordings.</li>
+</ul>
+
+<details><summary>Is there a watermark or a length limit?</summary><p>No watermark. Saving happens in real time, so a 60-second clip takes about 60 seconds. Use "Trim &amp; size" to keep only the part you need.</p></details>
+<details><summary>What file do I get?</summary><p>An MP4 in Chrome, Edge and Safari. Some browsers, such as Firefox, save WebM. CapCut, Premiere and most apps open both.</p></details>
+<details><summary>Is my video uploaded?</summary><p>No. Everything happens on your device, so it's safe for unreleased or client videos.</p></details>
+        </div>
         <div class="g-ko" lang="ko">
 <h2>릴스·쇼츠·틱톡에서 자막이 가려지지 않게 하는 법</h2>
 <p>숏폼 앱은 좋아요 버튼, 캡션, 계정 이름을 영상 위에 겹쳐서 보여 줘요. 그 아래 깔린 자막이나 얼굴은 잘 안 보이고 완성도도 떨어져 보여요. 이 도구는 그 영역을 내 영상 위에 겹쳐 보여 줘서, 올리기 전에 배치를 고칠 수 있게 해 줘요.</p>
 <h3>사용 방법</h3>
 <ol>
   <li>편집한 영상을 9:16 세로(1080×1920)로 내보내거나, 중요한 장면을 캡처하세요.</li>
-  <li>여기서 파일을 열고 올릴 앱을 켜세요. 여러 앱에 올린다면 한꺼번에 켜도 돼요.</li>
-  <li>영상을 재생해 보면서 자막이나 얼굴이 색칠된 곳에 닿으면 가운데 쪽으로 옮기세요.</li>
+  <li>여기서 파일을 열고 올릴 앱을 고르세요. 앱을 바꿔 가며 하나씩 확인하면 돼요.</li>
+  <li>영상을 재생해 보면서 자막이나 얼굴이 버튼·캡션 밑에 깔리면 가운데 쪽으로 옮기세요.</li>
 </ol>
 <h3>간단한 팁</h3>
 <ul>
@@ -132,111 +201,15 @@
 <details><summary>가림 영역은 얼마나 정확한가요?</summary><p>일반적인 휴대폰 화면과 현재 앱 배치를 기준으로 했어요. 앱 화면은 수시로 바뀌고 휴대폰마다 조금씩 달라서, 여유 공간을 조금 더 두는 걸 추천해요.</p></details>
 <details><summary>프로필 화면 옵션은 뭔가요?</summary><p>인스타그램과 틱톡 모두 프로필 화면에서 영상을 3:4 썸네일로 보여 줘서 9:16 영상의 위아래가 잘려요. 노란 영역이 잘리는 부분이에요.</p></details>
 <details><summary>어떤 파일을 쓸 수 있나요?</summary><p>브라우저에서 재생되는 영상·사진이면 돼요. MP4(H.264)는 어디서나 잘 열려요. 아이폰의 HEVC/MOV 파일은 사파리에서만 열리는 경우가 있어요.</p></details>
-</div>
-      </section>
-    </section>
-
-    <!-- ============ 1b. MAKE IT VERTICAL (reframe to 9:16) ============ -->
-    <section class="panel" id="panel-reframe" data-drop="reframe">
-      <div class="panel-head">
-        <h1 data-i18n="rf.title">Turn any video into a 9:16 vertical video</h1>
-        <p data-i18n="rf.desc">Crop a horizontal or square video for Reels, Shorts and TikTok — or keep the whole frame with a blurred background. No upload, no watermark.</p>
-        <ol class="steps">
-          <li data-i18n="rf.step1">Pick your video</li>
-          <li data-i18n="rf.step2">Choose how to fit it</li>
-          <li data-i18n="rf.step3">Save the vertical video</li>
-        </ol>
-      </div>
-      <div class="tool-grid">
-        <div class="controls card">
-          <label class="file-drop">
-            <input type="file" id="rf-file" accept="video/*" />
-            <span class="fd-main" data-i18n="common.pickVideo">📁 Choose a video</span>
-            <span class="fd-sub" data-i18n="common.drop">or drag & drop it here</span>
-            <span class="fd-name" id="rf-name"></span>
-          </label>
-
-          <h3 data-i18n="rf.how">How to fit</h3>
-          <div class="seg seg2" id="rf-mode">
-            <button class="seg-btn active" data-mode="crop" data-i18n="rf.crop">Fill & crop</button>
-            <button class="seg-btn" data-mode="blur" data-i18n="rf.blur">Show all + blur</button>
-          </div>
-          <p class="hint" id="rf-mode-hint" data-i18n="rf.cropHint">Fills the screen. Slide to choose which part to keep.</p>
-
-          <label class="range-row" id="rf-pos-row"><span data-i18n="rf.position">Which part to keep</span>
-            <input type="range" id="rf-pos" min="0" max="100" step="1" value="50" />
-          </label>
-          <label class="check"><input type="checkbox" id="rf-guide" checked /> <span class="dot reels"></span> <span data-i18n="rf.guide">Show Reels buttons & captions</span></label>
-
-          <div class="btn-col">
-            <button class="btn primary" id="rf-export" disabled>
-              <span data-i18n="rf.export">Save vertical video</span>
-              <small data-i18n="rf.exportSub">Takes as long as the video plays. Keep this tab open.</small>
-            </button>
-          </div>
-          <div class="progress" id="rf-progress" hidden><i></i></div>
-          <p class="status" id="rf-status"></p>
-
-          <details class="more">
-            <summary data-i18n="common.more">More options</summary>
-            <label class="range-row"><span data-i18n="rf.zoom">Zoom</span>
-              <input type="range" id="rf-zoom" min="1" max="2" step="0.01" value="1" />
-            </label>
-            <div class="row2">
-              <label><span data-i18n="rf.start">Start (sec)</span><input type="number" id="rf-start" min="0" step="0.1" value="0" /></label>
-              <label><span data-i18n="rf.end">End (sec)</span><input type="number" id="rf-end" min="0" step="0.1" value="0" /></label>
-            </div>
-            <div class="row2" style="margin-top:8px">
-              <button class="btn" type="button" id="rf-set-start" data-i18n="rf.setStart">Start here</button>
-              <button class="btn" type="button" id="rf-set-end" data-i18n="rf.setEnd">End here</button>
-            </div>
-            <label class="range-row"><span data-i18n="rf.size">Size</span>
-              <select id="rf-size">
-                <option value="1080">1080 × 1920 (HD)</option>
-                <option value="720">720 × 1280</option>
-              </select>
-            </label>
-          </details>
-        </div>
-        <div class="stage-wrap">
-          <div class="stage916" id="rf-stage">
-            <canvas id="rf-canvas" width="540" height="960"></canvas>
-            <div class="empty" id="rf-empty" data-i18n="rf.empty">Your vertical video will appear here</div>
-            <div class="ov" id="rf-overlays"></div>
-          </div>
-          <div class="rf-player" id="rf-player" hidden>
-            <button class="btn" type="button" id="rf-play">▶</button>
-            <input type="range" id="rf-seek" min="0" max="1000" step="1" value="0" />
-            <span id="rf-time">0:00</span>
-          </div>
-          <video id="rf-video" playsinline preload="auto" hidden></video>
-        </div>
-      </div>
-
-      <section class="guide" aria-label="Guide">
-        <div class="g-en" lang="en">
-<h2>How to turn a horizontal video into a vertical Reel</h2>
-<p>Reels, Shorts and TikTok are made for 9:16 vertical video. If you post a horizontal clip as-is, it shows up small with big empty bars. This tool reframes your video to 1080×1920 right in your browser.</p>
-<h3>Two ways to fit</h3>
-<ul>
-  <li><strong>Fill & crop</strong>: fills the whole screen. Use the slider to keep the person or object that matters.</li>
-  <li><strong>Show all + blur</strong>: keeps the entire original frame and fills the empty space with a blurred copy. Good for wide shots, slides and screen recordings.</li>
-</ul>
-<h3>FAQ</h3>
-<details><summary>Is there a watermark or a length limit?</summary><p>No watermark. Saving happens in real time, so a 60-second clip takes about 60 seconds. Use Start and End under "More options" to keep only the part you need.</p></details>
-<details><summary>What file do I get?</summary><p>An MP4 in Chrome, Edge and Safari. Some browsers, such as Firefox, save WebM. CapCut, Premiere and most apps open both.</p></details>
-<details><summary>Is my video uploaded?</summary><p>No. Everything happens on your device, so it's safe for unreleased or client videos.</p></details>
-        </div>
-        <div class="g-ko" lang="ko">
-<h2>가로 영상을 세로 릴스로 바꾸는 법</h2>
+<h3>가로 영상을 세로 릴스로 바꾸는 법</h3>
 <p>릴스·쇼츠·틱톡은 9:16 세로 영상에 맞춰져 있어요. 가로 영상을 그대로 올리면 작게 보이고 위아래가 텅 비어요. 이 도구는 브라우저 안에서 영상을 1080×1920 세로로 바꿔 줘요.</p>
-<h3>두 가지 방식</h3>
+
 <ul>
   <li><strong>꽉 채우기</strong>: 화면을 꽉 채우도록 잘라요. 슬라이더로 사람이나 중요한 물건이 남도록 위치를 옮기세요.</li>
   <li><strong>전체 보이기 + 흐린 배경</strong>: 원본 화면을 다 보여 주고 빈 곳은 흐리게 처리한 같은 영상으로 채워요. 넓은 풍경, 발표 화면, 화면 녹화에 좋아요.</li>
 </ul>
-<h3>자주 묻는 질문</h3>
-<details><summary>워터마크나 길이 제한이 있나요?</summary><p>워터마크는 없어요. 저장은 실제 재생 속도로 진행돼서 60초 영상은 약 60초 걸려요. "옵션 더 보기"의 시작·끝 시간으로 필요한 부분만 남기세요.</p></details>
+
+<details><summary>워터마크나 길이 제한이 있나요?</summary><p>워터마크는 없어요. 저장은 실제 재생 속도로 진행돼서 60초 영상은 약 60초 걸려요. "앞뒤 자르기·크기"에서 필요한 부분만 남기세요.</p></details>
 <details><summary>어떤 파일로 저장되나요?</summary><p>크롬·엣지·사파리에서는 MP4로 저장돼요. 파이어폭스 같은 일부 브라우저는 WebM으로 저장되는데, 캡컷·프리미어 등 대부분의 앱에서 열려요.</p></details>
 <details><summary>영상이 업로드되나요?</summary><p>아니요. 모든 처리가 내 기기 안에서 이뤄져서 공개 전 영상이나 클라이언트 영상도 안심하고 쓸 수 있어요.</p></details>
         </div>
@@ -529,8 +502,9 @@ Dec | 100K subscribers</textarea>
   <script src="js/i18n.js"></script>
   <script src="js/util.js"></script>
   <script src="js/safezone.js"></script>
+  <script src="js/overlay.js"></script>
+  <script src="js/vertical.js"></script>
   <script src="js/extractor.js"></script>
-  <script src="js/reframe.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/app.js"></script>
 </body>

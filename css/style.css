@@ -212,3 +212,75 @@ html[lang="ko"] .g-en, html[lang="en"] .g-ko { display: none; }
 #panel-reframe .stage-wrap { flex-direction: column; align-items: center; }
 .progress { height: 6px; background: var(--bg2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
 .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+/* ---------- v0.6: merged tool, realistic app screens, drag to frame ---------- */
+.seg.seg4 { grid-template-columns: repeat(4, 1fr); }
+.badge { margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; }
+.badge.ok { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.35); }
+.badge.warn { background: rgba(124,92,255,.14); border: 1px solid rgba(124,92,255,.45); }
+#vz-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#vz-stage.can-frame { cursor: grab; touch-action: none; }
+#vz-stage.can-frame.dragging-frame { cursor: grabbing; }
+.drop-phone { z-index: 2; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  text-align: center; padding: 0 12%; cursor: pointer; color: var(--text); background: radial-gradient(circle at 50% 45%, rgba(124,92,255,.22), transparent 60%); }
+.drop-phone[hidden] { display: none !important; }
+.drop-phone b { font-size: clamp(16px, 4.2cqw, 22px); }
+.drop-phone span { font-size: 13px; color: var(--muted); }
+.drop-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 2px dashed var(--accent); font-size: 24px; color: var(--accent) !important; }
+.drop-phone:hover .drop-ico { background: rgba(124,92,255,.15); }
+.drag-bubble { position: absolute; z-index: 4; left: 50%; top: 42%; transform: translateX(-50%); background: rgba(0,0,0,.72); color: #fff;
+  padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; animation: bob 1.4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+.drag-hint { color: var(--text); }
+.zoom-row { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.zoom-row .btn { align-items: center; padding: 6px 12px; }
+.zoom-row span { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
+#vz-stage .ov { z-index: 3; }
+
+/* Mock app screens (generic icons, no logos). Sized in container units of the 9:16 stage. */
+.mk { position: absolute; inset: 0; color: #fff; opacity: var(--mk-a); pointer-events: none;
+  font-family: -apple-system, system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; text-shadow: 0 0 .9cqw rgba(0,0,0,.6); }
+.mk > div { position: absolute; box-sizing: border-box; }
+.mk-shade { left: 0; right: 0; bottom: 0; height: 32%; background: linear-gradient(transparent, rgba(0,0,0,.5)); }
+.mk-ico { width: 6.2cqw; height: 6.2cqw; flex: none; filter: drop-shadow(0 0 .5cqw rgba(0,0,0,.45)); }
+.mk-top { display: flex; align-items: flex-end; gap: 3.4cqw; padding: 0 4.5cqw 1.6cqh; }
+.mk-title { font-size: 5.6cqw; font-weight: 800; }
+.mk-sp { flex: 1; }
+.mk-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2cqh; padding-bottom: 2.6cqh; }
+.mk-btn { display: flex; flex-direction: column; align-items: center; gap: .35cqh; font-size: 2.9cqw; font-weight: 600; }
+.mk-btn .mk-ico { width: 7.4cqw; height: 7.4cqw; }
+.mk-audio { display: block; width: 7.4cqw; height: 7.4cqw; border-radius: 1.8cqw; border: .45cqw solid #fff; background: linear-gradient(135deg, #9a9a9a, #3d3d3d); }
+.mk-audio.mk-square { border-radius: 1.2cqw; }
+.mk-audio.mk-disc { border-radius: 50%; border-width: 1.4cqw; border-color: #222; background: radial-gradient(circle, #aaa 30%, #444 32%); }
+.mk-info { display: flex; flex-direction: column; justify-content: flex-end; gap: .9cqh; padding: 0 2cqw 3cqh 4.5cqw; font-size: 3.6cqw; }
+.mk-row { display: flex; align-items: center; gap: 2.4cqw; white-space: nowrap; }
+.mk-row b { font-weight: 700; }
+.mk-avatar { display: inline-block; flex: none; width: 7.6cqw; height: 7.6cqw; border-radius: 50%; border: .35cqw solid rgba(255,255,255,.85);
+  background: linear-gradient(135deg, #d4d4d4, #6b6b6b); }
+.mk-avatar.mk-big { width: 10.5cqw; height: 10.5cqw; }
+.mk-avatar.mk-plus { position: relative; }
+.mk-avatar.mk-plus::after { content: "+"; position: absolute; left: 50%; bottom: -2.2cqw; transform: translateX(-50%); width: 4.6cqw; height: 4.6cqw;
+  border-radius: 50%; background: #fe2c55; font-size: 3.6cqw; line-height: 4.4cqw; text-align: center; font-weight: 800; text-shadow: none; }
+.mk-pill { padding: .55cqh 3cqw; border-radius: 1.8cqw; font-size: 3.2cqw; font-weight: 700; }
+.mk-outline { border: .3cqw solid rgba(255,255,255,.85); }
+.mk-solid { background: #fff; color: #0f0f0f; text-shadow: none; border-radius: 999px; }
+.mk-cap { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+.mk-small { display: flex; align-items: center; gap: 1.4cqw; font-size: 3.2cqw; white-space: nowrap; overflow: hidden; }
+.mk-small .mk-ico { width: 3.6cqw; height: 3.6cqw; }
+.mk-dim { opacity: .72; }
+.mk-story-top { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1.6cqh; padding: 1.4cqh 3.5cqw 0; }
+.mk-story-top .mk-row .mk-ico { width: 5.6cqw; height: 5.6cqw; }
+.mk-progress { display: flex; gap: 1cqw; }
+.mk-progress i { flex: 1; height: .55cqw; border-radius: 9px; background: rgba(255,255,255,.45); }
+.mk-progress i:first-child { background: #fff; }
+.mk-reply { display: flex; align-items: center; gap: 3.4cqw; padding: 0 4cqw; }
+.mk-input { flex: 1; border: .3cqw solid rgba(255,255,255,.75); border-radius: 999px; padding: 1.1cqh 4.5cqw; font-size: 3.6cqw; }
+.mk-tabs { display: flex; gap: 4.5cqw; font-size: 4.4cqw; }
+.mk-on { border-bottom: .6cqw solid #fff; padding-bottom: .5cqh; }
+.mk .zone { border-width: 1px; }
+/* tighter button column so it starts where the real app's does */
+.mk-col { gap: .5cqh; padding-bottom: 2cqh; }
+.mk-btn { font-size: 2.7cqw; line-height: 1.1; gap: .2cqh; }
+.mk-btn .mk-ico, .mk-audio { width: 6.4cqw; height: 6.4cqw; }
+.mk-avatar.mk-big { width: 9.5cqw; height: 9.5cqw; }
+#panel-safezone .stage-wrap { flex-direction: column; align-items: center; }

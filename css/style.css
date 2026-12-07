@@ -316,3 +316,22 @@ section.guide .guide-wrap > div { width: 100%; }
 .fit-placeholder { margin-top: 14px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; display: grid; gap: 4px; }
 .fit-placeholder b { font-size: 14px; color: var(--muted); }
 .fit-placeholder span { font-size: 12.5px; color: var(--muted); opacity: .8; }
+
+/* ---------- v0.9: text & emoji ---------- */
+.text-block { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.text-block h3 { margin-top: 0 !important; }
+.text-block textarea { resize: vertical; min-height: 54px; font-size: 15px; }
+.emoji-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 10px; }
+.emoji-row button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg2); font-size: 18px; cursor: pointer; line-height: 1; padding: 0; }
+.emoji-row button:hover { border-color: var(--accent); transform: translateY(-1px); }
+.seg.seg3 { grid-template-columns: repeat(3, 1fr); }
+.tx-row { display: grid; grid-template-columns: 1.7fr 1fr; gap: 8px; margin-top: 8px; }
+#vz-text-size .seg-btn[data-size="s"] { font-size: 11px; }
+#vz-text-size .seg-btn[data-size="m"] { font-size: 14px; }
+#vz-text-size .seg-btn[data-size="l"] { font-size: 18px; font-weight: 800; }
+.text-warn { margin: 10px 0 0; padding: 8px 10px; border-radius: 9px; font-size: 12.5px; line-height: 1.45; }
+.text-warn.ok { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.35); }
+.text-warn.bad { background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.45); }
+.textbox { position: absolute; z-index: 4; pointer-events: none; border: 2px dashed rgba(34,197,94,.9); border-radius: 6px; }
+.textbox.bad { border-color: #f87171; background: rgba(248,113,113,.12); }
+#vz-stage.can-frame .textbox { cursor: move; }

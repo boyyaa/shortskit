@@ -8,6 +8,131 @@ const Vertical = (() => {
   let posX = 0.5, posY = 0.5, zoom = 1; // framing chosen by dragging / wheel
   let frameTime = null; // media time of the frame being drawn (from requestVideoFrameCallback)
   const hasRVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
+
+  // ---------- text ----------
+  // Positions are fractions of the 9:16 frame. Presets sit where no app's buttons or captions
+  // reach (from the measured SAFE_ZONES): below every top bar, above every caption area,
+  // and — lower down — clear of the right-hand button columns.
+  const TEXT_POS = {
+    top:    { cx: 0.5, cy: 0.215, wrap: 0.86 },
+    middle: { cx: 0.5, cy: 0.33,  wrap: 0.86 },
+    bottom: { cx: 0.5, cy: 0.70,  wrap: 0.62 }
+  };
+  const TEXT_SIZE = { s: 0.052, m: 0.066, l: 0.085 };
+  const textState = { pos: "bottom", style: "outline", size: "m", cx: 0.5, cy: 0.70, wrap: 0.62 };
+  const textValue = () => $("vz-text").value.replace(/\s+$/, "");
+
+  function wrapLines(ctx, text, maxW) {
+    const out = [];
+    text.split("\n").forEach(par => {
+      let line = "";
+      for (const tok of par.split(/(\s+)/)) {
+        if (!tok) continue;
+        const test = line + tok;
+        if (ctx.measureText(test).width <= maxW || !line.trim()) {
+          if (ctx.measureText(test).width <= maxW) { line = test; continue; }
+        }
+        if (line.trim()) { out.push(line.trim()); line = ""; }
+        // a single long token (e.g. Korean without spaces): break by characters
+        for (const ch of tok.trimStart()) {
+          if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ""; }
+          line += ch;
+        }
+      }
+      out.push(line.trim());
+    });
+    return out.filter((l, i, a) => l || a.length === 1);
+  }
+
+  // Returns lines, font size and the text block's box in canvas pixels.
+  function layoutText(ctx, W, H) {
+    const text = textValue();
+    if (!text) return null;
+    const fs = Math.round(W * TEXT_SIZE[textState.size]);
+    ctx.font = `800 ${fs}px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"`;
+    const lines = wrapLines(ctx, text, W * textState.wrap);
+    const lh = fs * 1.28;
+    const padX = textState.style === "box" ? fs * 0.45 : fs * 0.12;
+    const width = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
+    const height = lines.length * lh + (textState.style === "box" ? fs * 0.3 : 0);
+    const x = textState.cx * W - width / 2, y = textState.cy * H - height / 2;
+    return { lines, fs, lh, padX, box: { x, y, w: width, h: height } };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else { ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); }
+    ctx.fill();
+  }
+
+  function drawText(ctx, W, H) {
+    const L = layoutText(ctx, W, H);
+    if (!L) return;
+    const { lines, fs, lh } = L;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    const cx = textState.cx * W;
+    const top = L.box.y + (textState.style === "box" ? fs * 0.15 : 0);
+    lines.forEach((line, i) => {
+      const y = top + lh * i + lh / 2;
+      if (textState.style === "box") {
+        const w = ctx.measureText(line).width + fs * 0.9;
+        ctx.fillStyle = "#fff";
+        roundRect(ctx, cx - w / 2, y - lh / 2 - fs * 0.04, w, lh + fs * 0.08, fs * 0.28);
+        ctx.fillStyle = "#111";
+        ctx.fillText(line, cx, y + fs * 0.03);
+      } else {
+        ctx.strokeStyle = "rgba(0,0,0,.92)";
+        ctx.lineWidth = fs * 0.17;
+        ctx.strokeText(line, cx, y);
+        ctx.fillStyle = textState.style === "yellow" ? "#FFE14D" : "#fff";
+        ctx.fillText(line, cx, y);
+      }
+    });
+    ctx.restore();
+  }
+
+  // Which apps would cover the text block? Uses the measured zones of every app.
+  function coveringApps(b) {
+    const names = { reels: "p.reels", story: "p.story", shorts: "p.shorts", tiktok: "p.tiktok" };
+    return Object.keys(names).filter(app => SAFE_ZONES[app].some(z => {
+      const zx = z.x / 100, zy = z.y / 100, zw = z.w / 100, zh = z.h / 100;
+      return b.x < zx + zw && b.x + b.w > zx && b.y < zy + zh && b.y + b.h > zy;
+    })).map(app => t(names[app]));
+  }
+
+  function updateTextBox() {
+    const el = $("vz-textbox"), warn = $("vz-text-warn");
+    const c = $("vz-canvas");
+    const L = kind ? layoutText(c.getContext("2d"), c.width, c.height) : null;
+    if (!L || exporting) { el.hidden = true; warn.hidden = true; return; }
+    const b = { x: L.box.x / c.width, y: L.box.y / c.height, w: L.box.w / c.width, h: L.box.h / c.height };
+    Object.assign(el.style, { left: b.x * 100 + "%", top: b.y * 100 + "%", width: b.w * 100 + "%", height: b.h * 100 + "%" });
+    const apps = coveringApps(b);
+    el.classList.toggle("bad", apps.length > 0);
+    el.hidden = false;
+    warn.hidden = false;
+    warn.className = "text-warn " + (apps.length ? "bad" : "ok");
+    warn.textContent = apps.length ? tf("tx.covered", { apps: apps.join("·") }) : t("tx.safe");
+  }
+
+  function hitText(nx, ny) {
+    const c = $("vz-canvas");
+    const L = layoutText(c.getContext("2d"), c.width, c.height);
+    if (!L) return false;
+    const m = 0.02; // a little slack around the text
+    return nx > L.box.x / c.width - m && nx < (L.box.x + L.box.w) / c.width + m &&
+           ny > L.box.y / c.height - m && ny < (L.box.y + L.box.h) / c.height + m;
+  }
+
+  function setTextPos(p) {
+    Object.assign(textState, { pos: p }, TEXT_POS[p]);
+    document.querySelectorAll("#vz-text-pos .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.pos === p));
+    preview();
+  }
   let audioCtx = null, audioDest = null, audioSource = null;
 
   const media = () => (kind === "image" ? img : $("vz-video"));
@@ -42,7 +167,7 @@ const Vertical = (() => {
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
     if (!vw || !vh) return;
-    const z = zoom * effectFactor();
+    const z = zoom;
     if (isVertical() || mode === "crop") {
       const s = Math.max(W / vw, H / vh) * z;
       const dw = vw * s, dh = vh * s;
@@ -55,21 +180,9 @@ const Vertical = (() => {
       const px = Math.abs(dw - W) > 0.5 ? posX : 0.5, py = Math.abs(dh - H) > 0.5 ? posY : 0.5;
       ctx.drawImage(m, (W - dw) * px, (H - dh) * py, dw, dh);
     }
+    drawText(ctx, W, H);
   }
-  // Slow zoom effect over the trimmed range: "in" goes 1 → 1.15, "out" goes 1.15 → 1.
-  function effectFactor() {
-    const fx = $("vz-effect").value;
-    if (fx === "none" || kind !== "video") return 1;
-    const v = $("vz-video");
-    if (!v.duration) return 1;
-    const { start, end } = trimRange(v);
-    const now = frameTime !== null ? frameTime : v.currentTime;
-    const p = Math.min(1, Math.max(0, (now - start) / Math.max(0.1, end - start)));
-    const e = p * p * (3 - 2 * p); // smooth start and stop
-    return fx === "in" ? 1 + 0.15 * e : 1.15 - 0.15 * e;
-  }
-
-  function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); }
+  function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); updateTextBox(); }
   function loop() {
     preview(); updatePlayer();
     const v = $("vz-video");
@@ -106,7 +219,11 @@ const Vertical = (() => {
       $("vz-bubble").hidden = true;
       stage.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.size === 1) start = { x: e.clientX, y: e.clientY, px: posX, py: posY };
+      if (pointers.size === 1) {
+        const r = c.getBoundingClientRect();
+        const onText = hitText((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+        start = { x: e.clientX, y: e.clientY, px: posX, py: posY, text: onText, cx: textState.cx, cy: textState.cy };
+      }
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = zoom;
@@ -122,6 +239,14 @@ const Vertical = (() => {
         return;
       }
       if (!start) return;
+      if (start.text) {
+        const r = c.getBoundingClientRect();
+        textState.cx = Math.min(0.95, Math.max(0.05, start.cx + (e.clientX - start.x) / r.width));
+        textState.cy = Math.min(0.95, Math.max(0.05, start.cy + (e.clientY - start.y) / r.height));
+        document.querySelectorAll("#vz-text-pos .seg-btn").forEach(b => b.classList.remove("active"));
+        preview();
+        return;
+      }
       const W = c.width, H = c.height, k = W / c.getBoundingClientRect().width;
       const [dw, dh] = drawnSize(W, H);
       // Moving the pointer right moves the picture right.
@@ -180,7 +305,6 @@ const Vertical = (() => {
     $("vz-fit").hidden = false;
     $("vz-stage").classList.add("can-frame");
     $("vz-trim").hidden = kind !== "video";
-    $("vz-effect-row").hidden = kind !== "video";
     const vertical = isVertical();
     $("vz-mode").hidden = vertical;
     $("vz-mode-hint").hidden = vertical;
@@ -268,6 +392,7 @@ const Vertical = (() => {
     const { start, end } = trimRange(v);
     exporting = true;
     renderOverlay();
+    updateTextBox();
     $("vz-export").disabled = true;
     $("vz-progress").hidden = false;
     v.pause();
@@ -332,6 +457,7 @@ const Vertical = (() => {
     exporting = false;
     renderOverlay();
     updatePlayer();
+    updateTextBox();
   }
 
   // ---------- loading ----------
@@ -377,12 +503,32 @@ const Vertical = (() => {
     document.querySelectorAll("#vz-mode .seg-btn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     document.querySelectorAll("#vz-platform .seg-btn").forEach(b => b.addEventListener("click", () => setPlatform(b.dataset.p)));
     bindFraming();
+    $("vz-text").addEventListener("input", preview);
+    // Tap an emoji to insert it where the cursor is.
+    document.querySelectorAll("#vz-emoji button").forEach(b => b.addEventListener("click", () => {
+      const ta = $("vz-text");
+      const at = ta.selectionStart ?? ta.value.length, end = ta.selectionEnd ?? at;
+      ta.value = ta.value.slice(0, at) + b.textContent + ta.value.slice(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = at + b.textContent.length;
+      preview();
+    }));
+    document.querySelectorAll("#vz-text-pos .seg-btn").forEach(b => b.addEventListener("click", () => setTextPos(b.dataset.pos)));
+    document.querySelectorAll("#vz-text-style .seg-btn").forEach(b => b.addEventListener("click", () => {
+      textState.style = b.dataset.style;
+      document.querySelectorAll("#vz-text-style .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      preview();
+    }));
+    document.querySelectorAll("#vz-text-size .seg-btn").forEach(b => b.addEventListener("click", () => {
+      textState.size = b.dataset.size;
+      document.querySelectorAll("#vz-text-size .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      preview();
+    }));
     $("vz-zoom-out").addEventListener("click", () => setZoom(zoom - 0.1));
     $("vz-zoom-in").addEventListener("click", () => setZoom(zoom + 0.1));
     $("vz-reset").addEventListener("click", () => { posX = posY = 0.5; setZoom(1); });
     ["vz-grid", "vz-boxes"].forEach(id => $(id).addEventListener("change", renderOverlay));
-    $("vz-effect").addEventListener("change", () => { const v = $("vz-video"); if (v.duration) v.currentTime = trimRange(v).start; preview(); });
-    ["vz-start", "vz-end"].forEach(id => $(id).addEventListener("change", preview));
+
     $("vz-strength").addEventListener("input", renderOverlay);
     $("vz-play").addEventListener("click", () => {
       if (exporting || kind !== "video") return;
@@ -401,7 +547,7 @@ const Vertical = (() => {
     $("vz-set-start").addEventListener("click", () => { $("vz-start").value = v.currentTime.toFixed(1); });
     $("vz-set-end").addEventListener("click", () => { $("vz-end").value = v.currentTime.toFixed(1); });
     $("vz-export").addEventListener("click", exportOut);
-    document.addEventListener("langchange", () => { renderOverlay(); setMode(mode); updateFitUI(); });
+    document.addEventListener("langchange", () => { renderOverlay(); setMode(mode); updateFitUI(); updateTextBox(); });
     setMode("crop");
     setPlatform("reels");
   }

@@ -6,7 +6,17 @@ const I18N = {
     "vz.notVertical": "↔ This is {r}. Drag the preview to choose what to keep, then save.",
     "vz.fitTitle": "Make it vertical",
     "vz.editTitle": "Trim, zoom & save",
-    "vz.phTitle": "✂️ Trim · Zoom · Make vertical",
+    "vz.phTitle": "✂️ Trim · Zoom · Text · Make vertical",
+    "tx.title": "✏️ Add text",
+    "tx.placeholder": "e.g. Don't scroll past this!",
+    "tx.top": "Top",
+    "tx.middle": "Middle",
+    "tx.bottom": "Subtitle",
+    "tx.outline": "Outline",
+    "tx.box": "White box",
+    "tx.yellow": "Yellow",
+    "tx.safe": "✅ Safe on Reels, Story, Shorts and TikTok. Drag the text to move it.",
+    "tx.covered": "⚠️ Covered on {apps}. Drag it toward the center or pick a position above.",
     "vz.phSub": "Add a video and the editing tools appear here.",
     "vz.saveEdited": "Save edited video",
     "vz.effect": "Zoom effect",
@@ -147,7 +157,17 @@ const I18N = {
     "vz.notVertical": "↔ {r} 영상이에요. 화면을 끌어서 남길 부분을 고르고 저장하세요.",
     "vz.fitTitle": "세로로 바꾸기",
     "vz.editTitle": "자르기·확대하고 저장",
-    "vz.phTitle": "✂️ 자르기 · 확대 · 세로 변환",
+    "vz.phTitle": "✂️ 자르기 · 확대 · 글자 · 세로 변환",
+    "tx.title": "✏️ 글자 넣기",
+    "tx.placeholder": "예: 이거 모르면 손해!",
+    "tx.top": "위",
+    "tx.middle": "가운데",
+    "tx.bottom": "아래 자막",
+    "tx.outline": "기본",
+    "tx.box": "흰 박스",
+    "tx.yellow": "노랑",
+    "tx.safe": "✅ 릴스·스토리·쇼츠·틱톡 모두 안 가려져요. 글자를 끌어서 옮길 수 있어요.",
+    "tx.covered": "⚠️ {apps}에서 가려져요. 가운데 쪽으로 끌거나 위 버튼으로 자리를 고르세요.",
     "vz.phSub": "영상을 넣으면 여기에 편집 도구가 나타나요.",
     "vz.saveEdited": "편집한 영상 저장",
     "vz.effect": "줌 효과",
@@ -299,6 +319,7 @@ function applyLang(lang) {
   currentLang = I18N[lang] ? lang : "en";
   document.documentElement.lang = currentLang;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
   document.querySelectorAll("[data-drop]").forEach(el => { el.dataset.dropLabel = "📥 " + t("common.dropHere"); });
   try { localStorage.setItem("sk_lang", currentLang); } catch (e) {}

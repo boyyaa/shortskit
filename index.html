@@ -14,7 +14,7 @@
   <link rel="canonical" href="https://shortskit.app/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="css/style.css?v=202612071821" />
+  <link rel="stylesheet" href="css/style.css?v=202612071825" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -84,13 +84,31 @@
               <button class="btn" type="button" id="vz-zoom-in" aria-label="Zoom in">+</button>
               <button class="btn" type="button" id="vz-reset" data-i18n="vz.reset">Reset</button>
             </div>
-            <label class="range-row" id="vz-effect-row"><span data-i18n="vz.effect">Zoom effect</span>
-              <select id="vz-effect">
-                <option value="none" data-i18n="vz.fxNone">None</option>
-                <option value="in" data-i18n="vz.fxIn">Slow zoom in</option>
-                <option value="out" data-i18n="vz.fxOut">Slow zoom out</option>
-              </select>
-            </label>
+            <div class="text-block" id="vz-text-block">
+              <h3 data-i18n="tx.title">✏️ Add text</h3>
+              <textarea id="vz-text" rows="2" data-i18n-ph="tx.placeholder" placeholder="e.g. Don't scroll past this!"></textarea>
+              <div class="emoji-row" id="vz-emoji" aria-label="Emoji">
+                <button type="button">🔥</button><button type="button">👇</button><button type="button">👉</button><button type="button">✅</button><button type="button">❌</button><button type="button">❗</button><button type="button">💯</button><button type="button">😂</button><button type="button">😱</button><button type="button">🤯</button><button type="button">👀</button><button type="button">❤️</button><button type="button">⭐</button><button type="button">🎉</button><button type="button">💰</button><button type="button">📌</button>
+              </div>
+              <div class="seg seg3" id="vz-text-pos">
+                <button class="seg-btn" data-pos="top" data-i18n="tx.top">Top</button>
+                <button class="seg-btn" data-pos="middle" data-i18n="tx.middle">Middle</button>
+                <button class="seg-btn active" data-pos="bottom" data-i18n="tx.bottom">Subtitle</button>
+              </div>
+              <div class="tx-row">
+                <div class="seg seg3" id="vz-text-style">
+                  <button class="seg-btn active" data-style="outline" data-i18n="tx.outline">Outline</button>
+                  <button class="seg-btn" data-style="box" data-i18n="tx.box">White box</button>
+                  <button class="seg-btn" data-style="yellow" data-i18n="tx.yellow">Yellow</button>
+                </div>
+                <div class="seg seg3" id="vz-text-size">
+                  <button class="seg-btn" data-size="s">A</button>
+                  <button class="seg-btn active" data-size="m">A</button>
+                  <button class="seg-btn" data-size="l">A</button>
+                </div>
+              </div>
+              <p class="text-warn" id="vz-text-warn" hidden></p>
+            </div>
             <div class="btn-col">
               <button class="btn primary" id="vz-export" disabled>
                 <span id="vz-export-label" data-i18n="rf.export">Save vertical video</span>
@@ -138,6 +156,7 @@
               <span data-i18n="vz.emptySub">See how it looks on Reels, Shorts and TikTok</span>
             </label>
             <div class="drag-bubble" id="vz-bubble" hidden data-i18n="vz.bubble">👆 Drag to move · scroll to zoom</div>
+            <div class="textbox" id="vz-textbox" hidden></div>
             <div class="ov" id="vz-overlays"></div>
           </div>
           <div class="rf-player" id="vz-player" hidden>
@@ -520,12 +539,12 @@ Dec | 100K subscribers</textarea>
   <div id="fs-layer" hidden><iframe id="fs-frame" title="Fullscreen animation" sandbox="allow-scripts"></iframe></div>
 
   <script src="js/i18n.js"></script>
-  <script src="js/util.js?v=202612071821"></script>
-  <script src="js/safezone.js?v=202612071821"></script>
-  <script src="js/overlay.js?v=202612071821"></script>
-  <script src="js/vertical.js?v=202612071821"></script>
-  <script src="js/extractor.js?v=202612071821"></script>
-  <script src="js/motion.js?v=202612071821"></script>
-  <script src="js/app.js?v=202612071821"></script>
+  <script src="js/util.js?v=202612071825"></script>
+  <script src="js/safezone.js?v=202612071825"></script>
+  <script src="js/overlay.js?v=202612071825"></script>
+  <script src="js/vertical.js?v=202612071825"></script>
+  <script src="js/extractor.js?v=202612071825"></script>
+  <script src="js/motion.js?v=202612071825"></script>
+  <script src="js/app.js?v=202612071825"></script>
 </body>
 </html>

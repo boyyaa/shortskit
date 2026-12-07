@@ -20,14 +20,16 @@ const SAFE_ZONES = {
     { key: "zone.buttons", x: 84, y: 52, w: 16,  h: 48 },
     { key: "zone.caption", x: 0,  y: 78, w: 84,  h: 22 }
   ],
+  // Measured Dec 2026 on iPhone (TikTok app). Wider button column than other apps.
   tiktok: [
-    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 8 },
-    { key: "zone.buttons", x: 86, y: 40, w: 14,  h: 42 },
-    { key: "zone.caption", x: 0,  y: 80, w: 100, h: 20 }
+    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 13 },
+    { key: "zone.buttons", x: 83, y: 45, w: 17,  h: 55 },
+    { key: "zone.caption", x: 0,  y: 80, w: 83,  h: 20 }
   ]
 };
 // Instagram's profile grid shows Reels as a 3:4 crop (1080x1440) of the 9:16 frame
 // → 240px hidden top & bottom (12.5%). Changed from 4:5 in 2025.
+// TikTok's profile grid uses the same 3:4 crop (checked Dec 2026).
 const GRID_CUT = 12.5;
 
 const SafeZone = (() => {

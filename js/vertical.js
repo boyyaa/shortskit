@@ -1175,6 +1175,31 @@ const Vertical = (() => {
   }
 
   // ---------- loading ----------
+  // Many clips open on a black frame. Show the first real picture instead (preview only;
+  // saving still starts at the trim start).
+  const probe = document.createElement("canvas"); probe.width = 16; probe.height = 28;
+  const probeCtx = probe.getContext("2d", { willReadFrequently: true });
+  function isDark(v) {
+    try {
+      probeCtx.drawImage(v, 0, 0, 16, 28);
+      const d = probeCtx.getImageData(0, 0, 16, 28).data;
+      let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      return sum / (d.length / 4) < 14;
+    } catch (e) { return false; }
+  }
+  async function skipDarkStart(v) {
+    const src = v.src;
+    if (!v.duration || v.currentTime > 0 || !isDark(v)) return;
+    for (const tm of [0.5, 1, 1.5, 2, 3]) {
+      if (tm >= v.duration || v.src !== src || !v.paused) return;
+      v.currentTime = tm;
+      await new Promise(r => v.addEventListener("seeked", r, { once: true }));
+      if (v.src !== src || !v.paused) return;
+      if (!isDark(v)) break;
+    }
+    preview(); updatePlayer();
+  }
+
   function ready() {
     posX = posY = 0.5; zoom = 1; $("vz-zoom-label").textContent = "100%";
     $("vz-empty").hidden = true;
@@ -1209,7 +1234,7 @@ const Vertical = (() => {
       v.src = objectUrl;
       v.load(); // iOS Safari will not fetch data for a blob video until load() is called
       v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); clips.length = 0; renderClips(); };
-      v.onloadeddata = () => { $("vz-player").hidden = false; setSpeed(speed); ready(); };
+      v.onloadeddata = () => { $("vz-player").hidden = false; setSpeed(speed); ready(); skipDarkStart(v); };
       v.onerror = () => { $("vz-status").textContent = t("ex.error"); };
     }
   }

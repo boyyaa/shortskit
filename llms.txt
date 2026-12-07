@@ -9,7 +9,8 @@ Languages: English (default) and Korean (add `lang=ko`).
 
 1. Build a link from the parameters below. Join them after `?` with `&`, and URL-encode text.
 2. Give the user the link as a clickable markdown link, e.g. `[▶ Open in ShortsKit](URL)`, with one line saying what it sets. Also put the full URL in a code block so they can copy it (some chat apps turn bare URLs into web searches).
-3. The user opens it, drops their video (or image) onto the phone preview, and presses the save button.
+3. Most users don't know what to ask for. Offer short numbered choices they can answer with one number (e.g. 1 horizontal to vertical, 2 hook line on top, 3 TOP 5 ranking, 4 cut highlights, 5 pick a thumbnail), then ask one step at a time with numbered options (app, 3 hook lines written for their topic, position). Avoid open-ended questions.
+4. The user opens it, drops their video (or image) onto the phone preview, and presses the save button.
 
 You cannot upload the user's video for them through the link. The link only carries settings.
 

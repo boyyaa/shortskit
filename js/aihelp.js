@@ -17,7 +17,10 @@
       "color=white|yellow|red|pink|sky|green|black, speed=0.5-2, clips=start-end,start-end with join=1 to join, " +
       "rank=#1|#2|#3 (#1 first) with rankTitle and rankAt=seconds; tool=scenes&every=1 for thumbnails" + (ko ? "; add lang=ko" : "") + ". " +
       "Reply with a clickable markdown link [▶ " + (ko ? "ShortsKit에서 열기" : "Open in ShortsKit") + "](URL), one line on what it sets, and the URL again in a code block. " +
-      "My video stays on my device. " + (ko ? "Reply in Korean. " : "") + "Now ask me what video I want to make.";
+      "My video stays on my device. " + (ko ? "Reply in Korean. " : "") +
+      "Never ask open questions. Always give short numbered choices I can answer with one number, plus a last option to type my own. " +
+      "Start now with: 1 horizontal video to vertical, 2 add a hook line on top, 3 TOP 5 ranking on my video, 4 cut highlights into clips, 5 pick a thumbnail. " +
+      "Then ask one step at a time, each with numbered choices (which app; 3 hook lines written for my topic; position; speed), and make the link as soon as you have enough.";
   }
   function updateLaunch() {
     const q = encodeURIComponent(starter());

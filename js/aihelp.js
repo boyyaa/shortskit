@@ -17,11 +17,11 @@
         "pos 위/가운데/아래 자막(top/middle/bottom); font 기본/굵게/깔끔/귀여운/손글씨(base/bold/dohyeon/jua/pen); style 기본/박스/그림자(outline/box/shadow)"
       : "app Reels/Story/Shorts/TikTok; fit Fill & crop(mode=crop)/Show all + blur(mode=blur); fill Blurred video ⭐(fill=soft)/Solid color(color); " +
         "pos Top/Middle/Subtitle(top|middle|bottom); font Basic/Bold/Neat/Cute/Handwriting(base|bold|dohyeon|jua|pen); style Outline/Box/Shadow; size s|m|l";
-    return "Make Shorts with ShortsKit. Follow the Guided menu in https://shortskit.app/llms.txt: one step at a time, numbered choices, " +
+    return "Follow the Guided menu in https://shortskit.app/llms.txt: one step at a time, numbered choices, " +
       "using these site button names: " + names + ". " +
-      "'Type my own' only for free text, never for fixed choices or yes/no. " +
+      "'Type my own' only for free text, never for fixed choices or yes/no. Never invent time ranges. " +
       "Link: https://shortskit.app/?tool=vertical&app=&text=&pos=&font=&color=(white|yellow|red|pink|sky|green|black)&style=&size=(s|m|l)&speed=&clips=a-b,c-d&join=1" +
-      "&rank=a|b|c&rankAt=&chart=name:num|..&chartAt=&track=1(follow person); zoom=whole only if horizontal; tool=scenes&every=1" +
+      "&rank=a|b|c&rankAt=&chart=name:num|..&chartAt=&track=1; zoom=whole only if horizontal; tool=scenes&every=1" +
       (ko ? "; lang=ko" : "") + ". " +
       "Adding, fine-cutting and saving happen on the site; no auto-shortening. " +
       "Reply with [▶ " + (ko ? "ShortsKit에서 열기" : "Open in ShortsKit") + "](URL), one line on what it sets, and the URL in a code block. My video stays on my device. " +

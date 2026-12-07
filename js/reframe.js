@@ -88,12 +88,17 @@ const Reframe = (() => {
     });
     scenes.forEach((sc, k) => { sc.end = k + 1 < scenes.length ? scenes[k + 1].start : dur; });
     for (const sc of scenes) {
-      // 1) subject per sample: stick with whoever we followed last; otherwise the biggest, most central person
+      // 1) subject per sample. If everyone (who isn't tiny) fits in the vertical frame, frame the whole group;
+      //    otherwise follow one person: whoever we followed last, or else the biggest, most central one.
       let last = null;
       const xs = sc.samples.map(s => {
         if (!s.boxes.length) return null;
+        const maxA = Math.max(...s.boxes.map(b => b.w * b.h));
+        const main = s.boxes.filter(b => b.w * b.h >= maxA * 0.25); // ignore small people far in the background
+        const left = Math.min(...main.map(b => b.x)), right = Math.max(...main.map(b => b.x + b.w));
+        if (main.length > 1 && right - left <= win * 0.92) { last = (left + right) / 2; return last; }
         let best = null, bs = -Infinity;
-        for (const b of s.boxes) {
+        for (const b of main) {
           const cx = b.x + b.w / 2, area = b.w * b.h;
           const score = last == null ? area * (1.2 - Math.abs(cx - 0.5)) * b.score : area * b.score - Math.abs(cx - last) * 0.8;
           if (score > bs) { bs = score; best = cx; }

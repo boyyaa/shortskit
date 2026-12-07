@@ -686,3 +686,14 @@ html[lang="en"] .ai-launch-btn span::before { content: ""; }
   background: rgba(124,92,255,.18); }
 .aff-card .aff-help:hover { background: rgba(124,92,255,.32); }
 .aff-card::after { display: none !important; }
+
+/* ---------- v2.6: bar chart with per-bar timing ---------- */
+.ch-times { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ch-times li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+.ch-no { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #22d3ee; color: #0b0d12; font-weight: 800; font-size: 11px; }
+.ch-lab { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-t { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent2); }
+.ch-t.auto { color: var(--muted); font-weight: 400; }
+.ch-set { flex: none; border: 1px solid var(--accent); background: rgba(124,92,255,.15); color: #fff; border-radius: 8px; padding: 6px 8px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ch-actions { display: flex; gap: 8px; align-items: center; }
+.tl-marks i.ch-mark { background: #22d3ee; top: auto; bottom: -9px; }

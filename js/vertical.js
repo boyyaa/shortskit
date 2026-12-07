@@ -272,14 +272,16 @@ const Vertical = (() => {
     const v = $("vz-video");
     box.innerHTML = "";
     if (kind !== "video" || !v.duration) return;
-    const n = rankItems().length;
-    rankTimes(n).forEach((tm, i) => {
+    const add = (tm, text, cls) => {
       if (tm > v.duration) return;
       const m = document.createElement("i");
-      m.style.left = (tm / v.duration * 100) + "%";
-      m.textContent = i + 1;
+      m.style.left = (tm / v.duration * 100) + "%"; m.textContent = text; if (cls) m.className = cls;
       box.appendChild(m);
-    });
+    };
+    const n = rankItems().length;
+    rankTimes(n).forEach((tm, i) => add(tm, i + 1));
+    const cn = chartItems().length;
+    chartTimes(cn).forEach((tm, i) => add(tm, "📊" + (i + 1), "ch-mark"));
   }
   function bindRank() {
     $("rk-items").addEventListener("input", () => { updateRankUI(); preview(); });
@@ -299,6 +301,123 @@ const Vertical = (() => {
     seg("rk-pos", "pos", "pos");
     $("sec-rank").addEventListener("toggle", () => preview());
     updateRankUI();
+  }
+
+  // ---------- bar chart on the video: each bar appears at a moment the user picks ----------
+  const chartState = { pos: "top", times: [] }; // times[i] = seconds for bar i (null = not set yet)
+  const CHART_TOP = { top: 0.17, middle: 0.29 };
+  function chartItems() {
+    return $("ch-items").value.split("\n").map(l => l.trim()).filter(Boolean).slice(0, 7).map(line => {
+      const m = line.match(/^(.*?)[\s:=]+([-\d.,]+\s*[kmbKMB조억만천백십]*[^\s\d]*)$/);
+      const label = m ? m[1].trim() : line, shown = m ? m[2].trim() : "";
+      const num = m ? parseSmartNumber(shown.replace(/[^\d.,kmbKMB조억만천백십-]+$/, "")) : NaN;
+      return { label, shown, value: isFinite(num) ? num : 0 };
+    });
+  }
+  const chartTitle = () => $("ch-title").value.trim();
+  // Missing times follow the last set one, 2 s apart.
+  function chartTimes(n) {
+    const out = []; let last = null;
+    for (let i = 0; i < n; i++) {
+      const t0 = chartState.times[i];
+      const t = t0 != null ? t0 : (last == null ? 0 : last + 2);
+      out.push(t); last = t;
+    }
+    return out;
+  }
+  function chartNow() {
+    if (kind !== "video") return Infinity;
+    const v = $("vz-video");
+    if (!exporting && v.paused && $("sec-chart") && $("sec-chart").open) return Infinity;
+    return frameTime != null ? frameTime : v.currentTime;
+  }
+  function drawChart(ctx, W, H) {
+    const items = chartItems(); if (!items.length) return;
+    const n = items.length, times = chartTimes(n), now = chartNow();
+    const first = Math.min(...times);
+    if (now < first - 0.0001) return;
+    const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+    const x = W * 0.06, w = W * 0.74, title = chartTitle();
+    let y = H * CHART_TOP[chartState.pos];
+    const titleH = title ? H * 0.055 : 0;
+    const rowH = Math.min(H * 0.062, (H * 0.70 - y - titleH) / n);
+    const max = Math.max(...items.map(it => it.value), 1e-9);
+    ctx.save(); ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    const boardIn = ease((now - first) / 0.35);
+    ctx.globalAlpha = boardIn;
+    ctx.fillStyle = "rgba(0,0,0,.42)";
+    roundRect(ctx, x - W * 0.02, y - H * 0.01, w + W * 0.04, titleH + rowH * n + H * 0.012, W * 0.03);
+    if (title) {
+      const fs = fitFont(ctx, title, titleH * 0.6, w, textState.font); ensureFont(fs, title);
+      ctx.textAlign = "left"; ctx.strokeStyle = "rgba(0,0,0,.9)"; ctx.lineWidth = fs * 0.16;
+      ctx.strokeText(title, x, y + titleH / 2); ctx.fillStyle = "#fff"; ctx.fillText(title, x, y + titleH / 2);
+      y += titleH;
+    }
+    const labelW = w * 0.3, barX = x + labelW + w * 0.03, barMax = w - labelW - w * 0.03;
+    const accent = textState.color === "#111111" || textState.color === "#ffffff" ? "#FFD54A" : textState.color;
+    items.forEach((it, i) => {
+      const cy = y + rowH * i + rowH / 2, h = rowH * 0.58;
+      const k = now >= times[i] ? ease((now - times[i]) / 0.7) : 0;
+      ctx.globalAlpha = boardIn * (k > 0 ? 1 : 0.35);
+      const lfs = fitFont(ctx, it.label, h * 0.78 * FONTS[textState.font].scale, labelW, textState.font); ensureFont(lfs, it.label);
+      ctx.textAlign = "left"; ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = lfs * 0.14;
+      ctx.strokeText(it.label, x, cy); ctx.fillStyle = "#fff"; ctx.fillText(it.label, x, cy);
+      ctx.globalAlpha = boardIn * 0.25; ctx.fillStyle = "#fff";
+      roundRect(ctx, barX, cy - h / 2, barMax, h, h * 0.3);
+      if (k > 0) {
+        ctx.globalAlpha = boardIn;
+        const bw = Math.max(h * 0.6, barMax * Math.max(0, it.value) / max * k);
+        ctx.fillStyle = accent; roundRect(ctx, barX, cy - h / 2, bw, h, h * 0.3);
+        const label = it.shown || "";
+        if (label) {
+          const vfs = fitFont(ctx, label, h * 0.62, barMax * 0.45, "base");
+          const tw = ctx.measureText(label).width, inside = bw > tw + h;
+          ctx.textAlign = inside ? "right" : "left";
+          ctx.globalAlpha = boardIn * Math.min(1, k * 1.5);
+          ctx.fillStyle = inside ? (luminance(accent) > 0.6 ? "#111" : "#fff") : "#fff";
+          if (!inside) { ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = vfs * 0.14; ctx.strokeText(label, barX + bw + h * 0.25, cy); }
+          ctx.fillText(label, inside ? barX + bw - h * 0.3 : barX + bw + h * 0.25, cy);
+        }
+      }
+    });
+    ctx.restore();
+  }
+  function updateChartUI() {
+    const items = chartItems(), isVideo = kind === "video";
+    chartState.times.length = Math.max(chartState.times.length, items.length);
+    const times = chartTimes(items.length);
+    const list = $("ch-times"); list.innerHTML = "";
+    items.forEach((it, i) => {
+      const li = document.createElement("li");
+      const set = chartState.times[i] != null;
+      li.innerHTML = `<span class="ch-no">${i + 1}</span><span class="ch-lab"></span>` +
+        (isVideo ? `<span class="ch-t${set ? "" : " auto"}">${fmtClock(times[i])}</span><button type="button" class="ch-set"></button>` : "");
+      li.querySelector(".ch-lab").textContent = it.label + (it.shown ? " · " + it.shown : "");
+      if (isVideo) {
+        const b = li.querySelector(".ch-set"); b.textContent = t("ch.setHere");
+        b.addEventListener("click", () => {
+          chartState.times[i] = Math.round($("vz-video").currentTime * 10) / 10;
+          updateChartUI(); preview();
+        });
+      }
+      list.appendChild(li);
+    });
+    $("ch-times-hint").hidden = !isVideo || !items.length;
+    $("sum-chart").textContent = items.length ? tf("ch.sum", { n: items.length }) : t("sum.none");
+    renderRankMarks();
+  }
+  function bindChart() {
+    $("ch-items").addEventListener("input", () => { updateChartUI(); preview(); });
+    $("ch-title").addEventListener("input", () => preview());
+    document.querySelectorAll("#ch-pos .seg-btn").forEach(b => b.addEventListener("click", () => {
+      chartState.pos = b.dataset.pos;
+      document.querySelectorAll("#ch-pos .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+      preview();
+    }));
+    $("ch-reset").addEventListener("click", () => { chartState.times = []; updateChartUI(); preview(); });
+    $("sec-chart").addEventListener("toggle", () => preview());
+    document.addEventListener("langchange", updateChartUI);
+    updateChartUI();
   }
 
   // Which apps would cover the text block? Uses the measured zones of every app.
@@ -468,6 +587,7 @@ const Vertical = (() => {
       drawPicture(ctx, m, vw, vh, W, H, (W - dw) * px, (H - dh) * py, dw, dh);
     }
     drawRank(ctx, W, H);
+    drawChart(ctx, W, H);
     drawText(ctx, W, H);
   }
   function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); updateTextBox(); }
@@ -651,6 +771,7 @@ const Vertical = (() => {
     const tv = textValue().replace(/\s+/g, " ");
     $("sum-text").textContent = tv ? (tv.length > 8 ? tv.slice(0, 8) + "…" : tv) : t("sum.none");
     updateRankUI();
+    updateChartUI();
     const v = $("vz-video");
     if (kind === "video" && v.duration) {
       const { start, end } = trimRange(v);
@@ -1166,6 +1287,13 @@ const Vertical = (() => {
       if (p.rankPos) click(`#rk-pos .seg-btn[data-pos="${p.rankPos === "top" ? "top" : "middle"}"]`);
       updateRankUI();
     }
+    if (p.chart) {
+      $("ch-items").value = p.chart.split(/[|;]/).map(x => x.trim().replace(/:/, " ")).filter(Boolean).slice(0, 7).join("\n");
+      if (p.chartTitle) $("ch-title").value = p.chartTitle.slice(0, 40);
+      if (p.chartAt) chartState.times = String(p.chartAt).split(",").map(x => (x.trim() === "" || isNaN(+x) ? null : Math.max(0, +x)));
+      if (p.chartPos) click(`#ch-pos .seg-btn[data-pos="${p.chartPos === "middle" ? "middle" : "top"}"]`);
+      updateChartUI();
+    }
     pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join };
     if (p.text || p.pos) $("sec-text").open = !!p.text; // show the text section when the link set text
     preview();
@@ -1264,6 +1392,7 @@ const Vertical = (() => {
     $("vz-text").addEventListener("input", () => { preview(); updateSummaries(); });
     $("vz-remove").addEventListener("click", removeMedia);
     bindRank();
+    bindChart();
     document.querySelectorAll("#vz-hook-cats button").forEach(b => b.addEventListener("click", () => {
       hookCat = b.dataset.cat;
       document.querySelectorAll("#vz-hook-cats button").forEach(x => x.classList.toggle("active", x === b));

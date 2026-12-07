@@ -472,7 +472,6 @@ const Vertical = (() => {
       const { start, end } = trimRange(v);
       $("sum-trim").textContent = clips.length ? tf("clip.count", { n: clips.length }) : `${start.toFixed(1)}–${end.toFixed(1)}s`;
     }
-    $("sum-quality").textContent = $("vz-size").value + "p";
   }
 
   function removeMedia() {
@@ -888,7 +887,7 @@ const Vertical = (() => {
     bindFraming();
     $("vz-text").addEventListener("input", () => { preview(); updateSummaries(); });
     $("vz-remove").addEventListener("click", removeMedia);
-    ["vz-start", "vz-end", "vz-size", "vz-grid"].forEach(id => $(id).addEventListener("change", updateSummaries));
+    ["vz-start", "vz-end", "vz-grid"].forEach(id => $(id).addEventListener("change", updateSummaries));
     // Only one section open at a time keeps the panel calm.
     document.querySelectorAll("#vz-acc details.acc").forEach(d => d.addEventListener("toggle", () => {
       if (d.open) document.querySelectorAll("#vz-acc details.acc").forEach(o => { if (o !== d) o.open = false; });

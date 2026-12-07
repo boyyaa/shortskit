@@ -578,3 +578,14 @@ html.touch .tl-h::after { width: 3px; }
   #panel-safezone:has(#vz-drop.has-file) #vz-speed button { padding: 4px 7px; min-height: 30px; }
   #panel-safezone:has(#vz-drop.has-file) .drag-bubble { font-size: 11px; padding: 6px 10px; }
 }
+
+/* ---------- v1.9: no sideways wobble on phones ---------- */
+html, body { overflow-x: clip; overscroll-behavior-x: none; }
+@media (max-width: 820px) {
+  /* iOS zooms in (and the page slides sideways) when a focused field is under 16px */
+  input, textarea, select, .ai-prompt { font-size: 16px !important; }
+  /* the page itself only scrolls up/down; drags on the video, timeline and sliders still work */
+  body { touch-action: pan-y pinch-zoom; }
+  #vz-stage.can-frame, #vz-timeline, .tl-h { touch-action: none; }
+  .tabs { overflow-x: clip; }
+}

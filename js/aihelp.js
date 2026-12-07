@@ -11,16 +11,22 @@
   // One click into ChatGPT / Claude with a short starter message (links can't carry the full prompt).
   function starter() {
     const ko = currentLang === "ko";
-    return "Help me with short-form videos using ShortsKit. First read https://shortskit.app/llms.txt and follow its 'Guided menu': " +
-      "ask about every option, one step at a time, as numbered choices I answer with one number (add 'type my own' only where free text fits, e.g. hook lines, never for app/font/colour), using the same names as the site's buttons. " +
-      "If you can't open it: base https://shortskit.app/?tool=vertical with app=reels|story|shorts|tiktok, text=, pos=top|middle|bottom, " +
-      "font=base|bold|dohyeon|jua|pen, color=white|yellow|red|pink|sky|green|black, style=outline|box|shadow, size=s|m|l, speed=0.5-2, " +
-      "clips=start-end,... (join=1 to join), rank=#1|#2|... (a ranking text board over my own video) with rankAt=seconds; chart=name:number|... (bar chart over my video) with chartAt=seconds per bar; zoom=whole only for horizontal videos; track=1 makes the crop follow the person; tool=scenes&every=1 for stills" +
-      (ko ? "; add lang=ko" : "") + ". " +
-      "Adding the video, fine-cutting, picking scenes and saving happen on the site; ShortsKit can't shorten videos automatically. " +
-      "Reply with a clickable link [▶ " + (ko ? "ShortsKit에서 열기" : "Open in ShortsKit") + "](URL), one line on what it sets, and the URL in a code block. " +
-      "My video stays on my device. " + (ko ? "Reply in Korean. " : "") +
-      "Start now: 1 make a video vertical, 2 add a hook line, 3 ranking board or bar chart on my video, 4 cut parts, 5 save stills/thumbnail.";
+    // Button names as they appear on the site, so the AI's choices match what people see later.
+    const names = ko
+      ? "app 릴스/스토리/쇼츠/틱톡; mode 꽉 채우기(crop)/전체 보이기 + 흐린 배경(blur); fill 흐린 배경 ⭐추천(soft)/단색 배경(color); " +
+        "pos 위/가운데/아래 자막(top/middle/bottom); font 기본/굵게/깔끔/귀여운/손글씨(base/bold/dohyeon/jua/pen); style 기본/박스/그림자(outline/box/shadow)"
+      : "app Reels/Story/Shorts/TikTok; fit Fill & crop(mode=crop)/Show all + blur(mode=blur); fill Blurred video ⭐(fill=soft)/Solid color(color); " +
+        "pos Top/Middle/Subtitle(top|middle|bottom); font Basic/Bold/Neat/Cute/Handwriting(base|bold|dohyeon|jua|pen); style Outline/Box/Shadow; size s|m|l";
+    return "Make Shorts with ShortsKit. Follow the Guided menu in https://shortskit.app/llms.txt: one step at a time, numbered choices, " +
+      "using these site button names: " + names + ". " +
+      "'Type my own' only for free text, never for fixed choices or yes/no. " +
+      "Link: https://shortskit.app/?tool=vertical&app=&text=&pos=&font=&color=(white|yellow|red|pink|sky|green|black)&style=&size=(s|m|l)&speed=&clips=a-b,c-d&join=1" +
+      "&rank=a|b|c&rankAt=&chart=name:num|..&chartAt=&track=1(follow person); zoom=whole only if horizontal; tool=scenes&every=1" +
+      (ko ? "; lang=ko" : "") + ". " +
+      "Adding, fine-cutting and saving happen on the site; no auto-shortening. " +
+      "Reply with [▶ " + (ko ? "ShortsKit에서 열기" : "Open in ShortsKit") + "](URL), one line on what it sets, and the URL in a code block. My video stays on my device. " +
+      (ko ? "Reply in Korean. " : "") +
+      "Start: 1 horizontal→vertical 2 hook line 3 ranking/chart 4 cut 5 stills.";
   }
   function updateLaunch() {
     const q = encodeURIComponent(starter());

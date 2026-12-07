@@ -6,10 +6,12 @@ const SAFE_ZONES = {
     { key: "zone.buttons", x: 85, y: 50, w: 15,  h: 34 },
     { key: "zone.caption", x: 0,  y: 80, w: 100, h: 20 }
   ],
+  // Measured Dec 2026 on iPhone (YouTube app) with a calibration grid video.
+  // Note: on tall phones Shorts fills the height and crops ~4% off each side.
   shorts: [
-    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 8 },
-    { key: "zone.buttons", x: 84, y: 45, w: 16,  h: 38 },
-    { key: "zone.caption", x: 0,  y: 78, w: 100, h: 22 }
+    { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 12 },
+    { key: "zone.buttons", x: 84, y: 52, w: 16,  h: 48 },
+    { key: "zone.caption", x: 0,  y: 78, w: 84,  h: 22 }
   ],
   tiktok: [
     { key: "zone.top",     x: 0,  y: 0,  w: 100, h: 8 },

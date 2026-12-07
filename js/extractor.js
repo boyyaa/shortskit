@@ -1,12 +1,10 @@
-// 2. Last Frame & Sheet Extractor
-const MAX_FRAMES = 120; // safety cap so long videos don't freeze the browser
-
+// Video Screenshot: lay out a scene every N seconds as a gallery; tap to pick, ⬇ to save one,
+// save selected / save all (ZIP). Full-quality frames are re-captured from the video at save time.
 const Extractor = (() => {
-  let objectUrl = null;
-  let fileName = "video";
-  let busy = false;
-  let mode = "count";
   const $ = id => document.getElementById(id);
+  const MAX_THUMBS = 150; // keep the page fast on long videos
+  let objectUrl = null, fileName = "video", busy = false, interval = 0.5, buildId = 0;
+  let scenes = []; // { t, url, selected, el }
 
   function seek(video, time) {
     return new Promise((resolve, reject) => {
@@ -17,125 +15,122 @@ const Extractor = (() => {
       video.currentTime = Math.max(0, Math.min(time, video.duration));
     });
   }
-
-  function frameCanvas(video) {
-    const c = document.createElement("canvas");
-    c.width = video.videoWidth;
-    c.height = video.videoHeight;
-    c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
-    return c;
-  }
-
-  // Seeking exactly to `duration` often yields a black frame; step back slightly.
   const lastTime = v => Math.max(0, v.duration - 0.05);
+  const stamp = sec => sec.toFixed(1).replace(".", "s") ; // 12.5 → "12s5"
+  const label = sec => (sec < 60 ? sec.toFixed(1) + "s" : `${Math.floor(sec / 60)}:${(sec % 60).toFixed(1).padStart(4, "0")}`);
 
-  // Which moments to capture, based on the selected mode.
-  function frameTimes(v) {
-    const d = v.duration;
-    if (!Number.isFinite(d) || d <= 0) return { times: [], capped: false };
-    const times = [];
-    if (mode === "count") {
-      const n = parseInt($("ex-count").value, 10);
-      for (let i = 0; i < n; i++) times.push(i === n - 1 ? lastTime(v) : (d * i) / (n - 1));
-      return { times, capped: false };
-    }
-    const step = Math.max(0.1, parseFloat($("ex-interval").value) || 1);
-    for (let k = 0; k * step < d - 0.05; k++) {
-      if (times.length >= MAX_FRAMES) return { times, capped: true };
-      times.push(+(k * step).toFixed(3));
-    }
-    if (times.length < MAX_FRAMES && lastTime(v) - times[times.length - 1] > 0.05) times.push(lastTime(v));
-    return { times, capped: false };
-  }
-
-  function updateCount() {
-    const v = $("ex-video");
-    const el = $("ex-preview-count");
-    if (!v.src || !Number.isFinite(v.duration)) { el.textContent = ""; return; }
-    const { times, capped } = frameTimes(v);
-    el.textContent = capped ? tf("ex.capped", { n: times.length, max: MAX_FRAMES }) : tf("ex.willExtract", { n: times.length });
+  function fullFrame(v, type = "image/png", q) {
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    return new Promise(r => c.toBlob(r, type, q));
   }
 
   function status(text) { $("ex-status").textContent = text || ""; }
+  function progress(frac) {
+    const p = $("ex-progress");
+    p.hidden = frac === null;
+    if (frac !== null) p.firstElementChild.style.width = Math.round(frac * 100) + "%";
+  }
+
+  function updateButtons() {
+    const n = scenes.filter(s => s.selected).length;
+    const sel = $("ex-save-sel");
+    sel.disabled = n === 0 || busy;
+    $("ex-save-sel-label").textContent = n ? tf("ex2.saveSel", { n }) : t("ex2.saveSel0");
+    $("ex-save-all-label").textContent = tf("ex2.saveAll", { n: scenes.length });
+    $("ex-save-all").disabled = !scenes.length || busy;
+    $("ex-last").disabled = busy;
+  }
+
+  // Choose the smallest of the offered gaps that keeps the gallery under MAX_THUMBS.
+  function autoInterval(dur) {
+    const opts = [0.5, 1, 2, 5];
+    return opts.find(s => dur / s <= MAX_THUMBS) || Math.ceil(dur / MAX_THUMBS);
+  }
+  function setIntervalBtn(s) {
+    document.querySelectorAll("#ex-interval .seg-btn").forEach(b => b.classList.toggle("active", +b.dataset.s === s));
+  }
+
+  async function buildGallery() {
+    const v = $("ex-video");
+    if (!v.duration) return;
+    const id = ++buildId;
+    scenes.forEach(s => URL.revokeObjectURL(s.url));
+    scenes = [];
+    const box = $("ex-thumbs");
+    box.innerHTML = "";
+    const times = [];
+    for (let tt = 0; tt < v.duration - 0.05; tt += interval) times.push(+tt.toFixed(2));
+    if (!times.length || lastTime(v) - times[times.length - 1] > interval / 2) times.push(lastTime(v));
+    const capped = times.slice(0, MAX_THUMBS);
+    $("ex-count").textContent = tf("ex2.count", { n: capped.length, s: interval });
+    const tw = 240, th = Math.round(tw * v.videoHeight / v.videoWidth);
+    const c = document.createElement("canvas");
+    c.width = tw; c.height = th;
+    const ctx = c.getContext("2d");
+    busy = true; updateButtons();
+    for (let i = 0; i < capped.length; i++) {
+      if (id !== buildId) return; // a newer build started (interval changed / new file)
+      await seek(v, capped[i]);
+      ctx.drawImage(v, 0, 0, tw, th);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+      const scene = { t: capped[i], url: URL.createObjectURL(blob), selected: false };
+      scene.el = makeTile(scene, i);
+      box.appendChild(scene.el);
+      scenes.push(scene);
+      status(tf("ex2.making", { i: i + 1, n: capped.length }));
+      progress((i + 1) / capped.length);
+    }
+    busy = false;
+    status("");
+    progress(null);
+    updateButtons();
+  }
+
+  function makeTile(scene) {
+    const d = document.createElement("div");
+    d.className = "ex-tile";
+    d.innerHTML = `<img alt="" src="${scene.url}"><span class="ex-time">${label(scene.t)}</span>`
+      + `<span class="ex-check">✓</span>`
+      + `<button type="button" class="ex-dl" title="${t("ex2.saveOne")}" aria-label="${t("ex2.saveOne")}">⬇</button>`;
+    d.addEventListener("click", e => {
+      if (e.target.closest(".ex-dl")) return;
+      scene.selected = !scene.selected;
+      d.classList.toggle("selected", scene.selected);
+      updateButtons();
+    });
+    d.querySelector(".ex-dl").addEventListener("click", () => run(() => saveOne(scene.t)));
+    return d;
+  }
 
   async function run(task) {
     if (busy) return;
-    busy = true;
-    const v = $("ex-video");
-    v.pause();
-    status(t("ex.working"));
-    try { await task(v); status(t("ex.done")); }
+    busy = true; updateButtons();
+    $("ex-video").pause();
+    try { await task(); status(t("ex.done")); }
     catch (e) { console.error(e); status(t("ex.error")); }
-    finally { busy = false; }
+    finally { busy = false; progress(null); updateButtons(); }
   }
 
-  async function saveFrame(v, time, suffix) {
+  async function saveOne(time) {
+    const v = $("ex-video");
     await seek(v, time);
-    const blob = await canvasToPng(frameCanvas(v));
-    downloadBlob(blob, `${fileName}_${suffix}.png`);
+    downloadBlob(await fullFrame(v), `${fileName}_${stamp(time)}.png`);
   }
 
-  const stamp = sec => sec.toFixed(2).replace(".", "s") ; // 12.5 → "12s50"
-
-  async function makeSheet(v) {
-    const { times } = frameTimes(v);
-    const n = times.length;
-    const cols = n <= 4 ? n : n === 6 ? 3 : n <= 8 ? 4 : n <= 24 ? 6 : 8;
-    const rows = Math.ceil(n / cols);
-    const cellW = n <= 8 ? 360 : n <= 24 ? 260 : 200;
-    const cellH = Math.round(cellW * v.videoHeight / v.videoWidth);
-    const pad = 16, head = 56, label = 30;
-
-    const sheet = $("ex-sheet-preview");
-    sheet.width = pad + cols * (cellW + pad);
-    sheet.height = head + rows * (cellH + label + pad) + pad;
-    const ctx = sheet.getContext("2d");
-    ctx.fillStyle = "#0b0d12";
-    ctx.fillRect(0, 0, sheet.width, sheet.height);
-    ctx.fillStyle = "#e8eaf0";
-    ctx.font = "bold 22px system-ui, sans-serif";
-    ctx.fillText(`${fileName}  ·  ${v.videoWidth}×${v.videoHeight}  ·  ${fmtTime(v.duration)}  ·  ${n}`, pad, 36);
-
-    for (let i = 0; i < n; i++) {
-      status(tf("ex.progress", { i: i + 1, n }));
-      await seek(v, times[i]);
-      const col = i % cols, row = Math.floor(i / cols);
-      const x = pad + col * (cellW + pad);
-      const y = head + row * (cellH + label + pad);
-      ctx.drawImage(v, x, y, cellW, cellH);
-      ctx.fillStyle = "#8b92a5";
-      ctx.font = "16px system-ui, sans-serif";
-      ctx.fillText(`#${i + 1}  ${fmtTime(times[i])}`, x, y + cellH + 21);
+  async function saveMany(list) {
+    if (list.length === 1) return saveOne(list[0].t);
+    const v = $("ex-video"), files = [];
+    const digits = String(list.length).length;
+    for (let i = 0; i < list.length; i++) {
+      await seek(v, list[i].t);
+      const blob = await fullFrame(v, "image/jpeg", 0.95);
+      files.push({ name: `${fileName}_${String(i + 1).padStart(digits, "0")}_${stamp(list[i].t)}.jpg`, data: new Uint8Array(await blob.arrayBuffer()) });
+      status(tf("ex.progress", { i: i + 1, n: list.length }));
+      progress((i + 1) / list.length);
     }
-    sheet.hidden = false;
-    downloadBlob(await canvasToPng(sheet), `${fileName}_sheet_${n}.png`);
-  }
-
-  async function makeZip_(v) {
-    const { times } = frameTimes(v);
-    const files = [];
-    const digits = String(times.length).length;
-    for (let i = 0; i < times.length; i++) {
-      status(tf("ex.progress", { i: i + 1, n: times.length }));
-      await seek(v, times[i]);
-      const blob = await canvasToPng(frameCanvas(v));
-      files.push({
-        name: `${fileName}_${String(i + 1).padStart(digits, "0")}_${stamp(times[i])}.png`,
-        data: new Uint8Array(await blob.arrayBuffer())
-      });
-    }
-    downloadBlob(makeZip(files), `${fileName}_frames_${files.length}.zip`);
-  }
-
-  function setEnabled(on) {
-    ["ex-last", "ex-current", "ex-sheet", "ex-zip"].forEach(id => { $(id).disabled = !on; });
-  }
-
-  function setMode(m) {
-    mode = m;
-    document.querySelectorAll("#ex-mode .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
-    document.querySelectorAll("[data-ex-for]").forEach(el => { el.hidden = el.dataset.exFor !== m; });
-    updateCount();
+    downloadBlob(makeZip(files), `${fileName}_${list.length}scenes.zip`);
   }
 
   function loadFile(file) {
@@ -144,28 +139,43 @@ const Extractor = (() => {
     objectUrl = URL.createObjectURL(file);
     fileName = baseName(file.name);
     const v = $("ex-video");
-    setEnabled(false);
-    $("ex-sheet-preview").hidden = true;
     status("");
     v.src = objectUrl;
-    v.hidden = false;
-    $("ex-empty").hidden = true;
     $("ex-name").textContent = file.name;
-    v.onloadeddata = () => { setEnabled(true); updateCount(); };
+    v.onloadeddata = () => {
+      $("ex-drop").hidden = true;
+      $("ex-filebar").hidden = false;
+      $("ex-tools").hidden = false;
+      $("ex-ph").hidden = true;
+      $("ex-empty").hidden = true;
+      $("ex-gallery").hidden = false;
+      interval = autoInterval(v.duration);
+      setIntervalBtn(interval);
+      buildGallery();
+    };
     v.onerror = () => status(t("ex.error"));
-    document.querySelector("#ex-file").closest(".file-drop").classList.add("has-file");
   }
 
   function init() {
     $("ex-file").addEventListener("change", e => loadFile(e.target.files[0]));
-    $("ex-last").addEventListener("click", () => run(v => saveFrame(v, lastTime(v), "last")));
-    $("ex-current").addEventListener("click", () => run(v => saveFrame(v, v.currentTime, stamp(v.currentTime))));
-    $("ex-sheet").addEventListener("click", () => run(makeSheet));
-    $("ex-zip").addEventListener("click", () => run(makeZip_));
-    document.querySelectorAll("#ex-mode .seg-btn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
-    $("ex-count").addEventListener("change", updateCount);
-    $("ex-interval").addEventListener("input", updateCount);
-    document.addEventListener("langchange", updateCount);
+    document.querySelectorAll("#ex-interval .seg-btn").forEach(b => b.addEventListener("click", () => {
+      interval = +b.dataset.s;
+      setIntervalBtn(interval);
+      busy = false;
+      buildGallery();
+    }));
+    $("ex-save-sel").addEventListener("click", () => run(() => saveMany(scenes.filter(s => s.selected))));
+    $("ex-save-all").addEventListener("click", () => run(() => saveMany(scenes)));
+    $("ex-last").addEventListener("click", () => run(() => { const v = $("ex-video"); return saveOne(lastTime(v)); }));
+    $("ex-select-all").addEventListener("click", () => { scenes.forEach(s => { s.selected = true; s.el.classList.add("selected"); }); updateButtons(); });
+    $("ex-select-none").addEventListener("click", () => { scenes.forEach(s => { s.selected = false; s.el.classList.remove("selected"); }); updateButtons(); });
+    document.addEventListener("langchange", () => {
+      updateButtons();
+      const v = $("ex-video");
+      if (scenes.length) $("ex-count").textContent = tf("ex2.count", { n: scenes.length, s: interval });
+      document.querySelectorAll(".ex-dl").forEach(b => { b.title = t("ex2.saveOne"); });
+      if (v.duration === undefined) return;
+    });
   }
   return { init, loadFile };
 })();

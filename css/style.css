@@ -580,7 +580,8 @@ html.touch .tl-h::after { width: 3px; }
 }
 
 /* ---------- v1.9: no sideways wobble on phones ---------- */
-html, body { overflow-x: clip; overscroll-behavior-x: none; }
+html { overscroll-behavior-x: none; }
+body { overflow-x: hidden; overscroll-behavior-x: none; } /* body→viewport: iPhone cannot zoom the page out past the screen width */
 @media (max-width: 820px) {
   /* iOS zooms in (and the page slides sideways) when a focused field is under 16px */
   input, textarea, select, .ai-prompt { font-size: 16px !important; }

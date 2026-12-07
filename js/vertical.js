@@ -207,20 +207,22 @@ const Vertical = (() => {
   const isVertical = () => { const [w, h] = dims(); return w && h && Math.abs(w / h - 9 / 16) < 0.02; };
 
   // ---------- drawing ----------
-  // Blur on a tiny canvas, then scale it up: looks the same, costs a fraction of a full-size blur.
-  const bgCanvas = document.createElement("canvas");
-  bgCanvas.width = 72; bgCanvas.height = 128;
-  const bgCtx = bgCanvas.getContext("2d");
+  // Background blur without ctx.filter (iPhone Safari ignores it): shrink the frame step by step
+  // to a tiny size, then let smooth upscaling spread it out. Darkened so the real picture stands out.
+  const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; return [c, x]; };
+  const [bgA, bgActx] = mk(144, 256), [bgB, bgBctx] = mk(36, 64), [bgC, bgCctx] = mk(9, 16), [bgD, bgDctx] = mk(36, 64);
   function blurredBackground(ctx, m, vw, vh, W, H) {
-    const bW = bgCanvas.width, bH = bgCanvas.height;
-    const sb = Math.max(bW / vw, bH / vh);
-    bgCtx.filter = "blur(3px) brightness(0.7)";
-    bgCtx.drawImage(m, (bW - vw * sb) / 2, (bH - vh * sb) / 2, vw * sb, vh * sb);
-    bgCtx.filter = "none";
+    const sb = Math.max(144 / vw, 256 / vh);
+    bgActx.drawImage(m, (144 - vw * sb) / 2, (256 - vh * sb) / 2, vw * sb, vh * sb);
+    bgBctx.drawImage(bgA, 0, 0, 36, 64);
+    bgCctx.drawImage(bgB, 0, 0, 9, 16);
+    bgDctx.drawImage(bgC, 0, 0, 36, 64);       // smooth back up in two steps (no blocky look)
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bgCanvas, -W * 0.04, -H * 0.04, W * 1.08, H * 1.08); // overscan hides soft edges
+    ctx.drawImage(bgD, -W * 0.06, -H * 0.06, W * 1.12, H * 1.12); // overscan hides soft edges
+    ctx.fillStyle = "rgba(0,0,0,0.32)";
+    ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
 
@@ -281,7 +283,7 @@ const Vertical = (() => {
     f.clearRect(0, 0, iw, ih);
     f.drawImage(m, dx - ix, dy - iy, dw, dh);
     f.globalCompositeOperation = "destination-in";
-    const size = Math.max(8, Math.min(iw, ih) * 0.12);
+    const size = Math.max(6, Math.min(iw, ih) * 0.06);
     const fade = (x0, y0, x1, y1) => {
       const g = f.createLinearGradient(x0, y0, x1, y1);
       g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,1)");

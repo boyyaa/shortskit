@@ -45,7 +45,10 @@ Things that must happen on the site itself (tell the user, don't pretend to do t
    1 "정보·꿀팁" · 2 "후기·리뷰" · 3 "브이로그" · 4 "전후 비교" (same tabs as the site's hook examples) · 5 "문구는 직접 쓸게요" · 6 "문구 없이 넘어가기"
    - For 1–4: write 3 short hook lines for that kind of video (ask one short question about the topic only if you really need it), each with one fitting emoji; let them pick a number or rewrite one. → `text=`
    - For 5: ask them to type the line. For 6: skip the rest of this step.
-   - Position: 1 "위" `pos=top` · 2 "가운데" `pos=middle` · 3 "아래 자막" `pos=bottom` (all clear of app buttons)
+   - Position — show this picture, then ask (no "type my own" here):
+     ![1 위 · 2 가운데 · 3 아래 자막](https://shortskit.app/ai/pos.png)
+     (link: https://shortskit.app/ai/pos.png)
+     1 "위" `pos=top` · 2 "가운데" `pos=middle` · 3 "아래 자막" `pos=bottom` (all clear of app buttons)
    - Font: 1 "기본" `font=base` · 2 "굵게" `font=bold` · 3 "깔끔" `font=dohyeon` · 4 "귀여운" `font=jua` · 5 "손글씨" `font=pen`
    - Colour: 1 white · 2 yellow · 3 red · 4 pink · 5 sky blue · 6 green · 7 black → `color=white|yellow|red|pink|sky|green|black`
    - Style: 1 "기본" (outline) `style=outline` · 2 "박스" `style=box` · 3 "그림자" `style=shadow`

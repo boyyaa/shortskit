@@ -12,6 +12,7 @@
   // One table, all multiple choice, answered in one line → one link. No step-by-step questions.
   const STARTER = {
     ko: `ShortsKit(https://shortskit.app) 편집을 도와줘. 내 영상은 내 기기에만 있고 너는 볼 수 없어. 한국어로 답해.
+가장 먼저: ShortsKit 도구(pick_shortskit_edit)를 쓸 수 있으면 아무 말 없이 바로 그 도구를 불러 카드를 띄워. 그러면 아래 목록은 쓰지 마. 도구가 없을 때만 아래대로 해.
 첫 답: 아래 10개 항목을 표가 아니라 세로 목록으로 보여 줘(폰에서 옆이 잘리지 않게, 인사·설명 없이). 항목마다 두 줄: 첫 줄 굵게 "1. 앱 화면", 둘째 줄 "① 릴스⭐ · ② 쇼츠 · ③ 틱톡 · ④ 스토리". 괄호 안 영어 코드는 절대 보여 주지 마. 보기를 더하거나 바꾸지 마("직접 입력", "기타" 금지).
 1 앱 화면 | 릴스⭐(app=reels) | 쇼츠(shorts) | 틱톡(tiktok) | 스토리(story)
 2 화면 맞추기 | 꽉 채우기⭐(mode=crop) | 꽉 채우기 + 사람 따라가기(mode=crop&track=1) | 전체 보이기 + 흐린 배경(mode=blur&fill=soft) | 전체 보이기 + 단색 배경(mode=blur&fill=color) | 원래 세로 영상(코드 없음)
@@ -31,6 +32,7 @@
 링크 끝에 &ask=(내 요청 원문, URL 인코딩)을 꼭 붙여. 내 요청이 없으면 ask는 빼.
 답 형식: [▶ ShortsKit에서 열기](주소) 한 줄, 고른 것 한 줄, "영상만 넣으면 이대로 세팅돼요" 한 줄. 그 외 설명 금지.`,
     en: `Help me edit with ShortsKit (https://shortskit.app). My video stays on my device; you can't see it. Reply in English.
+First of all: if you have the ShortsKit tool (pick_shortskit_edit), call it right away to show its card, with no other text, and skip the list below. Only follow the list if the tool isn't available.
 First reply: show the 10 items below as a vertical list, not a table (so nothing gets cut off on phones; no greeting, no explanation). Two lines per item: bold "1. App screen", then "① Reels⭐ · ② Shorts · ③ TikTok · ④ Story". Never show the codes in brackets. Never add or change choices (no "Other", no "Type my own").
 1 App screen | Reels⭐(app=reels) | Shorts(shorts) | TikTok(tiktok) | Story(story)
 2 Fit | Fill⭐(mode=crop) | Fill + follow the person(mode=crop&track=1) | Show all + blur(mode=blur&fill=soft) | Show all + solid color(mode=blur&fill=color) | Already vertical(no code)

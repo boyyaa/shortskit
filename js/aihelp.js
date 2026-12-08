@@ -61,6 +61,7 @@ Reply: [▶ Open in ShortsKit](URL) on one line, what you picked on one line, "J
   document.addEventListener("langchange", updateLaunch);
   // The page's "send to AI" box: the person's own words go along with the table prompt.
   window.AIHelp = {
+    claudeUrl() { return "https://claude.ai/new?q=" + encodeURIComponent(starter()); },
     chatUrl(request) {
       const r = String(request || "").trim().slice(0, 300);
       const tail = r ? (currentLang === "ko" ? "\n내 요청: " : "\nMy request: ") + r : "";

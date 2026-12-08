@@ -2218,20 +2218,13 @@ const Vertical = (() => {
     $("ai-ready-edit").addEventListener("click", () => { $("ai-ready").hidden = true; });
   }
 
-  // ✍️ Write what you want → it goes to ChatGPT with the choice table; the link back fills everything in.
+  // 🤖 One big button: ChatGPT shows the choice table; the link back sets everything up.
   function bindCommand() {
-    const f = $("cmd-form"); if (!f) return;
-    f.addEventListener("submit", e => {
-      e.preventDefault(); $("cmd-input").blur();
-      if (window.AIHelp) window.open(AIHelp.chatUrl($("cmd-input").value), "_blank", "noopener");
-    });
-    $("cmd-ai-open").addEventListener("click", () => $("ai-open").click());
-    // examples only fill the box (the person still sends it)
-    document.querySelectorAll("#cmd-ex button:not(.cmd-more)").forEach(b => b.addEventListener("click", () => {
-      $("cmd-input").value = b.textContent.replace(/^[^\p{L}\p{N}"“]+/u, "").trim();
-      $("cmd-input").focus();
-    }));
+    if (!$("cmd-gpt")) return;
+    $("cmd-gpt").addEventListener("click", () => { if (window.AIHelp) window.open(AIHelp.chatUrl(""), "_blank", "noopener"); });
+    $("cmd-claude").addEventListener("click", () => { if (window.AIHelp) window.open(AIHelp.claudeUrl(), "_blank", "noopener"); });
   }
+
 
 
   // ---------- presets from a link (e.g. made by an AI assistant) ----------

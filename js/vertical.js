@@ -710,6 +710,16 @@ const Vertical = (() => {
     f.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); f.blur(); } });
     f.addEventListener("focus", () => f.select());
   }
+  // Editor screens: look closer at the preview (view only — the saved video is not affected).
+  const viewZ = { s: 1, x: 0, y: 0 };
+  function applyViewZ() {
+    const st = $("vz-stage");
+    if (!studioOpen || viewZ.s <= 1.001) { viewZ.s = 1; viewZ.x = viewZ.y = 0; st.style.transform = ""; return; }
+    const w = st.offsetWidth, h = st.offsetHeight, mx = (viewZ.s - 1) * w / 2, my = (viewZ.s - 1) * h / 2;
+    viewZ.x = Math.max(-mx, Math.min(mx, viewZ.x)); viewZ.y = Math.max(-my, Math.min(my, viewZ.y));
+    st.style.transform = `translate(${viewZ.x}px, ${viewZ.y}px) scale(${viewZ.s})`;
+  }
+  function resetViewZ() { viewZ.s = 1; applyViewZ(); }
   function bindFraming() {
     const stage = $("vz-stage"), c = $("vz-canvas");
     const pointers = new Map();
@@ -717,13 +727,13 @@ const Vertical = (() => {
     stage.addEventListener("pointerdown", e => {
       if (!canFrame() || e.target.closest("button, label")) return; // let buttons on the preview (✕) work
       $("vz-bubble").hidden = true;
-      stage.setPointerCapture(e.pointerId);
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1 && studioOpen) {
         const r = c.getBoundingClientRect();
         const l = studioMode === "text" ? hitLayer((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) : null;
         if (l) selectLayer(l, false);
-        start = { x: e.clientX, y: e.clientY, layer: l, cx: l ? l.cx : 0, cy: l ? l.cy : 0 };
+        start = { x: e.clientX, y: e.clientY, layer: l, cx: l ? l.cx : 0, cy: l ? l.cy : 0, vx: viewZ.x, vy: viewZ.y };
       } else if (pointers.size === 1) {
         const r = c.getBoundingClientRect();
         const onText = hitText((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
@@ -731,7 +741,13 @@ const Vertical = (() => {
       }
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
-        pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = studioOpen && selLayer ? (selLayer.scale || 1) : zoom;
+        pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = zoom;
+        if (studioOpen) {
+          // two fingers on the selected caption = resize it; anywhere else = look closer
+          const r = c.getBoundingClientRect(), mxn = ((a.x + b.x) / 2 - r.left) / r.width, myn = ((a.y + b.y) / 2 - r.top) / r.height;
+          const onSel = studioMode === "text" && selLayer && hitLayer(mxn, myn) === selLayer;
+          start = { pinchText: onSel, s0: onSel ? (selLayer.scale || 1) : viewZ.s, vx: viewZ.x, vy: viewZ.y, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+        }
       }
       stage.classList.add("dragging-frame");
     });
@@ -741,13 +757,22 @@ const Vertical = (() => {
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         const k2 = Math.hypot(a.x - b.x, a.y - b.y) / (pinch0 || 1);
-        if (studioOpen) { if (selLayer && studioMode === "text") { selLayer.scale = Math.min(3, Math.max(0.4, zoom0 * k2)); preview(); } return; }
+        if (studioOpen) {
+          if (!start) return;
+          if (start.pinchText) { selLayer.scale = Math.min(3, Math.max(0.4, start.s0 * k2)); preview(); }
+          else { viewZ.s = Math.min(4, Math.max(1, start.s0 * k2)); viewZ.x = start.vx + ((a.x + b.x) / 2 - start.mx); viewZ.y = start.vy + ((a.y + b.y) / 2 - start.my); applyViewZ(); }
+          return;
+        }
         setZoom(zoom0 * k2);
         return;
       }
       if (!start) return;
       if (studioOpen) {
-        if (!start.layer) return;
+        if (start.pinchText !== undefined) return;
+        if (!start.layer) { // zoomed in: one finger looks around
+          if (viewZ.s > 1) { viewZ.x = start.vx + (e.clientX - start.x); viewZ.y = start.vy + (e.clientY - start.y); applyViewZ(); }
+          return;
+        }
         const r = c.getBoundingClientRect();
         start.layer.cx = Math.min(0.95, Math.max(0.05, start.cx + (e.clientX - start.x) / r.width));
         start.layer.cy = Math.min(0.95, Math.max(0.05, start.cy + (e.clientY - start.y) / r.height));
@@ -773,7 +798,14 @@ const Vertical = (() => {
       if (Math.abs(H - dh) > 0.5) posY = Math.min(1, Math.max(0, start.py + ((e.clientY - start.y) * k) / (H - dh)));
       preview();
     });
+    let lastTap = 0;
     const end = e => {
+      // double-tap (touch screens don't send dblclick reliably): in the editor, zoomed in → back to normal
+      if (studioOpen && e.type === "pointerup" && pointers.size === 1 && start && start.pinchText === undefined && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) {
+        const now = Date.now();
+        if (now - lastTap < 320) { lastTap = 0; if (viewZ.s > 1) resetViewZ(); else if (studioMode === "text" && selLayer && start.layer === selLayer) openTextSheet(selLayer); }
+        else lastTap = now;
+      }
       if (!studioOpen && start && !start.text && pointers.size === 1 && e.type === "pointerup" && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) maybeFillPop(e);
       pointers.delete(e.pointerId);
       if (pointers.size === 0) { start = null; stage.classList.remove("dragging-frame"); }
@@ -1025,7 +1057,7 @@ const Vertical = (() => {
     }
     if (!v.paused) v.pause();
     studioMoved.reverse().forEach(([el, parent, next]) => parent.insertBefore(el, next && next.parentNode === parent ? next : null));
-    studioMoved = []; studioSnap = null; studioOpen = false; selLayer = null; stT = null;
+    studioMoved = []; studioSnap = null; studioOpen = false; selLayer = null; stT = null; resetViewZ();
     $("tx-studio").hidden = true; document.body.classList.remove("tx-sheet-open");
     updateSummaries(); preview();
   }
@@ -1215,7 +1247,11 @@ const Vertical = (() => {
     $("st-save").addEventListener("click", () => { closeStudio(true); if (!exporting) $("vz-export").click(); });
     $("st-ok").addEventListener("click", () => closeStudio(true));
     $("st-cancel").addEventListener("click", () => closeStudio(false));
-    $("vz-stage").addEventListener("dblclick", () => { if (studioOpen && studioMode === "text" && selLayer) openTextSheet(selLayer); });
+    $("vz-stage").addEventListener("dblclick", e => {
+      if (!studioOpen) return;
+      if (viewZ.s > 1) { resetViewZ(); return; }
+      if (studioMode === "text" && selLayer) openTextSheet(selLayer);
+    });
   }
 
   function bindPhoneEdit() {

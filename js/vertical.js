@@ -2218,12 +2218,22 @@ const Vertical = (() => {
     $("ai-ready-edit").addEventListener("click", () => { $("ai-ready").hidden = true; });
   }
 
-  // 🤖 One big button: ChatGPT shows the choice table; the link back sets everything up.
+  // 🤖 Phones: a window on arrival shows the AI table idea; the slim button above the preview reopens it.
   function bindCommand() {
-    if (!$("cmd-gpt")) return;
-    $("cmd-gpt").addEventListener("click", () => { if (window.AIHelp) window.open(AIHelp.chatUrl(""), "_blank", "noopener"); });
-    $("cmd-claude").addEventListener("click", () => { if (window.AIHelp) window.open(AIHelp.claudeUrl(), "_blank", "noopener"); });
+    const pop = $("ai-intro"); if (!pop) return;
+    const go = url => { pop.hidden = true; if (url) window.open(url, "_blank", "noopener"); };
+    $("ii-gpt").addEventListener("click", () => go(window.AIHelp && AIHelp.chatUrl("")));
+    $("ii-claude").addEventListener("click", () => go(window.AIHelp && AIHelp.claudeUrl()));
+    $("ii-skip").addEventListener("click", () => { go(null); try { sessionStorage.setItem("iiSkip", "1"); } catch (e) {} });
+    pop.addEventListener("click", e => { if (e.target === pop) go(null); });
+    $("cmd-gpt").addEventListener("click", () => { pop.hidden = false; });
+    let skipped = false; try { skipped = sessionStorage.getItem("iiSkip") === "1"; } catch (e) {}
+    // not when the link already came from AI, not when a video is in
+    setTimeout(() => {
+      if (isPhone() && !skipped && !window.AIPreset && !document.documentElement.classList.contains("from-ai") && !kind) pop.hidden = false;
+    }, 300);
   }
+
 
 
 

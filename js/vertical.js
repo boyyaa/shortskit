@@ -796,7 +796,7 @@ const Vertical = (() => {
       window.scrollTo(0, Math.max(0, y));
       document.documentElement.classList.add("scroll-lock");
     }, 120);
-    document.querySelectorAll("#vz-tools button").forEach(b => b.classList.toggle("active", !!($(b.dataset.sec) && $(b.dataset.sec).open)));
+    document.querySelectorAll("#vz-tools button[data-sec]").forEach(b => b.classList.toggle("active", !!($(b.dataset.sec) && $(b.dataset.sec).open)));
   }
   // Phones: cutting gets its own screen — the preview and the bar, nothing else. Up to 3 parts, joined.
   const CUT_MAX = 3;
@@ -903,7 +903,7 @@ const Vertical = (() => {
       e.stopPropagation();
       if (trackBusy) stopTrack(null); else if (track) stopTrack("tr.offMsg"); else { trackChipMsg = null; runTrack(); }
     });
-    document.querySelectorAll("#vz-tools button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#vz-tools button[data-sec]").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.sec === "sec-text" && isPhone()) { openTextSheet(); return; }
       if (b.dataset.sec === "vz-trim" && isPhone()) { openCutSheet(); return; }
       const d = $(b.dataset.sec); if (!d) return;
@@ -914,6 +914,21 @@ const Vertical = (() => {
     const locked = () => document.documentElement.classList.contains("scroll-lock");
     document.addEventListener("touchmove", e => { if (locked() && e.cancelable) e.preventDefault(); }, { passive: false });
     document.addEventListener("wheel", e => { if (locked() && e.cancelable && !e.target.closest("#vz-stage")) e.preventDefault(); }, { passive: false });
+    $("vz-ai-line").addEventListener("click", () => $("ai-open").click());
+    // 💾 in the tool bar = the page's save button; it shows the progress while saving.
+    $("vz-tool-save").addEventListener("click", () => { if (!exporting) $("vz-export").click(); });
+    const syncSave = () => {
+      const b = $("vz-tool-save"), bar = $("vz-progress");
+      if (exporting && !bar.hidden) { b.textContent = tf("tool.saving", { p: parseInt(bar.firstElementChild.style.width, 10) || 0 }); b.classList.add("busy"); }
+      else { b.textContent = t("tool.save"); b.classList.remove("busy"); }
+    };
+    new MutationObserver(syncSave).observe($("vz-progress"), { attributes: true, subtree: true, attributeFilter: ["style", "hidden"] });
+    // Phones: the save message shows briefly as a toast, then goes away.
+    let toastT = 0;
+    new MutationObserver(() => {
+      clearTimeout(toastT);
+      if (isPhone() && !exporting && $("vz-status").textContent) toastT = setTimeout(() => { if (!exporting) $("vz-status").textContent = ""; }, 4000);
+    }).observe($("vz-status"), { childList: true, characterData: true, subtree: true });
     $("cut-ok").addEventListener("click", () => closeCutSheet(true));
     $("cut-cancel").addEventListener("click", () => closeCutSheet(false));
     $("cut-add").addEventListener("click", () => {

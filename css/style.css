@@ -1081,3 +1081,15 @@ html.scroll-lock body { touch-action: none; }
   .st-block.sel .st-grip { background: rgba(255,255,255,.18); }
   .st-block.sel .st-grip::after { display: none; }
 }
+/* v5.0 — slimmer handles (still a fingertip to grab), snap glow */
+@media (max-width: 820px) {
+  .st-tab { width: 26px; background: none; box-shadow: none; border-radius: 0; }
+  .st-tab::before { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  .st-tab.l::before { right: 0; border-radius: 6px 2px 2px 6px; }
+  .st-tab.r::before { left: 0; border-radius: 2px 6px 6px 2px; }
+  .st-tab::after { width: 2px; height: 14px; margin: -7px 0 0 -1px; background: #777; }
+  .st-tab.l::after { left: auto; right: 4px; margin: -7px 0 0 0; }
+  .st-tab.r::after { left: 4px; margin: -7px 0 0 0; }
+  .st-tab.snapped::before { background: #FFE14D; box-shadow: 0 0 10px #FFE14D; }
+  .st-block.snapped { border-color: #FFE14D; }
+}

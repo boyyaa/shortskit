@@ -1014,6 +1014,7 @@ const Vertical = (() => {
   }
   let stT = null;
   const stNow = () => (stT != null ? stT : $("vz-video").currentTime);
+  let lastStripSnap = null;
   // The same screen also does cutting: then the blocks are the parts to keep (up to 3, joined).
   let studioMode = "text", cutItems = [];
   const CUT_COLORS = ["#4DD8FF", "#FFE14D", "#FF7AB6"];
@@ -1091,7 +1092,7 @@ const Vertical = (() => {
     const dur = studioDur(), view = stView(), list = stList();
     if (!list.length) { const e = document.createElement("div"); e.className = "st-empty"; e.textContent = t(studioMode === "cut" ? "cut2.whole" : "st.empty"); track.appendChild(e); }
     list.forEach((l, i) => {
-      const b = document.createElement("div"); b.className = "st-block" + (l === selLayer ? " sel" : "");
+      const b = document.createElement("div"); b.className = "st-block" + (l === selLayer ? " sel" : "") + (l === selLayer && lastStripSnap != null ? " snapped" : "");
       b.style.left = ((l.start - view.v0) / view.win) * 100 + "%";
       b.style.width = ((Math.min(dur, l.end) - l.start) / view.win) * 100 + "%";
       b.style.setProperty("--c", l.color);
@@ -1100,7 +1101,7 @@ const Vertical = (() => {
       b.dataset.k = i;
       track.appendChild(b);
       if (l === selLayer) ["l", "r"].forEach(side => {
-        const tab = document.createElement("div"); tab.className = "st-tab " + side; tab.dataset.k = i; tab.dataset.side = side;
+        const tab = document.createElement("div"); tab.className = "st-tab " + side + (lastStripSnap != null ? " snapped" : ""); tab.dataset.k = i; tab.dataset.side = side;
         track.appendChild(tab);
       });
     });
@@ -1180,6 +1181,13 @@ const Vertical = (() => {
       g.drawImage(bmp, sx, 0, sw, bmp.height, x, 0, Math.min(tw, (dur - t) * pps) + 0.5, h);
     }
   }
+  function stripSnap(p) {
+    if (p === lastStripSnap) return;
+    lastStripSnap = p;
+    if (p == null) return;
+    try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+    const h = $("st-head"); h.classList.remove("snap"); void h.offsetWidth; h.classList.add("snap");
+  }
   function bindStudio() {
     const strip = $("st-strip"), v = () => $("vz-video");
     $("vz-video").addEventListener("play", () => { stT = null; });
@@ -1221,13 +1229,23 @@ const Vertical = (() => {
       const d = (e.clientX - drag.x) * drag.spp;
       if (drag.mode === "scrub") { setTime(drag.t0 - d); return; }
       const l = drag.l;
+      // never shorter than the two handles side by side (~36px), and at least 0.5 s
+      const minLen = Math.max(MIN_LEN, 36 * drag.spp), tol = 14 * drag.spp;
+      // snap: the neighbours' edges and the white line catch an edge that comes close
+      const pts = [drag.lo, drag.hi, stNow()];
+      const snap = (tm, ok) => { for (const p of pts) if (Math.abs(p - tm) <= tol && ok(p)) { stripSnap(p); return p; } stripSnap(null); return tm; };
       if (drag.mode === "move") {
         const len = drag.en - drag.s;
-        l.start = Math.min(drag.hi - len, Math.max(drag.lo, drag.s + d)); l.end = l.start + len;
+        let st = Math.min(drag.hi - len, Math.max(drag.lo, drag.s + d));
+        const ss = snap(st, p => p + len <= drag.hi);
+        if (ss !== st) st = ss; else { const ee = snap(st + len, p => p - len >= drag.lo); if (ee !== st + len) st = ee - len; }
+        l.start = st; l.end = st + len;
       } else if (drag.mode === "l") {
-        l.start = Math.min(drag.en - MIN_LEN, Math.max(drag.lo, drag.s + d));
+        let st = Math.min(drag.en - minLen, Math.max(drag.lo, drag.s + d));
+        l.start = snap(st, p => p <= drag.en - minLen && p >= drag.lo);
       } else {
-        l.end = Math.max(drag.s + MIN_LEN, Math.min(drag.hi, drag.en + d));
+        let en = Math.max(drag.s + minLen, Math.min(drag.hi, drag.en + d));
+        l.end = snap(en, p => p >= drag.s + minLen && p <= drag.hi);
       }
       renderLanes(); preview();
     });
@@ -1236,7 +1254,7 @@ const Vertical = (() => {
         if (!drag.moved) { if (drag.l) selectLayer(drag.l, true); else selectLayer(null, false); }
         else if (drag.l && !layerOn(drag.l, stNow())) setTime(drag.mode === "r" ? drag.l.end - 0.05 : drag.l.start + 0.01); // show the text you just moved
       }
-      drag = null;
+      drag = null; stripSnap(null);
     };
     strip.addEventListener("pointerup", up); strip.addEventListener("pointercancel", up);
     $("st-add").addEventListener("click", () => {

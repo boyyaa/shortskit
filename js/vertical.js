@@ -1003,7 +1003,7 @@ const Vertical = (() => {
     return `<span class="st-h st-h-l" data-h="l"></span><i>${i + 1}</i><b>${escapeHtml(l.text.split("\n")[0])}</b><span class="st-h st-h-r" data-h="r"></span>`;
   }
   // Rows show a 15-second window around the playhead (like CapCut); short videos fit whole.
-  const ST_WIN = 15;
+  let ST_WIN = 15; // seconds shown in the rows; pinch to change (5–60)
   // While you scrub, the timeline follows your finger, not the video's reported time
   // (iPhone reports in-between times while seeking, which made the strip jitter).
   let stT = null;
@@ -1077,10 +1077,25 @@ const Vertical = (() => {
     try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
     ["st-head", "st-sum-head"].forEach(id => { const h = $(id); h.classList.remove("snap"); void h.offsetWidth; h.classList.add("snap"); });
   }
+  // Which bar (and which part) is under the finger — forgiving: edges count from 24px away.
+  function hitBar(x, y) {
+    const lanes = [...$("st-lanes").querySelectorAll(".st-lane")];
+    const lane = lanes.find(n => { const r = n.getBoundingClientRect(); return y >= r.top - 3 && y <= r.bottom + 3; });
+    if (!lane) return null;
+    const bar = lane.querySelector(".st-bar"); if (!bar) return null;
+    const l = layers[+bar.dataset.i], r = bar.getBoundingClientRect(), EDGE = 24;
+    const dl = Math.abs(x - r.left), dr = Math.abs(x - r.right);
+    const wide = r.width > EDGE * 2.5; // short bars: keep the middle third for moving
+    if (dl <= EDGE && dl <= dr && (wide || x < r.left + r.width / 3)) return { l, h: "l" };
+    if (dr <= EDGE && (wide || x > r.right - r.width / 3)) return { l, h: "r" };
+    if (x >= r.left && x <= r.right) return { l, h: "move" };
+    return null;
+  }
   function bindStudio() {
     const tl = $("st-tl");
     $("vz-video").addEventListener("play", () => { stT = null; });
     let drag = null;
+    const touches = new Map();
     const v = () => $("vz-video");
     const setTime = tm => {
       const dur = studioDur();
@@ -1090,7 +1105,7 @@ const Vertical = (() => {
       renderLanes(); preview();
     };
     tl.addEventListener("pointerdown", e => {
-      tl.setPointerCapture(e.pointerId);
+      try { tl.setPointerCapture(e.pointerId); } catch (err) {}
       e.preventDefault();
       const dur = studioDur();
       if (e.target.closest("#st-sum-wrap")) {  // top row: put the playhead where you touch, then slide
@@ -1100,11 +1115,17 @@ const Vertical = (() => {
         return;
       }
       const rr = $("st-rows").getBoundingClientRect(), view = stView();
-      const bar = e.target.closest(".st-bar");
-      if (bar) {
-        const l = layers[+bar.dataset.i], h = e.target.closest(".st-h");
+      touches.set(e.pointerId, e.clientX);
+      if (touches.size === 2) { // two fingers on the rows: zoom the timeline
+        const [a, b] = [...touches.values()];
+        drag = { kind: "pinch", d0: Math.abs(a - b) || 1, w0: ST_WIN };
+        return;
+      }
+      const hit = hitBar(e.clientX, e.clientY);
+      if (hit) {
+        const l = hit.l;
         selectLayer(l, false);
-        drag = { kind: "bar", l, h: h ? h.dataset.h : "move", x: e.clientX, s: l.start, en: l.end === Infinity ? dur : l.end,
+        drag = { kind: "bar", l, h: hit.h, x: e.clientX, s: l.start, en: l.end === Infinity ? dur : l.end,
                  spp: view.win / rr.width, dur, tol: (12 / rr.width) * view.win, t0: stNow() };
         return;
       }
@@ -1120,7 +1141,14 @@ const Vertical = (() => {
       setTime(tm);
     }
     tl.addEventListener("pointermove", e => {
+      if (touches.has(e.pointerId)) touches.set(e.pointerId, e.clientX);
       if (!drag) return;
+      if (drag.kind === "pinch") {
+        if (touches.size < 2) return;
+        const [a, b] = [...touches.values()];
+        ST_WIN = Math.min(60, Math.max(5, drag.w0 * drag.d0 / (Math.abs(a - b) || 1)));
+        renderLanes(); return;
+      }
       if (drag.kind === "abs") { moveAbs(e.clientX); return; }
       if (drag.kind === "rel") {
         if (!drag.centered) { moveAbsIn(e.clientX, drag.r, studioDur(), drag.tol); return; }
@@ -1147,7 +1175,9 @@ const Vertical = (() => {
       }
       renderLanes(); preview();
     });
-    const up = () => {
+    const up = e => {
+      touches.delete(e.pointerId);
+      if (drag && drag.kind === "pinch") { if (touches.size === 0) drag = null; return; }
       if (drag && drag.kind === "bar") { // show the text: jump inside it if the playhead is outside
         const l = drag.l, ct = stNow();
         if (kind === "video" && !layerOn(l, ct)) setTime(drag.h === "r" ? l.end - 0.05 : l.start + 0.01);

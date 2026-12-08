@@ -997,3 +997,11 @@ html.scroll-lock body { touch-action: none; }
   .st-rows .st-head { top: -2px; bottom: -2px; }
 }
 @media (max-width: 820px) { .st-lanes { position: relative; } }
+/* v4.4 — text editor: bigger rows and handles (edges also grab from 24px away in code) */
+@media (max-width: 820px) {
+  .st-lane { height: 44px; }
+  .st-lanes { max-height: 150px; }
+  .st-h { width: 22px; position: relative; }
+  .st-bar.sel .st-h::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 14px; margin: -7px 0 0 -1.5px; border-radius: 2px; background: #555; }
+  .st-bar b { font-size: 13px; }
+}

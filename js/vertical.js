@@ -639,10 +639,18 @@ const Vertical = (() => {
   }
   function setZoom(z) {
     zoom = Math.min(3, Math.max(minZoom() - 1e-6, z));
-    $("vz-zoom-label").textContent = Math.round(zoom * 100) + "%";
+    if (document.activeElement !== $("vz-zoom-label")) $("vz-zoom-label").value = Math.round(zoom * 100);
     preview();
     updateSummaries();
     updateFillAff();
+  }
+  // Type the size as a number (e.g. 120 = 120%). Applied on Enter or when the field loses focus.
+  function bindZoomInput() {
+    const f = $("vz-zoom-label");
+    const apply = () => { const n = parseFloat(f.value); if (isFinite(n) && n > 0) setZoom(n / 100); f.value = Math.round(zoom * 100); };
+    f.addEventListener("change", apply);
+    f.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); f.blur(); } });
+    f.addEventListener("focus", () => f.select());
   }
   function bindFraming() {
     const stage = $("vz-stage"), c = $("vz-canvas");
@@ -1420,7 +1428,7 @@ const Vertical = (() => {
   }
 
   function ready() {
-    posX = posY = 0.5; zoom = 1; $("vz-zoom-label").textContent = "100%";
+    posX = posY = 0.5; zoom = 1; $("vz-zoom-label").value = 100;
     $("vz-empty").hidden = true;
     $("vz-export").disabled = false;
     updateFitUI();
@@ -1465,6 +1473,7 @@ const Vertical = (() => {
     document.querySelectorAll("#vz-mode .seg-btn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     document.querySelectorAll("#vz-platform .seg-btn").forEach(b => b.addEventListener("click", () => setPlatform(b.dataset.p)));
     bindFraming();
+    bindZoomInput();
     $("vz-text").addEventListener("input", () => { preview(); updateSummaries(); });
     $("vz-remove").addEventListener("click", removeMedia);
     bindRank();

@@ -740,3 +740,13 @@ html:not(.touch) .aff-pick .aff-ai[data-ai="copy"] { grid-column: 1 / -1; }
 
 /* v2.9 — once a video is in, the editor needs the room: hide the intro */
 #panel-safezone:has(#vz-drop.has-file) .panel-head { display: none; }
+
+/* v3.0 — size can be typed as a number */
+.zoom-num { display: inline-flex; align-items: center; gap: 2px; padding: 0 8px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.zoom-num input { width: 48px; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.zoom-num input::-webkit-outer-spin-button, .zoom-num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.zoom-num input:focus { outline: none; }
+.zoom-num:focus-within { border-color: var(--accent); }
+.zoom-row .zoom-num span { min-width: 0; color: var(--muted); }
+#vz-zoom-label { width: 52px; min-width: 0; height: auto; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+.zoom-row .zoom-num > span { display: inline; }

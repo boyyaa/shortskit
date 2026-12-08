@@ -798,6 +798,54 @@ const Vertical = (() => {
     }, 120);
     document.querySelectorAll("#vz-tools button").forEach(b => b.classList.toggle("active", !!($(b.dataset.sec) && $(b.dataset.sec).open)));
   }
+  // Phones: cutting gets its own screen — the preview and the bar, nothing else. Up to 3 parts, joined.
+  const CUT_MAX = 3;
+  let cutSnap = null, cutMoved = [];
+  function cutSelectionTouched() {
+    const v = $("vz-video"); if (!v.duration) return false;
+    const { start, end } = trimRange(v);
+    return start > 0.05 || end < v.duration - 0.05;
+  }
+  function updateCutAdd() {
+    const b = $("cut-add"); if (!b) return;
+    if (clips.length >= CUT_MAX) { b.textContent = t("cut.full"); b.disabled = true; }
+    else { b.textContent = tf("cut.add", { n: clips.length }); b.disabled = false; }
+  }
+  function openCutSheet() {
+    const v = $("vz-video");
+    cutSnap = { clips: clips.map(c => ({ ...c })), start: $("vz-start").value, end: $("vz-end").value, mode: clipMode };
+    const move = (el, slot) => { if (!el) return; cutMoved.push([el, el.parentNode, el.nextSibling]); $(slot).appendChild(el); };
+    cutMoved = [];
+    move($("vz-stage"), "cut-stage-slot");
+    move($("vz-player"), "cut-player-slot");
+    const body = document.querySelector("#vz-trim > .acc-body");
+    move(body.querySelector(".tl-wrap"), "cut-tl-slot");
+    move($("tl-ruler"), "cut-tl-slot");
+    move($("vz-clips"), "cut-tl-slot");
+    $("cut-sheet").hidden = false; document.body.classList.add("tx-sheet-open");
+    updateCutAdd(); renderClips();
+    if (v.duration) v.currentTime = trimRange(v).start;
+    preview();
+  }
+  function closeCutSheet(apply) {
+    const v = $("vz-video");
+    if (apply) {
+      // a part picked but not yet added counts too, when other parts exist
+      if (clips.length && clips.length < CUT_MAX && cutSelectionTouched()) addClip();
+      if (clips.length >= 2) { const j = document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]'); if (j) j.click(); }
+    } else if (cutSnap) {
+      clips.length = 0; cutSnap.clips.forEach(c => clips.push(c));
+      $("vz-start").value = cutSnap.start; $("vz-end").value = cutSnap.end;
+      clipMode = cutSnap.mode;
+      document.querySelectorAll("#vz-clip-mode .seg-btn").forEach(x => x.classList.toggle("active", x.dataset.cm === clipMode));
+    }
+    if (!v.paused) v.pause();
+    cutMoved.reverse().forEach(([el, parent, next]) => parent.insertBefore(el, next && next.parentNode === parent ? next : null));
+    cutMoved = []; cutSnap = null;
+    $("cut-sheet").hidden = true; document.body.classList.remove("tx-sheet-open");
+    renderClips(); updateExportLabel(); updateSummaries(); preview();
+  }
+
   // Phones: text is written on its own full screen and only applied when OK is pressed.
   let sheetColor = null;
   function openTextSheet() {
@@ -857,6 +905,7 @@ const Vertical = (() => {
     });
     document.querySelectorAll("#vz-tools button").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.sec === "sec-text" && isPhone()) { openTextSheet(); return; }
+      if (b.dataset.sec === "vz-trim" && isPhone()) { openCutSheet(); return; }
       const d = $(b.dataset.sec); if (!d) return;
       d.open = !d.open; updateTools();
     }));
@@ -865,6 +914,13 @@ const Vertical = (() => {
     const locked = () => document.documentElement.classList.contains("scroll-lock");
     document.addEventListener("touchmove", e => { if (locked() && e.cancelable) e.preventDefault(); }, { passive: false });
     document.addEventListener("wheel", e => { if (locked() && e.cancelable && !e.target.closest("#vz-stage")) e.preventDefault(); }, { passive: false });
+    $("cut-ok").addEventListener("click", () => closeCutSheet(true));
+    $("cut-cancel").addEventListener("click", () => closeCutSheet(false));
+    $("cut-add").addEventListener("click", () => {
+      if (clips.length >= CUT_MAX) return;
+      const v = $("vz-video"); if (!v.duration) return;
+      addClip(); updateCutAdd();
+    });
     $("tx-sheet-ok").addEventListener("click", () => closeTextSheet(true));
     $("tx-sheet-cancel").addEventListener("click", () => closeTextSheet(false));
     updateAppChip();
@@ -1111,6 +1167,7 @@ const Vertical = (() => {
       list.appendChild(li);
     });
     $("vz-clips-empty").hidden = clips.length > 0;
+    updateCutAdd();
     $("vz-clip-mode-row").hidden = clips.length < 2;
     // timeline
     const bar = $("vz-timeline");

@@ -2218,84 +2218,21 @@ const Vertical = (() => {
     $("ai-ready-edit").addEventListener("click", () => { $("ai-ready").hidden = true; });
   }
 
-  // ---------- ✍️ one sentence = edited (parsed on the device, no questions) ----------
-  let pendingCmd = null;
-  function runCommand(text) {
-    text = String(text || "").trim();
-    if (!text || typeof Command === "undefined") return;
-    const v = $("vz-video"), dur = kind === "video" && v.duration ? v.duration : 0;
-    if (!kind) { pendingCmd = text; showCmdResult(null, text); return; } // no video yet: do it when one is added
-    const r = Command.parse(text, dur);
-    const p = r.p;
-    if (Object.keys(p).length) {
-      applyPreset(p);
-      // "fill" really fills (undo any pinch-out); "show all" shows the whole picture
-      const zm = p.mode === "crop" ? 1 : p.mode === "blur" ? "whole" : p.zoom;
-      if (p.mode === "crop") posX = posY = 0.5;
-      const keep = { clips: p.clips, join: p.join, track: p.track, zoom: zm };
-      pendingPreset = keep;
-      applyPendingPreset(true);
-    }
-    if (r.sound !== null) setSound(r.sound);
-    if (r.title) {
-      titleLayers().forEach(l => layers.splice(layers.indexOf(l), 1));
-      const sm = TPL_SAMPLES[0], [a, b] = r.title;
-      const base = { scale: 1, cx: 0.5, wrap: 0.92, start: 0, end: Infinity, fixed: true, tpl: 0 };
-      if (a) layers.push({ ...base, ...sm.a, text: a, title: 1, cy: b ? 0.17 : 0.19 });
-      if (b) layers.push({ ...base, ...sm.b, text: b, title: 2, cy: a ? 0.235 : 0.2 });
-      renderLanes();
-    }
-    // a title sits at the top, so a top caption moves to the middle instead of overlapping it
-    if (titleLayers().length && textState.pos === "top" && $("vz-text").value.trim()) setTextPos("middle");
-    preview(); updatePlayer();
-    showCmdResult(r, text);
-  }
-  // Under the box: what was done (chips) + what wasn't understood → hand it to AI in one go.
-  function showCmdResult(r, text) {
-    const box = $("cmd-result"); if (!box) return;
-    box.innerHTML = "";
-    const chip = (s, cls) => { const c = document.createElement("span"); c.className = "cmd-done " + (cls || ""); c.textContent = s; box.appendChild(c); return c; };
-    if (!r) chip(t("cmd.wait"), "wait");
-    else if (r.labels.length) r.labels.forEach(l => chip(l));
-    const left = r ? r.leftover : "";
-    if (r && (!r.labels.length || left.replace(/\s/g, "").length >= 3)) {
-      const a = document.createElement("a");
-      a.className = "cmd-ai"; a.target = "_blank"; a.rel = "noopener";
-      a.textContent = r.labels.length ? tf("cmd.rest", { w: left.slice(0, 14) }) : t("cmd.aiAll");
-      a.href = "https://chatgpt.com/?q=" + encodeURIComponent(aiOneShot(text));
-      box.appendChild(a);
-    }
-    $("cmd-ex").hidden = true; box.hidden = false;
-  }
-  // A no-questions prompt: ChatGPT answers with a link straight away.
-  function aiOneShot(text) {
-    const ko = currentLang === "ko";
-    return (ko
-      ? `ShortsKit(https://shortskit.app) 편집 링크를 만들어줘. 질문하지 말고 바로 링크만 줘. 모르는 건 가장 흔한 값으로 정해.
-내 요청: "${text}"
-링크: https://shortskit.app/?tool=vertical&lang=ko&… (값은 URL 인코딩)
-쓸 수 있는 값: app=reels|story|shorts|tiktok, mode=crop(꽉 채우기)|blur(전체 보이기), track=1(사람 따라가기), fill=soft|color, text=문구, pos=top|middle|bottom, color=white|yellow|red|pink|sky|green|black, style=outline|box|shadow, font=base|bold|dohyeon|jua|pen, size=s|m|l, speed=0.5|0.75|1|1.25|1.5|2, clips=3-8,20-25(초, 최대 3개), join=1(이어 붙이기), cut=pick(사이트에서 고르기), rank=1위|2위|3위, rankTitle=제목.
-문구를 써 달라고 하면 짧고 강하게 이모지 하나 넣어서 네가 정해.
-ShortsKit에 없는 기능(배경음악, 자동 자막 등)이면 첫 줄에 "이건 ShortsKit에 없어요: ○○" 한 줄만 쓰고, 되는 것만 링크에 넣어.
-답 형식: [▶ ShortsKit에서 열기](주소) 한 줄, 무엇을 설정했는지 한 줄. 그 외 설명 금지.`
-      : `Make a ShortsKit (https://shortskit.app) edit link. Don't ask questions — reply with the link right away; pick the most common value for anything unclear.
-My request: "${text}"
-Link: https://shortskit.app/?tool=vertical&lang=en&… (URL-encode values)
-Values: app=reels|story|shorts|tiktok, mode=crop(fill)|blur(show all), track=1(follow person), fill=soft|color, text=caption, pos=top|middle|bottom, color=white|yellow|red|pink|sky|green|black, style=outline|box|shadow, font=base|bold|dohyeon|jua|pen, size=s|m|l, speed=0.5|0.75|1|1.25|1.5|2, clips=3-8,20-25(seconds, max 3), join=1, cut=pick, rank=a|b|c, rankTitle=title.
-If I ask you to write a caption, write a short punchy one with one emoji.
-If something isn't a ShortsKit feature (music, auto captions…), say "ShortsKit can't do: …" in one line first, then link what it can do.
-Reply: [▶ Open in ShortsKit](URL) on one line, one line on what it sets. Nothing else.`);
-  }
+  // ✍️ Write what you want → it goes to ChatGPT with the choice table; the link back fills everything in.
   function bindCommand() {
     const f = $("cmd-form"); if (!f) return;
-    f.addEventListener("submit", e => { e.preventDefault(); $("cmd-input").blur(); runCommand($("cmd-input").value); });
-    $("cmd-input").addEventListener("input", () => { if (!$("cmd-input").value) { $("cmd-result").hidden = true; $("cmd-ex").hidden = false; } });
+    f.addEventListener("submit", e => {
+      e.preventDefault(); $("cmd-input").blur();
+      if (window.AIHelp) window.open(AIHelp.chatUrl($("cmd-input").value), "_blank", "noopener");
+    });
     $("cmd-ai-open").addEventListener("click", () => $("ai-open").click());
+    // examples only fill the box (the person still sends it)
     document.querySelectorAll("#cmd-ex button:not(.cmd-more)").forEach(b => b.addEventListener("click", () => {
       $("cmd-input").value = b.textContent.replace(/^[^\p{L}\p{N}"“]+/u, "").trim();
-      runCommand($("cmd-input").value);
+      $("cmd-input").focus();
     }));
   }
+
 
   // ---------- presets from a link (e.g. made by an AI assistant) ----------
   const COLOR_NAMES = { white: "#ffffff", yellow: "#FFE14D", red: "#FF4D4D", pink: "#FF7AB6", sky: "#4DD8FF", blue: "#4DD8FF", green: "#5CFF8A", black: "#111111" };
@@ -2413,7 +2350,6 @@ Reply: [▶ Open in ShortsKit](URL) on one line, one line on what it sets. Nothi
     preview();
     updatePlayer();
     applyPendingPreset();
-    if (pendingCmd) { const c = pendingCmd; pendingCmd = null; runCommand(c); }
     showAiReady();
   }
 

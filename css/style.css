@@ -1192,3 +1192,8 @@ html.scroll-lock body { touch-action: none; }
   .ai-ready-btns .btn { padding: 12px 8px; font-size: 15px; }
   body:has(#ai-ready:not([hidden])) #vz-fill-hint { display: none !important; }
 }
+/* v5.7 — phones: back from ChatGPT → the box shows the request + what got set; no duplicate card, no intro text */
+@media (max-width: 820px) {
+  html.from-ai #ai-banner.has-preset { display: none !important; }
+  html.from-ai #panel-safezone h1[data-i18n="sz.title"], html.from-ai #panel-safezone p[data-i18n="sz.desc"] { display: none; }
+}

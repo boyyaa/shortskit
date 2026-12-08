@@ -90,6 +90,18 @@
     const bar = document.getElementById("ai-banner"), top = document.createElement("label");
     top.htmlFor = fileInput.id; top.className = "fd-preset ai-preset-top"; bar.prepend(top); bar.classList.add("has-preset");
     window.AIPreset = { src, chips }; // the phone's "all set" sheet shows these once the video is in
+    // What they asked AI for shows in the box, and what got set shows right under it.
+    const inp = document.getElementById("cmd-input"), res = document.getElementById("cmd-result");
+    if (inp && q.has("ask")) inp.value = get("ask").slice(0, 300);
+    const paintRes = () => {
+      if (!res) return;
+      res.innerHTML = chips().map(c => `<span class="cmd-done">${esc(c)}</span>`).join("");
+      res.hidden = false; document.getElementById("cmd-ex").hidden = true;
+    };
+    document.documentElement.classList.add("from-ai");
+    const sub = document.querySelector('#vz-empty [data-i18n="vz.emptySub"]');
+    if (sub && typeof t === "function") { sub.dataset.i18n = "ai.emptySub"; sub.textContent = t("ai.emptySub"); }
+    paintRes(); document.addEventListener("langchange", () => setTimeout(paintRes));
     const paint = () => { box.innerHTML = top.innerHTML = html(); };
     paint(); document.addEventListener("langchange", () => setTimeout(paint));
     fileInput.addEventListener("change", () => { if (fileInput.files.length) bar.hidden = true; });

@@ -1285,10 +1285,10 @@ const Vertical = (() => {
     document.addEventListener("wheel", e => { if (locked() && e.cancelable && !e.target.closest("#vz-stage")) e.preventDefault(); }, { passive: false });
     $("vz-ai-line").addEventListener("click", () => $("ai-open").click());
     // 💾 in the tool bar = the page's save button; it shows the progress while saving.
-    $("vz-tool-save").addEventListener("click", () => { if (!exporting) $("vz-export").click(); });
+    $("vz-tool-save").addEventListener("click", () => { if (exporting) stopExport(); else $("vz-export").click(); });
     const syncSave = () => {
       const b = $("vz-tool-save"), bar = $("vz-progress");
-      if (exporting && !bar.hidden) { b.textContent = tf("tool.saving", { p: parseInt(bar.firstElementChild.style.width, 10) || 0 }); b.classList.add("busy"); }
+      if (exporting && !bar.hidden) { b.textContent = tf("tool.stopping", { p: parseInt(bar.firstElementChild.style.width, 10) || 0 }); b.classList.add("busy"); }
       else { b.textContent = t("tool.save"); b.classList.remove("busy"); }
     };
     new MutationObserver(syncSave).observe($("vz-progress"), { attributes: true, subtree: true, attributeFilter: ["style", "hidden"] });
@@ -1732,6 +1732,8 @@ const Vertical = (() => {
       v.currentTime = t;
     });
   }
+  let exportAbort = false;
+  const abortErr = () => { const e = new Error("stopped"); e.name = "AbortError"; return e; };
   async function recordRangesWC(v, ctx, out, W, H, ranges, onProgress) {
     audioTrack(v); // makes sure the Web Audio graph exists
     if (!(await WcEncoder.audioOk(audioCtx ? audioCtx.sampleRate : 48000))) return null;
@@ -1779,7 +1781,7 @@ const Vertical = (() => {
             enc.add(out, tOut);
             const nowMs = performance.now();
             if (nowMs - lastUi > 120) { lastUi = nowMs; preview(); updateTimelineHead(); onProgress(k, (mediaTime - start) / (end - start)); }
-            return mediaTime >= end - 0.02 || v.ended;
+            return exportAbort || mediaTime >= end - 0.02 || v.ended;
           };
           if (hasRVFC) {
             const onFrame = (now, meta) => { if (draw(meta.mediaTime)) resolve(); else v.requestVideoFrameCallback(onFrame); };
@@ -1792,6 +1794,7 @@ const Vertical = (() => {
         });
         capturing = false;
         v.pause();
+        if (exportAbort) break;
         const need = Math.round(outLen * pcm.sampleRate);
         for (let c = 0; c < 2; c++) {
           const flat = new Float32Array(need);
@@ -1806,6 +1809,7 @@ const Vertical = (() => {
       if (tap) { try { audioSource.disconnect(tap); tap.disconnect(); sink.disconnect(); } catch (e) {} }
     }
     frameTime = null;
+    if (exportAbort) { try { enc.close(); } catch (e) {} throw abortErr(); }
     let audio = null;
     if (heard) {
       const join = arr => { const n = arr.reduce((a, x) => a + x.length, 0), r = new Float32Array(n); let o = 0; for (const x of arr) { r.set(x, o); o += x.length; } return r; };
@@ -1819,7 +1823,7 @@ const Vertical = (() => {
       try {
         const blob = await recordRangesWC(v, ctx, out, W, H, ranges, onProgress);
         if (blob) return blob;
-      } catch (e) { console.warn("WebCodecs save failed, using MediaRecorder", e); }
+      } catch (e) { if (exportAbort || e.name === "AbortError") throw e; console.warn("WebCodecs save failed, using MediaRecorder", e); }
     }
     return recordRangesMR(v, ctx, out, W, H, mime, ranges, onProgress);
   }
@@ -1855,7 +1859,7 @@ const Vertical = (() => {
           if (manual) vtrack.requestFrame();
           const nowMs = performance.now();
           if (nowMs - lastUi > 120) { lastUi = nowMs; preview(); updateTimelineHead(); onProgress(k, (mediaTime - start) / (end - start)); }
-          return mediaTime >= end - 0.02 || v.ended;
+          return exportAbort || mediaTime >= end - 0.02 || v.ended;
         };
         if (hasRVFC) {
           const onFrame = (now, meta) => { if (draw(meta.mediaTime)) resolve(); else v.requestVideoFrameCallback(onFrame); };
@@ -1866,12 +1870,14 @@ const Vertical = (() => {
           tick();
         }
       });
+      if (exportAbort) break;
     }
     frameTime = null;
     v.pause();
     rec.stop();
     await stopped;
     stream.getVideoTracks().forEach(tr => tr.stop());
+    if (exportAbort) throw abortErr();
     return new Blob(chunks, { type: mime.split(";")[0] });
   }
 
@@ -1920,29 +1926,42 @@ const Vertical = (() => {
       status.textContent = label(p);
       $("vz-progress").firstElementChild.style.width = p + "%";
     };
-    if (join) {
-      const blob = await recordRanges(v, ctx, out, W, H, mime, ranges, (k, frac) => showProgress(k, frac, p => tf("rf.saving", { p })));
-      downloadBlob(blob, `${fileName}_highlight_${ranges.length}clips.${extOf(blob)}`);
-    } else {
-      for (let i = 0; i < ranges.length; i++) {
-        const blob = await recordRanges(v, ctx, out, W, H, mime, [ranges[i]], (k, frac) =>
-          showProgress(i, frac, p => ranges.length > 1 ? tf("clip.saving", { i: i + 1, n: ranges.length, p }) : tf("rf.saving", { p })));
-        const name = ranges.length > 1 ? `${fileName}_clip${i + 1}.${extOf(blob)}` : `${fileName}_vertical_${W}x${H}.${extOf(blob)}`;
-        downloadBlob(blob, name);
+    exportAbort = false; $("vz-stop").hidden = false;
+    let stopped = false;
+    try {
+      if (join) {
+        const blob = await recordRanges(v, ctx, out, W, H, mime, ranges, (k, frac) => showProgress(k, frac, p => tf("rf.saving", { p })));
+        downloadBlob(blob, `${fileName}_highlight_${ranges.length}clips.${extOf(blob)}`);
+      } else {
+        for (let i = 0; i < ranges.length; i++) {
+          const blob = await recordRanges(v, ctx, out, W, H, mime, [ranges[i]], (k, frac) =>
+            showProgress(i, frac, p => ranges.length > 1 ? tf("clip.saving", { i: i + 1, n: ranges.length, p }) : tf("rf.saving", { p })));
+          const name = ranges.length > 1 ? `${fileName}_clip${i + 1}.${extOf(blob)}` : `${fileName}_vertical_${W}x${H}.${extOf(blob)}`;
+          downloadBlob(blob, name);
+        }
       }
+    } catch (e) {
+      if (!(exportAbort || e.name === "AbortError")) { console.error(e); status.textContent = t("rf.unsupported"); }
+      stopped = exportAbort;
     }
 
-    if (audioCtx) audioSource.connect(audioCtx.destination);
+    if (audioCtx) { try { audioSource.connect(audioCtx.destination); } catch (e) {} }
     v.muted = wasMuted;
     v.loop = true;
-    status.textContent = ranges.length > 1 && !join ? tf("clip.done", { n: ranges.length }) : t("rf.done");
+    frameTime = null;
+    if (stopped) status.textContent = t("rf.stopped");
+    else if (status.textContent !== t("rf.unsupported")) status.textContent = ranges.length > 1 && !join ? tf("clip.done", { n: ranges.length }) : t("rf.done");
     $("vz-progress").hidden = true;
+    $("vz-stop").hidden = true;
     $("vz-export").disabled = false;
-    exporting = false;
+    exporting = false; exportAbort = false;
     renderOverlay();
     updatePlayer();
     updateTextBox();
   }
+
+  // Stop saving: the recording loop ends at its next frame and nothing is downloaded.
+  function stopExport() { if (exporting) exportAbort = true; }
 
   // ---------- presets from a link (e.g. made by an AI assistant) ----------
   const COLOR_NAMES = { white: "#ffffff", yellow: "#FFE14D", red: "#FF4D4D", pink: "#FF7AB6", sky: "#4DD8FF", blue: "#4DD8FF", green: "#5CFF8A", black: "#111111" };
@@ -2093,6 +2112,7 @@ const Vertical = (() => {
     bindRank();
     bindTrack();
     bindPhoneEdit();
+    $("vz-stop").addEventListener("click", stopExport);
     bindChart();
     document.querySelectorAll("#vz-hook-cats button").forEach(b => b.addEventListener("click", () => {
       hookCat = b.dataset.cat;

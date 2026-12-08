@@ -2198,6 +2198,23 @@ const Vertical = (() => {
   }
   function stopExport() { if (exporting) exportAbort = true; }
 
+  // ---------- 🤖 came from ChatGPT/Claude with a link: after the video goes in, it's all set → save, or edit more? ----------
+  let aiReadyShown = false;
+  function showAiReady() {
+    const P = window.AIPreset, sh = $("ai-ready");
+    if (!P || aiReadyShown || !sh || !isPhone()) return;
+    aiReadyShown = true;
+    $("ai-ready-title").textContent = tf("ar.title", { src: P.src });
+    const box = $("ai-ready-chips"); box.innerHTML = "";
+    P.chips().forEach(c => { const i = document.createElement("i"); i.textContent = c; box.appendChild(i); });
+    sh.hidden = false;
+  }
+  function bindAiReady() {
+    if (!$("ai-ready")) return;
+    $("ai-ready-save").addEventListener("click", () => { $("ai-ready").hidden = true; $("vz-tool-save").click(); });
+    $("ai-ready-edit").addEventListener("click", () => { $("ai-ready").hidden = true; });
+  }
+
   // ---------- ✍️ one sentence = edited (parsed on the device, no questions) ----------
   let pendingCmd = null;
   function runCommand(text) {
@@ -2297,6 +2314,7 @@ Reply: [▶ Open in ShortsKit](URL) on one line, one line on what it sets. Nothi
         if (!sw) $("vz-text-custom").value = hex;
       }
     }
+    if (p.sound) { const lv = /^(off|0|mute)$/i.test(p.sound) ? 0 : /^(low|0\.3)$/i.test(p.sound) ? 0.3 : 1; setSound(lv); }
     if (p.speed) { const r = [0.5, 0.75, 1, 1.25, 1.5, 2].find(x => x === +p.speed); if (r) setSpeed(r); }
     if (p.rank) {
       $("rk-items").value = p.rank.split(/[|;]/).map(x => x.trim()).filter(Boolean).slice(0, 7).join("\n");
@@ -2314,7 +2332,7 @@ Reply: [▶ Open in ShortsKit](URL) on one line, one line on what it sets. Nothi
       if (p.chartPos) click(`#ch-pos .seg-btn[data-pos="${p.chartPos === "middle" ? "middle" : "top"}"]`);
       updateChartUI();
     }
-    pendingPreset = { zoom: p.zoom, cut: p.cut, clips: p.clips, join: p.join, track: p.track, chart: p.chart, rank: p.rank, text: p.text, mode: p.mode };
+    pendingPreset = { zoom: p.zoom, cut: p.cut, clips: p.clips, join: p.join, track: p.track, chart: p.chart, rank: p.rank, text: p.text, mode: p.mode, title: p.title };
     if (p.text || p.pos) $("sec-text").open = !!p.text; // show the text section when the link set text
     preview();
     updateSummaries();
@@ -2324,6 +2342,15 @@ Reply: [▶ Open in ShortsKit](URL) on one line, one line on what it sets. Nothi
     const p = pendingPreset;
     if (!p) return;
     pendingPreset = null;
+    if (p.title) { // the two-line title (layers are reset when a video loads, so it goes in here)
+      const [ta, tb] = String(p.title).split("|").map(x => x.trim().slice(0, 40));
+      titleLayers().forEach(l => layers.splice(layers.indexOf(l), 1));
+      const sm = TPL_SAMPLES[0], base = { scale: 1, cx: 0.5, wrap: 0.92, start: 0, end: Infinity, fixed: true, tpl: 0 };
+      if (ta) layers.push({ ...base, ...sm.a, text: ta, title: 1, cy: tb ? 0.17 : 0.19 });
+      if (tb) layers.push({ ...base, ...sm.b, text: tb, title: 2, cy: ta ? 0.235 : 0.2 });
+      if (textState.pos === "top" && $("vz-text").value.trim()) setTextPos("middle");
+      renderLanes(); preview();
+    }
     if (p.zoom === "whole") fitWhole();
     else if (p.zoom && isFinite(+p.zoom)) setZoom(+p.zoom);
     const v = $("vz-video");
@@ -2381,6 +2408,7 @@ Reply: [▶ Open in ShortsKit](URL) on one line, one line on what it sets. Nothi
     updatePlayer();
     applyPendingPreset();
     if (pendingCmd) { const c = pendingCmd; pendingCmd = null; runCommand(c); }
+    showAiReady();
   }
 
   function loadFile(file) {
@@ -2426,6 +2454,7 @@ Reply: [▶ Open in ShortsKit](URL) on one line, one line on what it sets. Nothi
     bindTrack();
     bindPhoneEdit();
     bindCommand();
+    bindAiReady();
     $("vz-stop").addEventListener("click", stopExport);
     $("vz-vol").addEventListener("click", () => setSound(SOUND_STEPS[(SOUND_STEPS.indexOf(soundLevel) + 1) % SOUND_STEPS.length]));
     bindChart();

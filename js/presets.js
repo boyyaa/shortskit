@@ -19,7 +19,7 @@
 
   if (tool === "safezone") {
     const p = {};
-    ["app", "grid", "mode", "fill", "text", "pos", "style", "font", "color", "size", "speed", "zoom", "cut", "clips", "join", "rank", "rankTitle", "rankAt", "rankGap", "rankFrom", "rankPos", "track"].forEach(k => { if (q.has(k)) p[k] = get(k); });
+    ["app", "grid", "mode", "fill", "text", "pos", "style", "font", "color", "size", "speed", "zoom", "cut", "clips", "join", "rank", "rankTitle", "rankAt", "rankGap", "rankFrom", "rankPos", "track", "sound", "title"].forEach(k => { if (q.has(k)) p[k] = get(k); });
     if (p.app) p.app = p.app.toLowerCase().replace("instagram", "reels").replace("youtube", "shorts");
     Vertical.applyPreset(p);
     if (p.app) notes.push(label("p." + p.app, p.app));
@@ -54,11 +54,11 @@
       if (q.has("app")) L.push("📱 " + label("p." + get("app").toLowerCase().replace("instagram", "reels").replace("youtube", "shorts"), get("app")));
       if (q.has("mode")) L.push("📐 " + label(get("mode") === "blur" ? "rf.blur" : "rf.crop", get("mode")));
       if (q.get("track") === "1") L.push(label("ai.track", "track"));
-      if (q.has("fill") && get("mode") === "blur") L.push("🎨 " + label(get("fill") === "color" ? "fill.color" : "fill.soft", get("fill")));
+      if (get("fill") === "color" && get("mode") === "blur") L.push("🎨 " + label(get("fill") === "color" ? "fill.color" : "fill.soft", get("fill")));
       if (q.has("text")) {
         L.push(`✏️ “${get("text").slice(0, 30)}${get("text").length > 30 ? "…" : ""}”`);
         const look = [];
-        if (q.has("pos")) look.push(label("tx." + get("pos"), get("pos")));
+        if (q.has("pos")) { const ps = get("pos") === "top" && q.has("title") ? "middle" : get("pos"); look.push(label("tx." + ps, ps)); } // a title takes the top
         if (FONTS[get("font")]) look.push(label(FONTS[get("font")], get("font")));
         const c = COLORS[get("color").toLowerCase()]; if (c) look.push(K(c[0], c[1]));
         if (q.has("style")) look.push(label("tx." + get("style"), get("style")));
@@ -69,6 +69,8 @@
         const n = get("rank").split(/[|;]/).filter(x => x.trim()).length;
         L.push("🏆 " + (q.has("rankTitle") ? `“${get("rankTitle").slice(0, 20)}” · ` : "") + K(`순위표 ${n}개`, `ranking of ${n}`) + (q.has("rankAt") ? " · " + K(`${sec(get("rankAt"))}부터`, `from ${sec(get("rankAt"))}`) : ""));
       }
+      if (q.has("title")) L.push("✨ " + get("title").split("|").map(x => x.trim()).filter(Boolean).join(" / ").slice(0, 40));
+      if (/^(off|0|mute)$/i.test(get("sound"))) L.push(K("🔇 소리 끔", "🔇 Sound off")); else if (/^(low|0\.3)$/i.test(get("sound"))) L.push(K("🔉 소리 작게", "🔉 Sound low"));
       if (q.has("speed") && get("speed") !== "1") L.push("⏩ " + K(`${get("speed")}배속`, `${get("speed")}x`));
       if (get("cut") === "pick" && !q.has("clips")) L.push(label("ai.pick", "cut"));
       if (q.has("clips")) {
@@ -87,6 +89,7 @@
     // Phones show the preview first, so put a tappable copy at the top as well.
     const bar = document.getElementById("ai-banner"), top = document.createElement("label");
     top.htmlFor = fileInput.id; top.className = "fd-preset ai-preset-top"; bar.prepend(top); bar.classList.add("has-preset");
+    window.AIPreset = { src, chips }; // the phone's "all set" sheet shows these once the video is in
     const paint = () => { box.innerHTML = top.innerHTML = html(); };
     paint(); document.addEventListener("langchange", () => setTimeout(paint));
     fileInput.addEventListener("change", () => { if (fileInput.files.length) bar.hidden = true; });

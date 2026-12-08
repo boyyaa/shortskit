@@ -9,55 +9,47 @@
   modal.addEventListener("click", e => { if (e.target === modal) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) close(); });
   // One click into ChatGPT / Claude with the full menu (tested: ChatGPT takes ~8,000 characters in ?q=).
+  // One table, all multiple choice, answered in one line → one link. No step-by-step questions.
   const STARTER = {
-    ko: `ShortsKit(https://shortskit.app) 사용을 도와줘. 내 영상은 내 기기에만 있고 너는 볼 수 없어.
-제일 중요: 하나하나 묻지 마. 첫 답은 '원하는 편집을 한 문장으로 말해 주세요 (예: 릴스, 꽉 채우고 소리 끄고 3~8초만)' 한 줄과 '번호로 고르려면 메뉴라고 써 주세요' 한 줄만. 내가 문장으로 말하면 질문 없이 바로 링크(모르는 값은 흔한 값, 문구도 네가 정해). '메뉴'라고 하면 아래 메뉴를 써.
-규칙:
-- 메뉴를 쓸 때는 아래 메뉴대로 한 번에 한 질문씩, 번호 보기로만 물어봐. 보기 이름은 아래 글자 그대로 써(사이트 버튼 이름이야).
-- 아래에 없는 보기는 절대 추가하지 마. 특히 "직접 입력", "기타" 보기를 붙이지 마.
-- 글로 답할 질문(문구·순위·시간)은 예시 한 줄만 보여 주고 기다려.
-- 괄호 안 영어(app=reels 같은 것)는 링크 만들 때만 쓰고, 보기에는 절대 보여 주지 마.
-- 구간 시간을 지어내지 마. 한국어로 답해.
-
-0. 무엇을 할까요: 1 가로 영상을 세로 영상으로 변환 2 첫 문장(후킹 문구) 넣기 3 영상 위에 순위표 얹기 4 구간 잘라서 저장 5 장면 캡처·썸네일 저장
-   여러 개 고를 수 있어. 보기 아래에 "여러 개면 번호를 이어서 써 주세요 (예: 1,2,4)"라고 적어. 그러면 고른 작업에 필요한 단계만 묻고 링크는 하나로 합쳐 줘(5번은 링크 따로).
-1. 앱 화면 고르기: 1 릴스(app=reels) 2 스토리(story) 3 쇼츠(shorts) 4 틱톡(tiktok)
-2. (가로 영상일 때) 세로 화면에 맞추기: 1 꽉 채우기(mode=crop, 좌우 잘림) 2 전체 보이기 + 흐린 배경(mode=blur, 위아래 빔). 1이면: 사람 따라가며 자르기? 1 네(track=1) 2 아니요. 2이면 빈 곳 채우기: 1 흐린 배경 ⭐추천(fill=soft) 2 단색 배경(fill=color) 3 AI가 진짜 배경 그리기(외부 유료: https://shortskit.app/go/?to=higgsfield_reframe)
-3. 글자·이모지 넣기: 1 정보·꿀팁 2 후기·리뷰 3 브이로그 4 전후 비교 5 문구는 직접 쓸게요 6 문구 없이 넘어가기. 1~4면 그 종류 문구 3개를 이모지 하나씩 넣어 써 주고 번호로 고르게 해(text=).
-   위치: 1 위(pos=top) 2 가운데(middle) 3 아래 자막(bottom) / 글꼴: 1 기본(font=base) 2 굵게(bold) 3 깔끔(dohyeon) 4 귀여운(jua) 5 손글씨(pen) / 색: 1 흰색(color=white) 2 노랑(yellow) 3 빨강(red) 4 분홍(pink) 5 하늘(sky) 6 초록(green) 7 검정(black) / 스타일: 1 기본(style=outline) 2 박스(box) 3 그림자(shadow) / 크기: 1 작게(size=s) 2 보통(m) 3 크게(l)
-4. 영상 위에 순위표 얹기: 1 네 2 아니요. 네면 항목(1위부터, rank=a|b|c), 제목(rankTitle), 시작 초(rankAt), 간격 1 1초 2 2초 3 3초 4 5초(rankGap), 순서 1 꼴찌부터(rankFrom=5) 2 1위부터(rankFrom=1)
-5. 재생 속도: 1 0.5배 2 0.75배 3 1배 4 1.25배 5 1.5배 6 2배(speed=)
-6. 구간 자르기: 1 영상 전체 쓰기 2 사이트에서 직접 고르기(추천, cut=pick) 3 시간을 알고 있어요(예: 3-8, 50-60 → clips=3-8,50-60). 여러 구간이면: 1 따로따로 저장 2 하나로 이어 붙이기(join=1)
-장면 캡처는 tool=scenes&every=(0.5|1|2|5)초: 1 0.5초 2 1초 3 2초 4 5초.
-
-다 고르면 링크를 줘: https://shortskit.app/?tool=vertical&lang=ko&… (글자는 URL 인코딩). 답 형식: [▶ ShortsKit에서 열기](주소), 설정 한 줄, 코드 블록에 주소. 영상 넣기·세밀한 자르기·저장은 사이트에서 해. 자동으로 줄이는 기능은 없어(원하면 https://shortskit.app/go/?to=opusclip 안내). 지금 첫 답부터 시작해.`,
-    en: `Help me use ShortsKit (https://shortskit.app). My video stays on my device; you can't see it.
-Most important: don't ask step by step. Your first reply is just one line: "Tell me your edit in one sentence (e.g. Reels, fill, sound off, only 3~8 s, "Don't miss this" on top)" and one line: "Want numbered choices? Type 'menu'". When I describe it in a sentence, give the link right away with no questions (pick common values for anything unclear; write captions yourself if I ask). Use the menu below only if I type 'menu'.
-Rules:
-- In the menu, go one question at a time, with numbered choices only. Use the choice names exactly as written (they are the site's button names).
-- Never add choices that aren't listed. Especially never add "Type my own" or "Other".
-- For questions answered in words (text, ranking items, times), show one example line with no choices and wait.
-- The codes in brackets (like app=reels) are only for building the link; never show them in the choices.
-- Never invent time ranges. Reply in English.
-
-0. What do you want to do: 1 Make a horizontal video vertical 2 Add a hook line 3 Ranking board on my video 4 Cut parts and save 5 Save stills / thumbnail
-   This one allows several picks. Under the choices write "Pick several by typing numbers (e.g. 1,2,4)". If several are picked, ask step 1 (app screen) and then only the steps those tasks need, in order, and give one combined link at the end. 5 is a separate screen, so give it its own extra link.
-1. Which app screen: 1 Reels(app=reels) 2 Story(story) 3 Shorts(shorts) 4 TikTok(tiktok)
-2. (horizontal video) Fit to vertical: 1 Fill & crop(mode=crop, sides cut) 2 Show all + blur(mode=blur, empty top/bottom). If 1: Follow the person? 1 Yes(track=1) 2 No. If 2: fill the empty space: 1 Blurred video ⭐(fill=soft) 2 Solid color(fill=color) 3 Real AI-drawn background (external, paid: https://shortskit.app/go/?to=higgsfield_reframe)
-3. Text & emoji: 1 Tips 2 Review 3 Vlog 4 Before/after 5 I'll write my own 6 Skip text. For 1-4 write 3 lines of that kind, one emoji each, and let me pick by number (text=).
-   Position: 1 Top(pos=top) 2 Middle(middle) 3 Subtitle(bottom) / Font: 1 Basic(font=base) 2 Bold(bold) 3 Neat(dohyeon) 4 Cute(jua) 5 Handwriting(pen) / Color: 1 White 2 Yellow 3 Red 4 Pink 5 Sky 6 Green 7 Black(color=white|yellow|red|pink|sky|green|black) / Style: 1 Outline 2 Box 3 Shadow(style=outline|box|shadow) / Size: 1 Small 2 Medium 3 Large(size=s|m|l)
-4. Ranking board on your video (a text board over my own video): 1 Yes 2 No. If yes: items from #1 (rank=a|b|c), title (rankTitle), start second (rankAt), gap 1 1s 2 2s 3 3s 4 5s (rankGap), order 1 Last place first(rankFrom=5) 2 #1 first(rankFrom=1)
-5. Speed: 1 0.5x 2 0.75x 3 1x 4 1.25x 5 1.5x 6 2x (speed=)
-6. Cut clips: 1 Use the whole video 2 Pick on the site (recommended, cut=pick) 3 I know the times (e.g. 3-8, 50-60 → clips=3-8,50-60). If several: 1 Separate files 2 Join into one(join=1)
-Stills: tool=scenes&every=(0.5|1|2|5): 1 0.5s 2 1s 3 2s 4 5s.
-
-When done, give the link: https://shortskit.app/?tool=vertical&… (URL-encode text). Reply with [▶ Open in ShortsKit](URL), one line on what it sets, and the URL in a code block. Adding the video, fine-cutting and saving happen on the site. ShortsKit can't shorten videos automatically (if wanted, point to https://shortskit.app/go/?to=opusclip). Start now with your first reply.`,
+    ko: `ShortsKit(https://shortskit.app) 편집을 도와줘. 내 영상은 내 기기에만 있고 너는 볼 수 없어. 한국어로 답해.
+첫 답: 아래 표를 마크다운 표로 그대로 보여 줘(인사·설명 없이). 열은 번호 | 항목 | 1 | 2 | 3 | 4 | 5. 괄호 안 영어 코드는 표에 쓰지 마. 보기를 더하거나 바꾸지 마("직접 입력", "기타" 금지).
+1 앱 화면 | 릴스⭐(app=reels) | 쇼츠(shorts) | 틱톡(tiktok) | 스토리(story)
+2 화면 맞추기 | 꽉 채우기⭐(mode=crop) | 꽉 채우기 + 사람 따라가기(mode=crop&track=1) | 전체 보이기 + 흐린 배경(mode=blur&fill=soft) | 전체 보이기 + 단색 배경(mode=blur&fill=color) | 원래 세로 영상(코드 없음)
+3 첫 문구 | 넣지 않기⭐ | 이거 모르면 손해 😮 | 끝까지 보세요 👀 | 솔직 후기 ✨ | 3초만 집중! 🔥 (text=문구)
+4 문구 위치 | 위⭐(pos=top) | 가운데(middle) | 아래(bottom)
+5 글자색 | 흰색⭐(color=white) | 노랑(yellow) | 빨강(red) | 하늘(sky)
+6 글자 모양 | 테두리⭐(style=outline) | 박스(box) | 그림자(shadow)
+7 위쪽 제목 두 줄 | 넣지 않기⭐ | 꿀팁형: 모르면 손해 / 꼭 알아야 할 3가지 | 후기형: 솔직 후기 / 써 보니 결론은? | 경고형: ⚠️ 주의 / 이거 절대 하지 마세요 (title=윗줄|아랫줄)
+8 소리 | 그대로⭐ | 작게(sound=low) | 끄기(sound=off)
+9 속도 | 1배⭐ | 1.25배(speed=1.25) | 1.5배(1.5) | 2배(2) | 0.75배(0.75)
+10 구간 | 영상 전체⭐ | 사이트에서 직접 고르기(cut=pick)
+표 아래에 딱 두 줄: "항목 순서대로 번호만 써 주세요. 예: 1 1 2 1 2 1 1 3 1 1" / "안 쓴 항목은 ⭐로 할게요. 문구는 사이트에서 바꿀 수 있어요."
+내가 번호를 주면 더 묻지 말고 바로 링크만 줘. ⭐인 항목과 문구가 없을 때 4~6번은 링크에 넣지 마. 내가 번호 대신 문장으로 말해도 묻지 말고 가장 가까운 보기로 정해 링크를 줘.
+링크: https://shortskit.app/?tool=vertical&lang=ko&ai=1&… (값은 URL 인코딩)
+답 형식: [▶ ShortsKit에서 열기](주소) 한 줄, 고른 것 한 줄, "영상만 넣으면 이대로 세팅돼요" 한 줄. 그 외 설명 금지.`,
+    en: `Help me edit with ShortsKit (https://shortskit.app). My video stays on my device; you can't see it. Reply in English.
+First reply: show the table below as a markdown table, exactly (no greeting, no explanation). Columns: # | Item | 1 | 2 | 3 | 4 | 5. Never show the codes in brackets. Never add or change choices (no "Other", no "Type my own").
+1 App screen | Reels⭐(app=reels) | Shorts(shorts) | TikTok(tiktok) | Story(story)
+2 Fit | Fill⭐(mode=crop) | Fill + follow the person(mode=crop&track=1) | Show all + blur(mode=blur&fill=soft) | Show all + solid color(mode=blur&fill=color) | Already vertical(no code)
+3 Hook line | None⭐ | Don't miss this 😮 | Watch till the end 👀 | Honest review ✨ | 3 seconds, focus! 🔥 (text=line)
+4 Line position | Top⭐(pos=top) | Middle(middle) | Bottom(bottom)
+5 Text color | White⭐(color=white) | Yellow(yellow) | Red(red) | Sky(sky)
+6 Text look | Outline⭐(style=outline) | Box(box) | Shadow(shadow)
+7 Two-line title on top | None⭐ | Tips: Don't miss this / 3 things to know | Review: Honest review / My verdict? | Warning: ⚠️ Careful / Never do this (title=top|bottom)
+8 Sound | Keep⭐ | Low(sound=low) | Off(sound=off)
+9 Speed | 1x⭐ | 1.25x(speed=1.25) | 1.5x(1.5) | 2x(2) | 0.75x(0.75)
+10 Clip | Whole video⭐ | Pick on the site(cut=pick)
+Under the table, exactly two lines: "Type one number per item, in order. e.g. 1 1 2 1 2 1 1 3 1 1" / "Items you skip use ⭐. You can change the words on the site."
+When I send numbers, don't ask anything — reply with the link. Leave ⭐ items out of the link, and items 4–6 when there is no hook line. If I describe it in words instead, pick the closest choices and give the link, no questions.
+Link: https://shortskit.app/?tool=vertical&lang=en&ai=1&… (URL-encode values)
+Reply: [▶ Open in ShortsKit](URL) on one line, what you picked on one line, "Just add your video — it's all set" on one line. Nothing else.`
   };
   const starter = () => (currentLang === "ko" ? STARTER.ko : STARTER.en);
   function updateLaunch() {
     const q = encodeURIComponent(starter());
     $("ai-chatgpt").href = "https://chatgpt.com/?q=" + q;
     $("ai-claude").href = "https://claude.ai/new?q=" + q;
+    modal.querySelectorAll(".ai-prompt").forEach(ta => { ta.value = STARTER[ta.lang === "ko" ? "ko" : "en"]; });
   }
   updateLaunch();
   document.addEventListener("langchange", updateLaunch);

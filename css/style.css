@@ -802,3 +802,35 @@ html:not(.touch) .aff-pick .aff-ai[data-ai="copy"] { grid-column: 1 / -1; }
   .fill-pop .sw { width: 26px; height: 26px; }
   .fill-pop .sw-blur { width: auto; }
 }
+
+/* ---------- v3.3: phones — only the simplest things ---------- */
+@media (max-width: 820px) {
+  /* Short-form editor: size on the preview, text & emoji, one cut */
+  #panel-safezone #vz-app-chip, #panel-safezone #vz-app-menu, #panel-safezone #vz-track-chip,
+  #panel-safezone #vz-speed, #panel-safezone #vz-tools [data-sec="sec-rank"], #panel-safezone #sec-rank { display: none !important; }
+  #panel-safezone .edit-bar:not([hidden]), #panel-safezone .edit-bar:has(button[hidden]) { grid-template-columns: repeat(2, 1fr); }
+  #panel-safezone .edit-bar:has([data-sec="vz-trim"][hidden]) { grid-template-columns: 1fr; }
+  #sec-text .hooks, #vz-text-pos, #vz-text-font, #sec-text .tx-row { display: none !important; }
+  #vz-trim #vz-add-clip, #vz-trim #vz-clip-mode-row, #vz-trim #vz-clips-empty { display: none !important; }
+  #vz-trim #vz-clips:empty { display: none; }
+
+  /* Scenes: once a video is in, only the photo list — with its controls right above it */
+  #panel-extractor:has(#ex-gallery:not([hidden])) .panel-head,
+  #panel-extractor:has(#ex-gallery:not([hidden])) #ex-filebar,
+  #panel-extractor:has(#ex-gallery:not([hidden])) #ex-ph,
+  #panel-extractor:has(#ex-gallery:not([hidden])) .sub-label { display: none !important; }
+  #panel-extractor .ex-grid { display: flex; flex-direction: column; }
+  #panel-extractor:has(#ex-gallery:not([hidden])) .controls { order: -2; position: sticky; top: var(--top-h, 96px); z-index: 15;
+    margin: 0 -12px; padding: 8px 12px; border-radius: 0; border: 0; border-bottom: 1px solid var(--line); background: var(--bg);
+    box-shadow: 0 10px 18px -10px rgba(0,0,0,.8); }
+  #panel-extractor:has(#ex-gallery:not([hidden])) .ex-main { order: -1; }
+  #panel-extractor:has(#ex-gallery:not([hidden])) #ex-interval { margin: 0 0 6px; }
+  #panel-extractor:has(#ex-gallery:not([hidden])) #ex-interval .seg-btn { padding: 6px 4px; min-height: 0; }
+  #panel-extractor:has(#ex-gallery:not([hidden])) .btn-col { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; }
+  #panel-extractor:has(#ex-gallery:not([hidden])) .btn-col .btn { padding: 8px 6px; min-height: 0; font-size: 13px; text-align: center; justify-content: center; }
+  #panel-extractor:has(#ex-gallery:not([hidden])) .btn-col .btn small { display: none; }
+  #panel-extractor:has(#ex-gallery:not([hidden])) .status:empty { display: none; }
+  #panel-extractor:has(#ex-gallery:not([hidden])) .status { margin: 4px 0 0; font-size: 12px; }
+  #panel-extractor:has(#ex-gallery:not([hidden])) .progress { margin-top: 6px; }
+}
+@media (max-width: 820px) { #panel-safezone .edit-bar:not([hidden]) { width: min(100%, 420px); } }

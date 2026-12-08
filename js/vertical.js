@@ -1425,6 +1425,18 @@ const Vertical = (() => {
     preview();
     updatePlayer();
     applyPendingPreset();
+    pinPreviewOnPhone();
+  }
+
+  // Phones: once a file is in, scroll the intro away so the preview pins under the header
+  // and the editing sections start right below it (the save button floats at the bottom).
+  function pinPreviewOnPhone() {
+    if (!window.matchMedia("(max-width: 820px)").matches) return;
+    if (document.querySelector("#vz-acc details.acc[open]")) return; // a preset already scrolled to its section
+    const wrap = document.querySelector("#panel-safezone .stage-wrap");
+    const topH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top-h")) || 96;
+    const y = window.scrollY + wrap.getBoundingClientRect().top - topH;
+    if (y > window.scrollY + 4) window.scrollTo({ top: y, behavior: "smooth" });
   }
 
   function loadFile(file) {
@@ -1483,7 +1495,16 @@ const Vertical = (() => {
     ["vz-start", "vz-end", "vz-grid"].forEach(id => $(id).addEventListener("change", updateSummaries));
     // Only one section open at a time keeps the panel calm.
     document.querySelectorAll("#vz-acc details.acc").forEach(d => d.addEventListener("toggle", () => {
-      if (d.open) document.querySelectorAll("#vz-acc details.acc").forEach(o => { if (o !== d) o.open = false; });
+      if (!d.open) return;
+      document.querySelectorAll("#vz-acc details.acc").forEach(o => { if (o !== d) o.open = false; });
+      // Phones: bring the opened section right under the pinned preview, so each change is seen as it's made.
+      if (!window.matchMedia("(max-width: 820px)").matches) return;
+      setTimeout(() => {
+        const pin = document.querySelector("#panel-safezone .stage-wrap");
+        const pinBottom = pin && getComputedStyle(pin).position === "sticky" ? pin.getBoundingClientRect().bottom : document.querySelector(".topbar").offsetHeight;
+        const top = d.getBoundingClientRect().top;
+        if (Math.abs(top - pinBottom - 8) > 24) window.scrollTo({ top: Math.max(0, window.scrollY + top - pinBottom - 8), behavior: "smooth" });
+      }, 60);
     }));
     // Tap an emoji to insert it where the cursor is.
     document.querySelectorAll("#vz-emoji button").forEach(b => b.addEventListener("click", () => {
@@ -1546,7 +1567,12 @@ const Vertical = (() => {
     $("vz-seek").addEventListener("input", e => { if (!exporting && v.duration) v.currentTime = (e.target.value / 1000) * v.duration; });
     bindTimeline();
     $("vz-add-clip").addEventListener("click", addClip);
-    document.querySelectorAll("#vz-speed button").forEach(b => b.addEventListener("click", () => setSpeed(+b.dataset.r)));
+    document.querySelectorAll("#vz-speed button").forEach(b => b.addEventListener("click", () => {
+      // Phones show only the active speed; tapping it steps to the next one.
+      const all = [...document.querySelectorAll("#vz-speed button")];
+      const compact = all.some(x => x !== b && getComputedStyle(x).display === "none");
+      setSpeed(compact ? +all[(all.indexOf(b) + 1) % all.length].dataset.r : +b.dataset.r);
+    }));
     document.querySelectorAll("#vz-clip-mode .seg-btn").forEach(b => b.addEventListener("click", () => {
       clipMode = b.dataset.cm;
       document.querySelectorAll("#vz-clip-mode .seg-btn").forEach(x => x.classList.toggle("active", x === b));

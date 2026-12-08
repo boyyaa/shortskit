@@ -141,9 +141,14 @@ const WcEncoder = (() => {
   }
 
   // Video session: add canvas frames with exact output timestamps (seconds).
-  async function create(W, H) {
+  // Bitrate: 8 Mbps at 1080p (platform recommendation); videos over 3 minutes get 6 Mbps to stay light.
+  function bitrateFor(W, seconds) {
+    const long = seconds > 180;
+    return W >= 1080 ? (long ? 6_000_000 : 8_000_000) : (long ? 4_000_000 : 5_000_000);
+  }
+  async function create(W, H, seconds) {
     if (!supported()) return null;
-    const cfg = await pickVideo(W, H, W >= 1080 ? 8_000_000 : 5_000_000);
+    const cfg = await pickVideo(W, H, bitrateFor(W, seconds || 0));
     if (!cfg) return null;
     const samples = [];
     let description = null, error = null;
@@ -246,5 +251,5 @@ const WcEncoder = (() => {
 
   // iOS 18 and older have the video encoder but no audio encoder: callers then keep the old path so sound is not lost.
   const audioOk = async (sr = 48000) => !!(await pickAudio(sr, 2));
-  return { supported, create, audioOk };
+  return { bitrateFor, supported, create, audioOk };
 })();

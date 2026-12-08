@@ -1351,7 +1351,7 @@ const Vertical = (() => {
   async function recordRangesWC(v, ctx, out, W, H, ranges, onProgress) {
     audioTrack(v); // makes sure the Web Audio graph exists
     if (!(await WcEncoder.audioOk(audioCtx ? audioCtx.sampleRate : 48000))) return null;
-    const enc = await WcEncoder.create(W, H);
+    const enc = await WcEncoder.create(W, H, ranges.reduce((a, r) => a + (r.end - r.start), 0) / (speed || 1));
     if (!enc) return null;
     let tap = null, sink = null, capturing = false;
     const pcm = { sampleRate: audioCtx ? audioCtx.sampleRate : 48000, channels: [[], []] };
@@ -1448,7 +1448,7 @@ const Vertical = (() => {
     if (!manual) { stream = out.captureStream(30); vtrack = stream.getVideoTracks()[0]; }
     const at = audioTrack(v);
     if (at) stream.addTrack(at);
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: W >= 1080 ? 10_000_000 : 6_000_000 });
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: (() => { const sec = ranges.reduce((a, r) => a + (r.end - r.start), 0) / (speed || 1); return W >= 1080 ? (sec > 180 ? 6_000_000 : 8_000_000) : (sec > 180 ? 4_000_000 : 5_000_000); })() });
     const chunks = [];
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise(r => { rec.onstop = r; });

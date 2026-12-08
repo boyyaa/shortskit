@@ -2192,12 +2192,18 @@ const Vertical = (() => {
 
   // Stop saving: the recording loop ends at its next frame and nothing is downloaded.
   const SOUND_STEPS = [1, 0.3, 0];
+  // Sound 0–1. Applies to playing and to the saved file. "off" also mutes the player itself, so it's
+  // silent even before the audio path exists (e.g. set from a link before the video was added).
   function setSound(level) {
-    soundLevel = level;
-    if (kind === "video") audioTrack($("vz-video")); // builds the audio path if needed (inside the tap)
-    if (audioGain) audioGain.gain.value = level;
-    const b = $("vz-vol");
-    if (b) { b.textContent = t(level === 1 ? "snd.on" : level > 0 ? "snd.low" : "snd.off"); b.classList.toggle("on", level < 1); }
+    soundLevel = Math.max(0, Math.min(1, Math.round(level * 100) / 100));
+    const v = $("vz-video");
+    if (kind === "video" && soundLevel < 1) audioTrack(v); // builds the audio path if needed (inside the tap)
+    if (audioGain) audioGain.gain.value = soundLevel;
+    v.muted = soundLevel === 0;
+    try { v.volume = audioGain ? 1 : soundLevel; } catch (e) {} // before the audio path exists (desktop); after, the gain does it
+    const pct = Math.round(soundLevel * 100), b = $("vz-vol");
+    if (b) { b.textContent = soundLevel === 0 ? t("snd.off") : (soundLevel < 0.5 ? "🔉 " : "🔊 ") + pct + "%"; b.classList.toggle("on", soundLevel < 1); }
+    if ($("vz-vol-range")) { $("vz-vol-range").value = pct; $("vz-vol-num").textContent = pct + "%"; }
   }
   function stopExport() { if (exporting) exportAbort = true; }
 
@@ -2352,6 +2358,7 @@ const Vertical = (() => {
     updateFitUI();
     preview();
     updatePlayer();
+    $("vz-video").muted = soundLevel === 0;
     applyPendingPreset();
     showAiReady();
   }
@@ -2401,7 +2408,12 @@ const Vertical = (() => {
     bindCommand();
     bindAiReady();
     $("vz-stop").addEventListener("click", stopExport);
-    $("vz-vol").addEventListener("click", () => setSound(SOUND_STEPS[(SOUND_STEPS.indexOf(soundLevel) + 1) % SOUND_STEPS.length]));
+    // 🔊 opens a slider: drag to any level, 🔇 for off
+    $("vz-vol").addEventListener("click", e => { e.stopPropagation(); $("vz-vol-pop").hidden = !$("vz-vol-pop").hidden; });
+    const dropSoundChip = () => document.querySelectorAll("#cmd-result .cmd-done").forEach(c => { if (/^(🔇|🔉)/.test(c.textContent)) c.remove(); }); // the AI chip is no longer true
+    $("vz-vol-range").addEventListener("input", e => { setSound(+e.target.value / 100); dropSoundChip(); });
+    $("vz-vol-mute").addEventListener("click", () => { setSound(soundLevel === 0 ? 1 : 0); dropSoundChip(); });
+    document.addEventListener("pointerdown", e => { if (!e.target.closest("#vz-vol-pop, #vz-vol")) $("vz-vol-pop").hidden = true; });
     bindChart();
     document.querySelectorAll("#vz-hook-cats button").forEach(b => b.addEventListener("click", () => {
       hookCat = b.dataset.cat;
@@ -2473,7 +2485,7 @@ const Vertical = (() => {
 
     $("vz-play").addEventListener("click", () => {
       if (exporting || kind !== "video") return;
-      if (v.paused) { leaveRange(); audioCtx && audioCtx.resume(); v.play(); } else v.pause();
+      if (v.paused) { leaveRange(); if (soundLevel < 1) setSound(soundLevel); audioCtx && audioCtx.resume(); v.play(); } else v.pause();
     });
     v.addEventListener("play", () => {
       if (exporting) return;

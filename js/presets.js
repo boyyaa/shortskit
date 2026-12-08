@@ -26,6 +26,8 @@
     if (p.text) notes.push(`“${p.text.slice(0, 24)}${p.text.length > 24 ? "…" : ""}”`);
     if (p.pos) notes.push(label("tx." + (p.pos === "bottom" ? "bottom" : p.pos), p.pos));
     if (p.speed && p.speed !== "1") notes.push(`${p.speed}x`);
+    if (p.sound) notes.push(/^(off|0|mute)$/i.test(p.sound) ? "🔇" : "🔉");
+    if (p.title) notes.push("✨ " + p.title.split("|")[0].slice(0, 20));
     if (p.zoom === "whole") notes.push(label("vz.fitAll", "whole"));
     if (p.rank) notes.push((typeof currentLang !== "undefined" && currentLang === "ko" ? "순위표 " : "ranking board ") + "TOP " + p.rank.split(/[|;]/).filter(x => x.trim()).length);
     if (p.cut === "pick" && !p.clips) notes.push(label("ai.pick", "cut"));

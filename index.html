@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612081645" />
+  <link rel="stylesheet" href="css/style.css?v=202612081817" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -352,6 +352,12 @@
             <input type="range" id="vz-seek" min="0" max="1000" step="1" value="0" />
             <span id="vz-time">0:00</span>
             <button class="btn vol-btn" type="button" id="vz-vol" data-i18n="snd.on">🔊 원본 소리</button>
+            <div class="vol-pop" id="vz-vol-pop" hidden>
+              <button type="button" class="vol-mute" id="vz-vol-mute">🔇</button>
+              <input type="range" id="vz-vol-range" min="0" max="100" step="5" value="100" aria-label="Volume">
+              <b id="vz-vol-num">100%</b>
+              <small class="vol-note" data-i18n="snd.note">💾 Saved with this sound</small>
+            </div>
             <div class="speed" id="vz-speed" aria-label="Playback speed">
               <button type="button" data-r="0.5">0.5x</button><button type="button" data-r="0.75">0.75x</button><button type="button" class="active" data-r="1">1x</button><button type="button" data-r="1.25">1.25x</button><button type="button" data-r="1.5">1.5x</button><button type="button" data-r="2">2x</button>
             </div>
@@ -995,7 +1001,7 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
             </div>
             <div class="font-row" id="tx-sheet-font"></div>
           </div>
-<script src="js/i18n.js?v=202612081645"></script>
+<script src="js/i18n.js?v=202612081817"></script>
   <div class="ai-intro" id="ai-intro" hidden>
     <div class="ai-intro-card">
       <b data-i18n="ii.title">🤖 Pick with AI — editing done</b>
@@ -1014,16 +1020,16 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
       <button type="button" class="ii-skip" id="ii-skip" data-i18n="ii.skip">I'll edit myself</button>
     </div>
   </div>
-  <script src="js/util.js?v=202612081645"></script>
-  <script src="js/safezone.js?v=202612081645"></script>
-  <script src="js/overlay.js?v=202612081645"></script>
-  <script src="js/encoder.js?v=202612081645"></script>
-  <script src="js/reframe.js?v=202612081645"></script>
-  <script src="js/vertical.js?v=202612081645"></script>
-  <script src="js/extractor.js?v=202612081645"></script>
-  <script src="js/app.js?v=202612081645"></script>
-  <script src="js/presets.js?v=202612081645"></script>
-  <script src="js/aihelp.js?v=202612081645"></script>
-  <script src="js/affiliate.js?v=202612081645"></script>
+  <script src="js/util.js?v=202612081817"></script>
+  <script src="js/safezone.js?v=202612081817"></script>
+  <script src="js/overlay.js?v=202612081817"></script>
+  <script src="js/encoder.js?v=202612081817"></script>
+  <script src="js/reframe.js?v=202612081817"></script>
+  <script src="js/vertical.js?v=202612081817"></script>
+  <script src="js/extractor.js?v=202612081817"></script>
+  <script src="js/app.js?v=202612081817"></script>
+  <script src="js/presets.js?v=202612081817"></script>
+  <script src="js/aihelp.js?v=202612081817"></script>
+  <script src="js/affiliate.js?v=202612081817"></script>
 </body>
 </html>

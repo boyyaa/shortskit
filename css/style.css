@@ -944,3 +944,7 @@ html.scroll-lock body { touch-action: none; }
 @media (max-width: 820px) {
   #panel-safezone:has(#vz-drop.has-file) .controls { display: none !important; }
 }
+@media (max-width: 820px) {
+  .cut-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .cut-save { border: 0; border-radius: 12px; padding: 10px 18px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; }
+}

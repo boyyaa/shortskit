@@ -930,6 +930,8 @@ const Vertical = (() => {
       if (isPhone() && !exporting && $("vz-status").textContent) toastT = setTimeout(() => { if (!exporting) $("vz-status").textContent = ""; }, 4000);
     }).observe($("vz-status"), { childList: true, characterData: true, subtree: true });
     $("cut-ok").addEventListener("click", () => closeCutSheet(true));
+    // Save straight from the cut screen: apply the parts, go back, and start saving (progress shows on 💾).
+    $("cut-save").addEventListener("click", () => { closeCutSheet(true); if (!exporting) $("vz-export").click(); });
     $("cut-cancel").addEventListener("click", () => closeCutSheet(false));
     $("cut-add").addEventListener("click", () => {
       if (clips.length >= CUT_MAX) return;
@@ -1293,8 +1295,7 @@ const Vertical = (() => {
     v.pause();
     range = { start, end };
     v.loop = false;
-    v.currentTime = start;
-    await new Promise(r => v.addEventListener("seeked", r, { once: true }));
+    await seekTo(v, start);
     audioCtx && audioCtx.resume();
     v.play();
   }
@@ -1348,6 +1349,17 @@ const Vertical = (() => {
   // paused while we jump, so the jumps don't appear in the video. Returns a Blob.
   // Clean path: WebCodecs encoder + exact timestamps (fixes broken/green video on iPhone).
   // Audio is captured as raw samples while each range plays (speed and pitch already applied).
+  // Seek and wait — but never forever: iPhone Safari skips "seeked" when the time doesn't change.
+  function seekTo(v, t) {
+    return new Promise(resolve => {
+      if (Math.abs(v.currentTime - t) < 0.01 && v.readyState >= 2) { resolve(); return; }
+      let done = false;
+      const fin = () => { if (!done) { done = true; resolve(); } };
+      v.addEventListener("seeked", fin, { once: true });
+      setTimeout(fin, 2500);
+      v.currentTime = t;
+    });
+  }
   async function recordRangesWC(v, ctx, out, W, H, ranges, onProgress) {
     audioTrack(v); // makes sure the Web Audio graph exists
     if (!(await WcEncoder.audioOk(audioCtx ? audioCtx.sampleRate : 48000))) return null;
@@ -1377,8 +1389,7 @@ const Vertical = (() => {
         const { start, end } = ranges[k];
         const outLen = (end - start) / speed;
         v.pause();
-        v.currentTime = start;
-        await new Promise(r => v.addEventListener("seeked", r, { once: true }));
+        await seekTo(v, start);
         frameTime = start;
         drawFrame(ctx, W, H);
         enc.add(out, offset);
@@ -1457,8 +1468,7 @@ const Vertical = (() => {
       const { start, end } = ranges[k];
       v.pause();
       if (rec.state === "recording") rec.pause();
-      v.currentTime = start;
-      await new Promise(r => v.addEventListener("seeked", r, { once: true }));
+      await seekTo(v, start);
       frameTime = start;
       drawFrame(ctx, W, H);
       if (rec.state === "inactive") rec.start(500); else rec.resume();

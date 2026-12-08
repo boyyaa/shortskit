@@ -998,6 +998,7 @@ const Vertical = (() => {
     move($("vz-player"), "st-player-slot");
     $("tx-studio").hidden = false; document.body.classList.add("tx-sheet-open");
     renderLanes(); preview();
+    buildFilm();
   }
   function closeStudio(apply) {
     const v = $("vz-video");
@@ -1017,12 +1018,11 @@ const Vertical = (() => {
     if (l && !l.fixed && seek && kind === "video" && v.duration && !layerOn(l, stNow())) { stT = Math.min(l.end - 0.05, l.start + 0.01); v.currentTime = stT; }
     renderLanes(); preview();
   }
-  // The strip shows 15 s around the playhead (fixed in the middle); short videos fit whole.
-  const ST_WIN = 15;
+  // The strip starts at the playhead (a white line near the left edge) and shows the next 15 s.
+  const ST_WIN = 15, ST_LEFT = 14; // px from the left edge to the white line
   function stView() {
-    const dur = studioDur();
-    if (dur <= ST_WIN) return { v0: 0, win: dur, centered: false };
-    return { v0: stNow() - ST_WIN / 2, win: ST_WIN, centered: true };
+    const w = $("st-strip").clientWidth || 360, spp = ST_WIN / w;
+    return { v0: stNow() - ST_LEFT * spp, win: ST_WIN, spp, w };
   }
   function renderLanes() {
     const track = $("st-track"); if (!track) return;
@@ -1056,10 +1056,62 @@ const Vertical = (() => {
   function updateStudioHead() {
     const h = $("st-head"); if (!h || !studioOpen) return;
     const view = stView();
-    h.style.left = view.centered ? "50%" : (stNow() / studioDur()) * 100 + "%";
-    if (view.centered) $("st-track").querySelectorAll(".st-block").forEach(b => {
+    h.style.left = ST_LEFT + "px";
+    $("st-head-t").textContent = fmtClip(stNow());
+    $("st-track").querySelectorAll(".st-block").forEach(b => {
       const l = layers[+b.dataset.k]; if (l) b.style.left = ((l.start - view.v0) / view.win) * 100 + "%";
     });
+    drawRuler(view); drawFilm(view);
+  }
+  // Time marks: a tick every second, a label every 5 s (0s, 5s, 10s…)
+  function drawRuler(view) {
+    const r = $("st-ruler"); if (!r) return;
+    const dur = studioDur(), out = [];
+    for (let s0 = Math.max(0, Math.floor(view.v0)); s0 <= Math.min(dur, view.v0 + view.win + 1); s0++) {
+      const x = ((s0 - view.v0) / view.win) * 100;
+      out.push(s0 % 5 === 0 ? `<span class="tk big" style="left:${x}%"><em>${s0 < 60 ? s0 + "s" : fmtClip(s0).replace(/\.\d$/, "")}</em></span>` : `<span class="tk" style="left:${x}%"></span>`);
+    }
+    r.innerHTML = out.join("");
+  }
+  // Film strip: small pictures of the video taken once when the editor opens (on the device).
+  let film = { url: null, step: 1, frames: [], busy: false };
+  async function buildFilm() {
+    if (kind !== "video" || !objectUrl || film.url === objectUrl) return;
+    const dur = studioDur();
+    film = { url: objectUrl, step: dur <= 90 ? 1 : dur / 90, frames: [], busy: true };
+    const my = film, v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = objectUrl;
+    await new Promise(r => { v.onloadeddata = r; v.onerror = r; setTimeout(r, 4000); });
+    const c = document.createElement("canvas"), H = 80;
+    const vw = v.videoWidth || 16, vh = v.videoHeight || 9;
+    c.height = H; c.width = Math.round(H * vw / vh);
+    const g = c.getContext("2d");
+    for (let t = 0; t < dur && film === my; t += my.step) {
+      await seekTo(v, Math.min(dur - 0.05, t + 0.05));
+      try { g.drawImage(v, 0, 0, c.width, c.height); my.frames.push(await createImageBitmap(c)); } catch (e) { break; }
+      if (studioOpen && my.frames.length % 4 === 1) drawFilm(stView());
+    }
+    my.busy = false; v.removeAttribute("src"); v.load();
+    if (studioOpen) drawFilm(stView());
+  }
+  function drawFilm(view) {
+    const cv = $("st-film"); if (!cv) return;
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const dur = studioDur(), pps = w / view.win;
+    g.fillStyle = "rgba(255,255,255,.06)";
+    const x0 = Math.max(0, (0 - view.v0) * pps), x1 = Math.min(w, (dur - view.v0) * pps);
+    g.fillRect(x0, 0, Math.max(0, x1 - x0), h);
+    if (film.url !== objectUrl) return;
+    const step = film.step, tw = step * pps;
+    for (let i = Math.max(0, Math.floor(view.v0 / step)); i < film.frames.length; i++) {
+      const t = i * step, x = (t - view.v0) * pps; if (x > w) break;
+      const bmp = film.frames[i]; if (!bmp) continue;
+      // cover-fit each picture into its 1-step slot
+      const sw = Math.min(bmp.width, bmp.height * tw / h), sx = (bmp.width - sw) / 2;
+      g.drawImage(bmp, sx, 0, sw, bmp.height, x, 0, Math.min(tw, (dur - t) * pps) + 0.5, h);
+    }
   }
   function bindStudio() {
     const strip = $("st-strip"), v = () => $("vz-video");
@@ -1091,7 +1143,7 @@ const Vertical = (() => {
         if (selLayer !== l) selectLayer(l, false);
       }
       const list = sceneLayers(), i = l ? list.indexOf(l) : -1;
-      drag = { x: e.clientX, t0: stNow(), spp: view.win / r.width, centered: view.centered, r, moved: false, mode, l,
+      drag = { x: e.clientX, t0: stNow(), spp: view.win / r.width, r, moved: false, mode, l,
                s: l ? l.start : 0, en: l ? l.end : 0, lo: i > 0 ? list[i - 1].end : 0, hi: i >= 0 && list[i + 1] ? list[i + 1].start : studioDur() };
     });
     strip.addEventListener("pointermove", e => {
@@ -1099,10 +1151,7 @@ const Vertical = (() => {
       if (Math.abs(e.clientX - drag.x) > 5) drag.moved = true;
       if (!drag.moved) return;
       const d = (e.clientX - drag.x) * drag.spp;
-      if (drag.mode === "scrub") {
-        if (drag.centered) setTime(drag.t0 - d); else setTime(((e.clientX - drag.r.left) / drag.r.width) * studioDur());
-        return;
-      }
+      if (drag.mode === "scrub") { setTime(drag.t0 - d); return; }
       const l = drag.l;
       if (drag.mode === "move") {
         const len = drag.en - drag.s;

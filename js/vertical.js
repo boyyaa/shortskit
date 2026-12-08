@@ -61,9 +61,9 @@ const Vertical = (() => {
   const fontString = (fs, key = textState.font) => `${FONTS[key].weight} ${fs}px ${FONTS[key].css},${EMOJI_FONTS}`;
   const loadingFonts = new Set();
   // Canvas can't wait for a web font, so load it and redraw when it arrives.
-  function ensureFont(fs, text) {
+  function ensureFont(fs, text, key) {
     if (!document.fonts || !document.fonts.check) return;
-    const f = fontString(fs);
+    const f = fontString(fs, key || textState.font);
     if (document.fonts.check(f, text) || loadingFonts.has(f)) return;
     loadingFonts.add(f);
     document.fonts.load(f, text).then(() => { loadingFonts.delete(f); preview(); }).catch(() => loadingFonts.delete(f));
@@ -96,19 +96,36 @@ const Vertical = (() => {
     return out.filter((l, i, a) => l || a.length === 1);
   }
 
-  // Returns lines, font size and the text block's box in canvas pixels.
-  function layoutText(ctx, W, H) {
+  // ---- timed text layers (phones' text editor). The page's single text is the "main" spec. ----
+  const layers = []; // { text, color, style, font, size, scale, cx, cy, wrap, start, end }
+  let selLayer = null, studioOpen = false;
+  function mainSpec() {
     const text = textValue();
-    if (!text) return null;
-    const fs = Math.round(W * TEXT_SIZE[textState.size] * FONTS[textState.font].scale);
-    ensureFont(fs, text);
-    ctx.font = fontString(fs);
-    const lines = wrapLines(ctx, text, W * textState.wrap);
+    return text ? { ...textState, text, scale: 1, start: 0, end: Infinity, main: true } : null;
+  }
+  function nowT() { return frameTime != null ? frameTime : (kind === "video" ? $("vz-video").currentTime : 0); }
+  function layerOn(l, tm) { return kind !== "video" || (tm >= l.start - 1e-3 && tm < l.end); }
+  function activeSpecs() {
+    const tm = nowT(), out = [];
+    const m = mainSpec(); if (m) out.push(m);
+    layers.forEach(l => { if (l.text && layerOn(l, tm)) out.push(l); });
+    return out;
+  }
+
+  // Returns lines, font size and the text block's box in canvas pixels.
+  function layoutText(ctx, W, H, S) {
+    if (S === undefined) S = mainSpec();
+    if (!S || !S.text) return null;
+    const text = S.text;
+    const fs = Math.round(W * TEXT_SIZE[S.size] * FONTS[S.font].scale * (S.scale || 1));
+    ensureFont(fs, text, S.font);
+    ctx.font = fontString(fs, S.font);
+    const lines = wrapLines(ctx, text, W * S.wrap);
     const lh = fs * 1.28;
-    const padX = textState.style === "box" ? fs * 0.45 : fs * 0.12;
+    const padX = S.style === "box" ? fs * 0.45 : fs * 0.12;
     const width = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
-    const height = lines.length * lh + (textState.style === "box" ? fs * 0.3 : 0);
-    const x = textState.cx * W - width / 2, y = textState.cy * H - height / 2;
+    const height = lines.length * lh + (S.style === "box" ? fs * 0.3 : 0);
+    const x = S.cx * W - width / 2, y = S.cy * H - height / 2;
     return { lines, fs, lh, padX, box: { x, y, w: width, h: height } };
   }
 
@@ -119,28 +136,29 @@ const Vertical = (() => {
     ctx.fill();
   }
 
-  function drawText(ctx, W, H) {
-    const L = layoutText(ctx, W, H);
+  function drawText(ctx, W, H) { activeSpecs().forEach(S => drawTextSpec(ctx, W, H, S)); }
+  function drawTextSpec(ctx, W, H, S) {
+    const L = layoutText(ctx, W, H, S);
     if (!L) return;
     const { lines, fs, lh } = L;
     ctx.save();
+    ctx.font = fontString(fs, S.font);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
-    const cx = textState.cx * W;
-    const top = L.box.y + (textState.style === "box" ? fs * 0.15 : 0);
-    const color = textState.color;
+    const cx = S.cx * W;
+    const top = L.box.y + (S.style === "box" ? fs * 0.15 : 0);
+    const color = S.color;
     const dark = luminance(color) < 0.35;
     lines.forEach((line, i) => {
       const y = top + lh * i + lh / 2;
-      if (textState.style === "box") {
-        // coloured box, text in black or white for contrast
+      if (S.style === "box") {
         const w = ctx.measureText(line).width + fs * 0.9;
         ctx.fillStyle = color;
         roundRect(ctx, cx - w / 2, y - lh / 2 - fs * 0.04, w, lh + fs * 0.08, fs * 0.28);
         ctx.fillStyle = luminance(color) > 0.6 ? "#111" : "#fff";
         ctx.fillText(line, cx, y + fs * 0.03);
-      } else if (textState.style === "shadow") {
+      } else if (S.style === "shadow") {
         ctx.shadowColor = dark ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.75)";
         ctx.shadowBlur = fs * 0.35;
         ctx.shadowOffsetY = fs * 0.06;
@@ -432,7 +450,8 @@ const Vertical = (() => {
   function updateTextBox() {
     const el = $("vz-textbox"), warn = $("vz-text-warn");
     const c = $("vz-canvas");
-    const L = kind ? layoutText(c.getContext("2d"), c.width, c.height) : null;
+    const spec = studioOpen ? (selLayer && layerOn(selLayer, nowT()) ? selLayer : null) : undefined;
+    const L = kind && spec !== null ? layoutText(c.getContext("2d"), c.width, c.height, spec) : null;
     if (!L || exporting) { el.hidden = true; warn.hidden = true; return; }
     const b = { x: L.box.x / c.width, y: L.box.y / c.height, w: L.box.w / c.width, h: L.box.h / c.height };
     Object.assign(el.style, { left: b.x * 100 + "%", top: b.y * 100 + "%", width: b.w * 100 + "%", height: b.h * 100 + "%" });
@@ -451,6 +470,17 @@ const Vertical = (() => {
     const m = 0.02; // a little slack around the text
     return nx > L.box.x / c.width - m && nx < (L.box.x + L.box.w) / c.width + m &&
            ny > L.box.y / c.height - m && ny < (L.box.y + L.box.h) / c.height + m;
+  }
+
+  function hitLayer(nx, ny) {
+    const c = $("vz-canvas"), ctx = c.getContext("2d"), tm = nowT();
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const l = layers[i]; if (!l.text || !layerOn(l, tm)) continue;
+      const L = layoutText(ctx, c.width, c.height, l); if (!L) continue;
+      const m = 0.02;
+      if (nx > L.box.x / c.width - m && nx < (L.box.x + L.box.w) / c.width + m && ny > L.box.y / c.height - m && ny < (L.box.y + L.box.h) / c.height + m) return l;
+    }
+    return null;
   }
 
   function setTextPos(p) {
@@ -689,14 +719,19 @@ const Vertical = (() => {
       $("vz-bubble").hidden = true;
       stage.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.size === 1) {
+      if (pointers.size === 1 && studioOpen) {
+        const r = c.getBoundingClientRect();
+        const l = hitLayer((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+        if (l) selectLayer(l, false);
+        start = { x: e.clientX, y: e.clientY, layer: l, cx: l ? l.cx : 0, cy: l ? l.cy : 0 };
+      } else if (pointers.size === 1) {
         const r = c.getBoundingClientRect();
         const onText = hitText((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
         start = { x: e.clientX, y: e.clientY, px: posX, py: posY, text: onText, cx: textState.cx, cy: textState.cy };
       }
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
-        pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = zoom;
+        pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = studioOpen && selLayer ? (selLayer.scale || 1) : zoom;
       }
       stage.classList.add("dragging-frame");
     });
@@ -705,10 +740,20 @@ const Vertical = (() => {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
-        setZoom(zoom0 * Math.hypot(a.x - b.x, a.y - b.y) / (pinch0 || 1));
+        const k2 = Math.hypot(a.x - b.x, a.y - b.y) / (pinch0 || 1);
+        if (studioOpen) { if (selLayer) { selLayer.scale = Math.min(3, Math.max(0.4, zoom0 * k2)); preview(); } return; }
+        setZoom(zoom0 * k2);
         return;
       }
       if (!start) return;
+      if (studioOpen) {
+        if (!start.layer) return;
+        const r = c.getBoundingClientRect();
+        start.layer.cx = Math.min(0.95, Math.max(0.05, start.cx + (e.clientX - start.x) / r.width));
+        start.layer.cy = Math.min(0.95, Math.max(0.05, start.cy + (e.clientY - start.y) / r.height));
+        preview();
+        return;
+      }
       if (start.text) {
         const r = c.getBoundingClientRect();
         textState.cx = Math.min(0.95, Math.max(0.05, start.cx + (e.clientX - start.x) / r.width));
@@ -729,19 +774,19 @@ const Vertical = (() => {
       preview();
     });
     const end = e => {
-      if (start && !start.text && pointers.size === 1 && e.type === "pointerup" && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) maybeFillPop(e);
+      if (!studioOpen && start && !start.text && pointers.size === 1 && e.type === "pointerup" && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) maybeFillPop(e);
       pointers.delete(e.pointerId);
       if (pointers.size === 0) { start = null; stage.classList.remove("dragging-frame"); }
-      else { const p = [...pointers.values()][0]; start = { x: p.x, y: p.y, px: posX, py: posY }; }
+      else { const p = [...pointers.values()][0]; start = studioOpen ? null : { x: p.x, y: p.y, px: posX, py: posY }; }
     };
     stage.addEventListener("pointerup", end);
     stage.addEventListener("pointercancel", end);
     stage.addEventListener("wheel", e => {
-      if (!canFrame()) return;
+      if (!canFrame() || studioOpen) return;
       e.preventDefault();
       setZoom(zoom * Math.exp(-e.deltaY * 0.0015));
     }, { passive: false });
-    stage.addEventListener("dblclick", () => { if (canFrame()) { posX = posY = 0.5; setZoom(1); } });
+    stage.addEventListener("dblclick", () => { if (canFrame() && !studioOpen) { posX = posY = 0.5; setZoom(1); } });
   }
 
   // ---------- phones: edit right on the preview ----------
@@ -847,44 +892,176 @@ const Vertical = (() => {
   }
 
   // Phones: text is written on its own full screen and only applied when OK is pressed.
-  let sheetColor = null;
-  function openTextSheet() {
-    const sheet = $("tx-sheet"), input = $("tx-sheet-input");
-    if (!$("tx-sheet-emoji").children.length) {
-      document.querySelectorAll("#vz-emoji button").forEach(b => {
-        const e = document.createElement("button"); e.type = "button"; e.textContent = b.textContent;
-        e.addEventListener("click", () => {
-          const st = input.selectionStart ?? input.value.length, en = input.selectionEnd ?? st;
-          input.value = input.value.slice(0, st) + e.textContent + input.value.slice(en);
-          input.focus(); input.selectionStart = input.selectionEnd = st + e.textContent.length;
-        });
-        $("tx-sheet-emoji").appendChild(e);
+  // target: a layer to edit, or "new" to add one at the playhead.
+  let sheetColor = null, sheetStyle = "outline", sheetFont = "base", sheetTarget = null;
+  function buildTextSheet() {
+    const input = $("tx-sheet-input");
+    if ($("tx-sheet-emoji").children.length) return;
+    document.querySelectorAll("#vz-emoji button").forEach(b => {
+      const e = document.createElement("button"); e.type = "button"; e.textContent = b.textContent;
+      e.addEventListener("click", () => {
+        const st = input.selectionStart ?? input.value.length, en = input.selectionEnd ?? st;
+        input.value = input.value.slice(0, st) + e.textContent + input.value.slice(en);
+        input.focus(); input.selectionStart = input.selectionEnd = st + e.textContent.length;
       });
-      document.querySelectorAll("#vz-text-color button[data-c]").forEach(b => {
-        const c = document.createElement("button"); c.type = "button"; c.dataset.c = b.dataset.c; c.style.setProperty("--c", b.dataset.c);
-        c.setAttribute("aria-label", b.getAttribute("aria-label") || "");
-        c.addEventListener("click", () => { sheetColor = c.dataset.c; markSheetColor(); });
-        $("tx-sheet-color").appendChild(c);
-      });
-    }
-    input.value = $("vz-text").value;
-    sheetColor = textState.color; markSheetColor();
-    sheet.hidden = false; document.body.classList.add("tx-sheet-open");
-    setTimeout(() => input.focus(), 50);
+      $("tx-sheet-emoji").appendChild(e);
+    });
+    document.querySelectorAll("#vz-text-color button[data-c]").forEach(b => {
+      const c = document.createElement("button"); c.type = "button"; c.dataset.c = b.dataset.c; c.style.setProperty("--c", b.dataset.c);
+      c.setAttribute("aria-label", b.getAttribute("aria-label") || "");
+      c.addEventListener("click", () => { sheetColor = c.dataset.c; markSheet(); });
+      $("tx-sheet-color").appendChild(c);
+    });
+    document.querySelectorAll("#vz-text-font button[data-font]").forEach(b => {
+      const f = b.cloneNode(true); f.classList.remove("active");
+      f.addEventListener("click", () => { sheetFont = f.dataset.font; markSheet(); });
+      $("tx-sheet-font").appendChild(f);
+    });
+    document.querySelectorAll("#tx-sheet-style .seg-btn").forEach(b => b.addEventListener("click", () => { sheetStyle = b.dataset.style; markSheet(); }));
   }
-  function markSheetColor() {
+  function markSheet() {
     document.querySelectorAll("#tx-sheet-color button").forEach(x => x.classList.toggle("active", (x.dataset.c || "").toLowerCase() === String(sheetColor || "").toLowerCase()));
+    document.querySelectorAll("#tx-sheet-style .seg-btn").forEach(x => x.classList.toggle("active", x.dataset.style === sheetStyle));
+    document.querySelectorAll("#tx-sheet-font button").forEach(x => x.classList.toggle("active", x.dataset.font === sheetFont));
+  }
+  function openTextSheet(target) {
+    buildTextSheet();
+    sheetTarget = target || "new";
+    const l = sheetTarget === "new" ? null : sheetTarget;
+    const last = layers[layers.length - 1];
+    $("tx-sheet-input").value = l ? l.text : "";
+    sheetColor = l ? l.color : (last ? last.color : "#ffffff");
+    sheetStyle = l ? l.style : (last ? last.style : "outline");
+    sheetFont = l ? l.font : (last ? last.font : "bold");
+    markSheet();
+    $("tx-sheet").hidden = false; document.body.classList.add("tx-sheet-open");
+    setTimeout(() => $("tx-sheet-input").focus(), 50);
   }
   function closeTextSheet(apply) {
+    const text = $("tx-sheet-input").value.replace(/\s+$/, "").slice(0, 200);
     if (apply) {
-      $("vz-text").value = $("tx-sheet-input").value.slice(0, 200);
-      const sw = sheetColor && document.querySelector(`#vz-text-color button[data-c="${sheetColor}" i]`);
-      if (sw && sheetColor.toLowerCase() !== String(textState.color).toLowerCase()) sw.click();
-      $("vz-text").dispatchEvent(new Event("input"));
+      if (sheetTarget === "new") {
+        if (text) {
+          const v = $("vz-video"), dur = kind === "video" && v.duration ? v.duration : 0;
+          let st = kind === "video" ? v.currentTime : 0;
+          if (dur && dur - st < 0.5) st = Math.max(0, dur - 3);
+          const l = { text, color: sheetColor, style: sheetStyle, font: sheetFont, size: "m", scale: 1, cx: 0.5, cy: 0.42, wrap: 0.86,
+                      start: st, end: dur ? Math.min(dur, st + 3) : Infinity };
+          layers.push(l); selLayer = l;
+        }
+      } else if (sheetTarget) {
+        Object.assign(sheetTarget, { text, color: sheetColor, style: sheetStyle, font: sheetFont });
+        if (!text) { layers.splice(layers.indexOf(sheetTarget), 1); selLayer = null; }
+      }
     }
     $("tx-sheet-input").blur();
-    $("tx-sheet").hidden = true; document.body.classList.remove("tx-sheet-open");
+    $("tx-sheet").hidden = true;
+    if (!studioOpen) document.body.classList.remove("tx-sheet-open");
+    renderLanes(); preview();
   }
+
+  // ---- the text editor screen ----
+  let studioSnap = null, studioMoved = [];
+  function openStudio() {
+    const v = $("vz-video");
+    // the page's single text (e.g. from an AI link) becomes the first timed text, shown all the way through
+    const m = mainSpec();
+    studioSnap = { layers: layers.map(l => ({ ...l })), main: $("vz-text").value };
+    if (m) {
+      const { main, ...rest } = m;
+      layers.unshift({ ...rest, start: 0, end: kind === "video" && v.duration ? v.duration : Infinity });
+      $("vz-text").value = ""; $("vz-text").dispatchEvent(new Event("input"));
+    }
+    studioOpen = true; selLayer = null;
+    studioMoved = [];
+    const move = (el, slot) => { studioMoved.push([el, el.parentNode, el.nextSibling]); $(slot).appendChild(el); };
+    move($("vz-stage"), "st-stage-slot");
+    move($("vz-player"), "st-player-slot");
+    $("tx-studio").hidden = false; document.body.classList.add("tx-sheet-open");
+    renderLanes(); preview();
+  }
+  function closeStudio(apply) {
+    const v = $("vz-video");
+    if (!apply && studioSnap) {
+      layers.length = 0; studioSnap.layers.forEach(l => layers.push(l));
+      $("vz-text").value = studioSnap.main; $("vz-text").dispatchEvent(new Event("input"));
+    }
+    if (!v.paused) v.pause();
+    studioMoved.reverse().forEach(([el, parent, next]) => parent.insertBefore(el, next && next.parentNode === parent ? next : null));
+    studioMoved = []; studioSnap = null; studioOpen = false; selLayer = null;
+    $("tx-studio").hidden = true; document.body.classList.remove("tx-sheet-open");
+    updateSummaries(); preview();
+  }
+  function selectLayer(l, seek) {
+    selLayer = l;
+    const v = $("vz-video");
+    if (l && seek && kind === "video" && v.duration && !layerOn(l, v.currentTime)) { v.currentTime = Math.min(l.end - 0.05, l.start + 0.01); }
+    renderLanes(); preview();
+  }
+  const studioDur = () => { const v = $("vz-video"); return kind === "video" && v.duration ? v.duration : 1; };
+  function renderLanes() {
+    const box = $("st-lanes"); if (!box) return;
+    box.querySelectorAll(".st-lane, .st-empty").forEach(n => n.remove());
+    const dur = studioDur();
+    if (!layers.length) {
+      const e = document.createElement("div"); e.className = "st-empty"; e.textContent = t("st.empty"); box.appendChild(e);
+    }
+    layers.forEach((l, i) => {
+      const lane = document.createElement("div"); lane.className = "st-lane";
+      const bar = document.createElement("div"); bar.className = "st-bar" + (l === selLayer ? " sel" : "");
+      const s0 = Math.max(0, l.start), e0 = Math.min(dur, l.end === Infinity ? dur : l.end);
+      bar.style.left = (s0 / dur) * 100 + "%"; bar.style.width = Math.max(2, ((e0 - s0) / dur) * 100) + "%";
+      bar.style.setProperty("--c", l.color);
+      bar.innerHTML = `<span class="st-h st-h-l" data-h="l"></span><b>${escapeHtml(l.text.split("\n")[0])}</b><span class="st-h st-h-r" data-h="r"></span>`;
+      bar.dataset.i = i;
+      lane.appendChild(bar); box.appendChild(lane);
+    });
+    $("st-edit").disabled = $("st-del").disabled = !selLayer;
+    updateStudioHead();
+  }
+  function updateStudioHead() {
+    const h = $("st-head"); if (!h || !studioOpen) return;
+    h.style.left = ($("vz-video").currentTime / studioDur()) * 100 + "%";
+  }
+  function bindStudio() {
+    const box = $("st-lanes");
+    let drag = null;
+    box.addEventListener("pointerdown", e => {
+      const r = box.getBoundingClientRect(), dur = studioDur();
+      const bar = e.target.closest(".st-bar");
+      if (bar) {
+        const l = layers[+bar.dataset.i];
+        const h = e.target.closest(".st-h");
+        selectLayer(l, !h);
+        drag = { l, h: h ? h.dataset.h : "move", x: e.clientX, s: l.start, en: l.end === Infinity ? dur : l.end, w: r.width, dur };
+        box.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        return;
+      }
+      // tap on an empty spot = jump there
+      const v = $("vz-video");
+      if (kind === "video" && v.duration) { v.currentTime = Math.min(dur, Math.max(0, ((e.clientX - r.left) / r.width) * dur)); }
+      selectLayer(null, false);
+    });
+    box.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const d = ((e.clientX - drag.x) / drag.w) * drag.dur, min = 0.3, l = drag.l, v = $("vz-video");
+      if (drag.h === "l") { l.start = Math.min(drag.en - min, Math.max(0, drag.s + d)); v.currentTime = l.start + 0.01; }
+      else if (drag.h === "r") { l.end = Math.max(drag.s + min, Math.min(drag.dur, drag.en + d)); v.currentTime = Math.max(l.start, l.end - 0.05); }
+      else { const len = drag.en - drag.s; l.start = Math.min(drag.dur - len, Math.max(0, drag.s + d)); l.end = l.start + len; v.currentTime = l.start + 0.01; }
+      renderLanes(); preview();
+    });
+    const up = () => { drag = null; };
+    box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+    $("st-add").addEventListener("click", () => { const v = $("vz-video"); if (!v.paused) v.pause(); openTextSheet("new"); });
+    $("st-edit").addEventListener("click", () => { if (selLayer) openTextSheet(selLayer); });
+    $("st-del").addEventListener("click", () => { if (!selLayer) return; layers.splice(layers.indexOf(selLayer), 1); selLayer = null; renderLanes(); preview(); });
+    $("st-ok").addEventListener("click", () => closeStudio(true));
+    $("st-cancel").addEventListener("click", () => closeStudio(false));
+    // double-tap a text on the video = edit it
+    $("vz-stage").addEventListener("dblclick", () => { if (studioOpen && selLayer) openTextSheet(selLayer); });
+  }
+
   function bindPhoneEdit() {
     $("vz-app-chip").addEventListener("click", e => { e.stopPropagation(); $("vz-app-menu").hidden = !$("vz-app-menu").hidden; });
     document.querySelectorAll("#vz-app-menu button").forEach(b => b.addEventListener("click", e => {
@@ -904,7 +1081,7 @@ const Vertical = (() => {
       if (trackBusy) stopTrack(null); else if (track) stopTrack("tr.offMsg"); else { trackChipMsg = null; runTrack(); }
     });
     document.querySelectorAll("#vz-tools button[data-sec]").forEach(b => b.addEventListener("click", () => {
-      if (b.dataset.sec === "sec-text" && isPhone()) { openTextSheet(); return; }
+      if (b.dataset.sec === "sec-text" && isPhone()) { openStudio(); return; }
       if (b.dataset.sec === "vz-trim" && isPhone()) { openCutSheet(); return; }
       const d = $(b.dataset.sec); if (!d) return;
       d.open = !d.open; updateTools();
@@ -938,6 +1115,7 @@ const Vertical = (() => {
       const v = $("vz-video"); if (!v.duration) return;
       addClip(); updateCutAdd();
     });
+    bindStudio();
     $("tx-sheet-ok").addEventListener("click", () => closeTextSheet(true));
     $("tx-sheet-cancel").addEventListener("click", () => closeTextSheet(false));
     updateAppChip();
@@ -962,6 +1140,7 @@ const Vertical = (() => {
     $("vz-seek").value = Math.round((v.currentTime / v.duration) * 1000);
     $("vz-time").textContent = fmtTime(v.currentTime).replace(/\.\d+$/, "");
     $("vz-play").textContent = v.paused ? "▶" : "❚❚";
+    updateStudioHead();
   }
 
   // ---------- fit info ----------
@@ -1703,7 +1882,7 @@ const Vertical = (() => {
       img = null;
       v.src = objectUrl;
       v.load(); // iOS Safari will not fetch data for a blob video until load() is called
-      v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); clips.length = 0; renderClips(); };
+      v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); clips.length = 0; layers.length = 0; selLayer = null; renderClips(); };
       v.onloadeddata = () => { $("vz-player").hidden = false; setSpeed(speed); ready(); skipDarkStart(v); };
       v.onerror = () => { $("vz-status").textContent = t("ex.error"); };
     }

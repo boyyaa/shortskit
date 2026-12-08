@@ -788,6 +788,45 @@ const Vertical = (() => {
   function updateTools() {
     document.querySelectorAll("#vz-tools button").forEach(b => b.classList.toggle("active", !!($(b.dataset.sec) && $(b.dataset.sec).open)));
   }
+  // Phones: text is written on its own full screen and only applied when OK is pressed.
+  let sheetColor = null;
+  function openTextSheet() {
+    const sheet = $("tx-sheet"), input = $("tx-sheet-input");
+    if (!$("tx-sheet-emoji").children.length) {
+      document.querySelectorAll("#vz-emoji button").forEach(b => {
+        const e = document.createElement("button"); e.type = "button"; e.textContent = b.textContent;
+        e.addEventListener("click", () => {
+          const st = input.selectionStart ?? input.value.length, en = input.selectionEnd ?? st;
+          input.value = input.value.slice(0, st) + e.textContent + input.value.slice(en);
+          input.focus(); input.selectionStart = input.selectionEnd = st + e.textContent.length;
+        });
+        $("tx-sheet-emoji").appendChild(e);
+      });
+      document.querySelectorAll("#vz-text-color button[data-c]").forEach(b => {
+        const c = document.createElement("button"); c.type = "button"; c.dataset.c = b.dataset.c; c.style.setProperty("--c", b.dataset.c);
+        c.setAttribute("aria-label", b.getAttribute("aria-label") || "");
+        c.addEventListener("click", () => { sheetColor = c.dataset.c; markSheetColor(); });
+        $("tx-sheet-color").appendChild(c);
+      });
+    }
+    input.value = $("vz-text").value;
+    sheetColor = textState.color; markSheetColor();
+    sheet.hidden = false; document.body.classList.add("tx-sheet-open");
+    setTimeout(() => input.focus(), 50);
+  }
+  function markSheetColor() {
+    document.querySelectorAll("#tx-sheet-color button").forEach(x => x.classList.toggle("active", (x.dataset.c || "").toLowerCase() === String(sheetColor || "").toLowerCase()));
+  }
+  function closeTextSheet(apply) {
+    if (apply) {
+      $("vz-text").value = $("tx-sheet-input").value.slice(0, 200);
+      const sw = sheetColor && document.querySelector(`#vz-text-color button[data-c="${sheetColor}" i]`);
+      if (sw && sheetColor.toLowerCase() !== String(textState.color).toLowerCase()) sw.click();
+      $("vz-text").dispatchEvent(new Event("input"));
+    }
+    $("tx-sheet-input").blur();
+    $("tx-sheet").hidden = true; document.body.classList.remove("tx-sheet-open");
+  }
   function bindPhoneEdit() {
     $("vz-app-chip").addEventListener("click", e => { e.stopPropagation(); $("vz-app-menu").hidden = !$("vz-app-menu").hidden; });
     document.querySelectorAll("#vz-app-menu button").forEach(b => b.addEventListener("click", e => {
@@ -807,10 +846,13 @@ const Vertical = (() => {
       if (trackBusy) stopTrack(null); else if (track) stopTrack("tr.offMsg"); else { trackChipMsg = null; runTrack(); }
     });
     document.querySelectorAll("#vz-tools button").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.sec === "sec-text" && isPhone()) { openTextSheet(); return; }
       const d = $(b.dataset.sec); if (!d) return;
       d.open = !d.open; updateTools();
     }));
     document.querySelectorAll("#vz-acc details.acc").forEach(d => d.addEventListener("toggle", updateTools));
+    $("tx-sheet-ok").addEventListener("click", () => closeTextSheet(true));
+    $("tx-sheet-cancel").addEventListener("click", () => closeTextSheet(false));
     updateAppChip();
   }
 

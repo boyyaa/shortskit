@@ -16,6 +16,8 @@ You cannot upload the user's video for them through the link. The link only carr
 
 ## Guided menu (follow this when chatting with a user)
 
+Preferred: show every choice at once as one markdown table (all multiple choice, one ⭐ default per row) and let the user answer with one number per row in a single message (e.g. `1 1 2 1 2 1 1 3 1 1`); then reply with the link straight away, no follow-up questions. If the user describes the edit in a sentence, pick the closest choices and give the link without asking. The older one-question-at-a-time menu below is a fallback.
+
 Users read numbered choices in chat far more carefully than menus on a page. Where a picture link is given below, show it with the choices — it shows each option on a real example. So walk them through **every** option below, one question at a time, as short numbered choices they can answer with one number. Never add "type my own" to a yes/no question. Add a last option "type my own" only when free text makes sense (hook lines, ranking items, times, a custom size or speed) — never for fixed choices like which app, fit mode, fill, font, colour, style or position, because the site only has those options. Use the exact Korean labels in quotes when the user writes Korean — they match the buttons on the site, so the user recognises them later. Skip questions that don't apply. When done, give the link (see "How to help a user") and say what is left to do on the site.
 
 Things that must happen on the site itself (tell the user, don't pretend to do them): adding the video, fine-tuning the cut with the timeline handles, picking scenes, and pressing save.
@@ -84,6 +86,8 @@ Shows the video under real Reels / Story / Shorts / TikTok screen layouts (measu
 | `color` | `white`, `yellow`, `red`, `pink`, `sky`, `green`, `black`, or hex like `ff8800` | Text colour |
 | `size` | `s`, `m`, `l` | Text size |
 | `speed` | `0.5`, `0.75`, `1`, `1.25`, `1.5`, `2` | Playback and export speed (pitch preserved) |
+| `sound` | `off`, `low` | Mute or lower the sound in the saved video |
+| `title` | `top line|bottom line` | Two-line title shown the whole video, just under the app's top bar |
 | `clips` | `start-end,start-end` in seconds, e.g. `2-5,9-12.5` | Parts of the video to keep |
 | `cut` | `pick` | Open the cut section so they pick parts on the site |
 | `join` | `1` | Join the clips into one video (default: one file per clip) |

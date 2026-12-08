@@ -143,7 +143,7 @@ const WcEncoder = (() => {
   // Video session: add canvas frames with exact output timestamps (seconds).
   async function create(W, H) {
     if (!supported()) return null;
-    const cfg = await pickVideo(W, H, W >= 1080 ? 10_000_000 : 6_000_000);
+    const cfg = await pickVideo(W, H, W >= 1080 ? 8_000_000 : 5_000_000);
     if (!cfg) return null;
     const samples = [];
     let description = null, error = null;

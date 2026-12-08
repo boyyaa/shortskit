@@ -64,7 +64,9 @@ function escapeHtml(s) {
 }
 
 function baseName(name) {
-  return (name || "video").replace(/\.[^.]+$/, "").replace(/[^\w\-가-힣 ]+/g, "_").slice(0, 60);
+  // iPhone file names come decomposed (í = i + ´): fold accents first, then tidy up.
+  return (name || "video").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").normalize("NFC")
+    .replace(/\.[^.]+$/, "").replace(/[^\w\-가-힣 ]+/g, "_").replace(/[_\s]*_[_\s]*/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "video";
 }
 
 // Minimal ZIP writer (no compression — PNGs are already compressed). No library needed.

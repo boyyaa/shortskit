@@ -940,3 +940,7 @@ html.scroll-lock body { touch-action: none; }
   /* cut screen: the preview takes all the room left */
   #cut-sheet .stage916 { max-height: none; }
 }
+/* v4.1 — phones: after a video is in, the old controls card has nothing left to show */
+@media (max-width: 820px) {
+  #panel-safezone:has(#vz-drop.has-file) .controls { display: none !important; }
+}

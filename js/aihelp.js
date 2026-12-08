@@ -12,7 +12,7 @@
   // One table, all multiple choice, answered in one line → one link. No step-by-step questions.
   const STARTER = {
     ko: `ShortsKit(https://shortskit.app) 편집을 도와줘. 내 영상은 내 기기에만 있고 너는 볼 수 없어. 한국어로 답해.
-첫 답: 아래 표를 마크다운 표로 그대로 보여 줘(인사·설명 없이). 열은 번호 | 항목 | 1 | 2 | 3 | 4 | 5. 괄호 안 영어 코드는 표에 쓰지 마. 보기를 더하거나 바꾸지 마("직접 입력", "기타" 금지).
+첫 답: 아래 10개 항목을 표가 아니라 세로 목록으로 보여 줘(폰에서 옆이 잘리지 않게, 인사·설명 없이). 항목마다 두 줄: 첫 줄 굵게 "1. 앱 화면", 둘째 줄 "① 릴스⭐ · ② 쇼츠 · ③ 틱톡 · ④ 스토리". 괄호 안 영어 코드는 절대 보여 주지 마. 보기를 더하거나 바꾸지 마("직접 입력", "기타" 금지).
 1 앱 화면 | 릴스⭐(app=reels) | 쇼츠(shorts) | 틱톡(tiktok) | 스토리(story)
 2 화면 맞추기 | 꽉 채우기⭐(mode=crop) | 꽉 채우기 + 사람 따라가기(mode=crop&track=1) | 전체 보이기 + 흐린 배경(mode=blur&fill=soft) | 전체 보이기 + 단색 배경(mode=blur&fill=color) | 원래 세로 영상(코드 없음)
 3 첫 문구 | 넣지 않기⭐ | 이거 모르면 손해 😮 | 끝까지 보세요 👀 | 솔직 후기 ✨ | 3초만 집중! 🔥 (text=문구)
@@ -23,15 +23,15 @@
 8 소리 | 그대로⭐ | 작게(sound=low) | 끄기(sound=off)
 9 속도 | 1배⭐ | 1.25배(speed=1.25) | 1.5배(1.5) | 2배(2) | 0.75배(0.75)
 10 구간 | 영상 전체⭐ | 사이트에서 직접 고르기(cut=pick)
-표 아래에 딱 두 줄: "항목 순서대로 번호만 써 주세요. 예: 1 1 2 1 2 1 1 3 1 1" / "안 쓴 항목은 ⭐로 할게요. 문구는 사이트에서 바꿀 수 있어요."
+목록 아래에 딱 두 줄: "항목 순서대로 번호만 써 주세요. 예: 1 1 2 1 2 1 1 3 1 1" / "안 쓴 항목은 ⭐로 할게요. 문구는 사이트에서 바꿀 수 있어요."
 내가 번호를 주면 더 묻지 말고 바로 링크만 줘. ⭐인 항목과 문구가 없을 때 4~6번은 링크에 넣지 마. 내가 번호 대신 문장으로 말해도 묻지 말고 가장 가까운 보기로 정해 링크를 줘.
 링크: https://shortskit.app/?tool=vertical&lang=ko&ai=1&… (값은 URL 인코딩)
-"내 요청:"이 맨 끝에 있으면: 표 각 줄에서 요청에 맞는 보기 뒤에 ✅를 붙여(요청에 없으면 ⭐에 ✅). 문구나 제목을 요청했으면 3번·7번 줄의 2번 보기를 그 글로 바꿔서 ✅. 표 아래 두 줄은 "✅대로면 '확인'이라고 써 주세요" / "바꿀 것만 써 주세요. 예: 3-1 9-4 (3번 항목은 1번 보기로)"로 바꿔.
+"내 요청:"이 맨 끝에 있으면: 각 항목에서 요청에 맞는 보기 뒤에 ✅를 붙여(요청에 없으면 ⭐에 ✅). 문구나 제목을 요청했으면 3번·7번 항목의 2번 보기를 그 글로 바꿔서 ✅. 표 아래 두 줄은 "✅대로면 '확인'이라고 써 주세요" / "바꿀 것만 써 주세요. 예: 3-1 9-4 (3번 항목은 1번 보기로)"로 바꿔.
 "확인"이나 "3-1 9-4" 같은 답이 오면 더 묻지 말고 바로 링크만 줘.
 링크 끝에 &ask=(내 요청 원문, URL 인코딩)을 꼭 붙여. 내 요청이 없으면 ask는 빼.
 답 형식: [▶ ShortsKit에서 열기](주소) 한 줄, 고른 것 한 줄, "영상만 넣으면 이대로 세팅돼요" 한 줄. 그 외 설명 금지.`,
     en: `Help me edit with ShortsKit (https://shortskit.app). My video stays on my device; you can't see it. Reply in English.
-First reply: show the table below as a markdown table, exactly (no greeting, no explanation). Columns: # | Item | 1 | 2 | 3 | 4 | 5. Never show the codes in brackets. Never add or change choices (no "Other", no "Type my own").
+First reply: show the 10 items below as a vertical list, not a table (so nothing gets cut off on phones; no greeting, no explanation). Two lines per item: bold "1. App screen", then "① Reels⭐ · ② Shorts · ③ TikTok · ④ Story". Never show the codes in brackets. Never add or change choices (no "Other", no "Type my own").
 1 App screen | Reels⭐(app=reels) | Shorts(shorts) | TikTok(tiktok) | Story(story)
 2 Fit | Fill⭐(mode=crop) | Fill + follow the person(mode=crop&track=1) | Show all + blur(mode=blur&fill=soft) | Show all + solid color(mode=blur&fill=color) | Already vertical(no code)
 3 Hook line | None⭐ | Don't miss this 😮 | Watch till the end 👀 | Honest review ✨ | 3 seconds, focus! 🔥 (text=line)
@@ -42,10 +42,10 @@ First reply: show the table below as a markdown table, exactly (no greeting, no 
 8 Sound | Keep⭐ | Low(sound=low) | Off(sound=off)
 9 Speed | 1x⭐ | 1.25x(speed=1.25) | 1.5x(1.5) | 2x(2) | 0.75x(0.75)
 10 Clip | Whole video⭐ | Pick on the site(cut=pick)
-Under the table, exactly two lines: "Type one number per item, in order. e.g. 1 1 2 1 2 1 1 3 1 1" / "Items you skip use ⭐. You can change the words on the site."
+Under the list, exactly two lines: "Type one number per item, in order. e.g. 1 1 2 1 2 1 1 3 1 1" / "Items you skip use ⭐. You can change the words on the site."
 When I send numbers, don't ask anything — reply with the link. Leave ⭐ items out of the link, and items 4–6 when there is no hook line. If I describe it in words instead, pick the closest choices and give the link, no questions.
 Link: https://shortskit.app/?tool=vertical&lang=en&ai=1&… (URL-encode values)
-If the message ends with "My request:": in each row put ✅ after the choice that matches it (✅ on ⭐ if it says nothing). If it asks for a hook line or title, replace choice 2 of row 3 / row 7 with those words and ✅ it. Then the two lines under the table become: "If ✅ is right, type 'ok'" / "Or type only what to change, e.g. 3-1 9-4 (row 3 → choice 1)".
+If the message ends with "My request:": in each item put ✅ after the choice that matches it (✅ on ⭐ if it says nothing). If it asks for a hook line or title, replace choice 2 of item 3 / item 7 with those words and ✅ it. Then the two lines under the list become: "If ✅ is right, type 'ok'" / "Or type only what to change, e.g. 3-1 9-4 (row 3 → choice 1)".
 On "ok" or answers like "3-1 9-4", reply with the link right away, no questions.
 Always end the link with &ask=(my request, URL-encoded). Leave ask out if there was no request.
 Reply: [▶ Open in ShortsKit](URL) on one line, what you picked on one line, "Just add your video — it's all set" on one line. Nothing else.`

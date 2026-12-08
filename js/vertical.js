@@ -981,6 +981,7 @@ const Vertical = (() => {
           const l = { text, color: sheetColor, style: sheetStyle, font: sheetFont, size: "m", scale: 1, cx: 0.5, cy: 0.5, wrap: 0.86, start: 0, end: Infinity };
           if (sheetWhen === "fixed" || !studioOpen) { l.fixed = true; l.cy = 0.2; } else placeScene(l, stNow());
           layers.push(l); selLayer = l;
+          if (!l.fixed && kind === "video") { stT = l.start + 0.01; $("vz-video").currentTime = stT; }
         }
       } else if (sheetTarget) {
         Object.assign(sheetTarget, { text, color: sheetColor, style: sheetStyle, font: sheetFont });
@@ -1001,16 +1002,23 @@ const Vertical = (() => {
   const sceneLayers = () => layers.filter(l => !l.fixed).sort((a, b) => a.start - b.start);
   const studioDur = () => { const v = $("vz-video"); return kind === "video" && v.duration ? v.duration : 1; };
   const MIN_LEN = 0.5;
-  // A new scene caption starts at tm; it cuts short one that is running and stops where the next begins.
+  // A new scene caption never shortens one that is already there: it goes into the first free
+  // space from the white line on (right after a caption that is running), 3 s long or up to the next one.
   function placeScene(l, tm) {
-    const dur = studioDur();
+    const dur = studioDur(), list = sceneLayers().filter(c => c !== l), want = 3;
     let st = Math.max(0, Math.min(tm, dur - MIN_LEN));
-    const cur = sceneLayers().find(c => st >= c.start && st < c.end);
-    if (cur) { if (st - cur.start < MIN_LEN) st = Math.min(dur - MIN_LEN, cur.start + MIN_LEN); cur.end = st; }
-    const next = sceneLayers().find(c => c !== cur && c.start >= st);
-    let en = Math.min(dur, st + 3, next ? next.start : dur);
-    if (en - st < MIN_LEN) { en = Math.min(dur, st + MIN_LEN); if (next) next.start = Math.min(next.end - 0.05, en); }
-    l.start = st; l.end = en;
+    for (let guard = 0; guard < 50; guard++) {
+      const cur = list.find(c => st >= c.start - 1e-3 && st < c.end);
+      if (cur) { st = cur.end; continue; }
+      const next = list.find(c => c.start > st + 1e-3);
+      const room = (next ? next.start : dur) - st;
+      if (room >= Math.min(1, want)) break;        // at least 1 s free here
+      if (!next) break;
+      st = next.end;                               // too tight: try after the next one
+    }
+    st = Math.min(st, Math.max(0, dur - MIN_LEN));
+    const next = list.find(c => c.start > st + 1e-3);
+    l.start = st; l.end = Math.max(st + MIN_LEN, Math.min(dur, st + want, next ? next.start : dur));
   }
   let stT = null;
   const stNow = () => (stT != null ? stT : $("vz-video").currentTime);

@@ -3,6 +3,7 @@ const I18N = {
   en: {
     "p.reels": "Reels", "p.story": "Story", "p.shorts": "Shorts", "p.tiktok": "TikTok",
     "vz.isVertical": "✅ Already vertical (9:16). Check the buttons, then trim or zoom below if you like.",
+    "vz.tall": "↕ This video is taller than 9:16 (like a phone screen recording). A little of the top and bottom gets cut — drag the preview up or down to choose what to keep.",
     "vz.notVertical": "↔ This is {r}. Drag the preview to choose what to keep, then save.",
     "vz.fitTitle": "Make it vertical",
     "vz.editTitle": "Trim, zoom & save",
@@ -307,6 +308,7 @@ const I18N = {
   ko: {
     "p.reels": "릴스", "p.story": "스토리", "p.shorts": "쇼츠", "p.tiktok": "틱톡",
     "vz.isVertical": "✅ 이미 세로(9:16) 영상이에요. 가려지는지 확인하고, 필요하면 아래에서 자르거나 확대하세요.",
+    "vz.tall": "↕ 9:16보다 긴 세로 영상이에요 (휴대폰 화면 녹화 등). 위아래가 조금 잘려요. 화면을 위아래로 끌어서 남길 부분을 고르세요.",
     "vz.notVertical": "↔ {r} 영상이에요. 화면을 끌어서 남길 부분을 고르고 저장하세요.",
     "vz.fitTitle": "세로로 바꾸기",
     "vz.editTitle": "자르기·확대하고 저장",

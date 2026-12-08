@@ -467,6 +467,8 @@ const Vertical = (() => {
     return kind === "image" ? [m.naturalWidth, m.naturalHeight] : [m.videoWidth, m.videoHeight];
   };
   const isVertical = () => { const [w, h] = dims(); return w && h && Math.abs(w / h - 9 / 16) < 0.02; };
+  // Taller than 9:16 (phone screen recordings are about 9:19.5): only the top and bottom get cut.
+  const isTall = () => { const [w, h] = dims(); return w && h && w / h < 9 / 16 - 0.02; };
 
   // ---------- drawing ----------
   // Background blur without ctx.filter (iPhone Safari ignores it): shrink the frame step by step
@@ -759,7 +761,7 @@ const Vertical = (() => {
       bubble.hidden = true;
     } else {
       info.className = "badge warn";
-      info.textContent = tf("vz.notVertical", { r: ratioLabel(w, h) });
+      info.textContent = isTall() ? t("vz.tall") : tf("vz.notVertical", { r: ratioLabel(w, h) });
       bubble.hidden = false;
       clearTimeout(updateFitUI.timer);
       updateFitUI.timer = setTimeout(() => { bubble.hidden = true; }, 5000);
@@ -823,7 +825,7 @@ const Vertical = (() => {
   }
   function updateTrackUI() {
     const box = $("tr-box"); if (!box) return;
-    const show = kind === "video" && !isVertical() && mode === "crop";
+    const show = kind === "video" && !isVertical() && !isTall() && mode === "crop"; // following sideways only helps wide videos
     box.hidden = !show;
     $("tr-run").hidden = !!track || !!trackBusy;
     $("tr-off").hidden = !track;
@@ -1385,7 +1387,7 @@ const Vertical = (() => {
       if (p.join === "1" && clips.length > 1) document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]').click();
       renderClips();
     }
-    if (p.track === "1" && kind === "video" && !isVertical() && mode === "crop") { $("sec-fit").open = true; runTrack(); }
+    if (p.track === "1" && kind === "video" && !isVertical() && !isTall() && mode === "crop") { $("sec-fit").open = true; runTrack(); }
     // Open the part the person set up in the chat, so they land right where they left off.
     const go = (p.clips || p.cut === "pick") && kind === "video" ? "vz-trim" : p.chart ? "sec-chart" : p.rank ? "sec-rank" : p.text ? "sec-text" : p.track === "1" || p.mode ? "sec-fit" : null;
     if (go && $(go)) { $(go).open = true; setTimeout(() => $(go).scrollIntoView({ behavior: "smooth", block: "nearest" }), 150); }

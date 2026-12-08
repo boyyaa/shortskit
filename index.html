@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612081331" />
+  <link rel="stylesheet" href="css/style.css?v=202612081339" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -910,14 +910,10 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
               <b data-i18n="tool.text">✏️ Text</b>
               <button type="button" class="tx-sheet-ok" id="st-ok" data-i18n="txs.ok">OK</button>
             </div>
-            <div class="st-fixed" id="st-fixed"></div>
             <div class="cut-stage" id="st-stage-slot"></div>
             <div id="st-player-slot"></div>
+            <div class="st-fixed" id="st-fixed"></div>
             <div class="st-strip" id="st-strip"><div class="st-track" id="st-track"></div><div class="st-head" id="st-head"></div></div>
-            <div class="st-when" id="st-when">
-              <button type="button" class="st-btn" id="st-set-start" data-i18n="st.setStart" disabled>⏮ Start here</button>
-              <button type="button" class="st-btn" id="st-set-end" data-i18n="st.setEnd" disabled>End here ⏭</button>
-            </div>
             <div class="st-actions">
               <button type="button" class="cut-add" id="st-add" data-i18n="st.add">＋ Add caption</button>
               <button type="button" class="st-btn" id="st-edit" data-i18n="st.edit" disabled>✏️ Edit</button>
@@ -946,6 +942,10 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
               <b data-i18n="tool.text">✏️ Text</b>
               <button type="button" class="tx-sheet-ok" id="tx-sheet-ok" data-i18n="txs.ok">OK</button>
             </div>
+            <div class="seg seg2" id="tx-sheet-when">
+              <button class="seg-btn" type="button" data-when="scene" data-i18n="txs.scene">⏱ This scene only</button>
+              <button class="seg-btn" type="button" data-when="fixed" data-i18n="txs.fixed">📌 Whole video</button>
+            </div>
             <textarea id="tx-sheet-input" rows="3" data-i18n-ph="tx.placeholder" placeholder="e.g. Don't scroll past this!"></textarea>
             <div class="emoji-row" id="tx-sheet-emoji"></div>
             <div class="color-row" id="tx-sheet-color"></div>
@@ -956,17 +956,17 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
             </div>
             <div class="font-row" id="tx-sheet-font"></div>
           </div>
-<script src="js/i18n.js?v=202612081331"></script>
-  <script src="js/util.js?v=202612081331"></script>
-  <script src="js/safezone.js?v=202612081331"></script>
-  <script src="js/overlay.js?v=202612081331"></script>
-  <script src="js/encoder.js?v=202612081331"></script>
-  <script src="js/reframe.js?v=202612081331"></script>
-  <script src="js/vertical.js?v=202612081331"></script>
-  <script src="js/extractor.js?v=202612081331"></script>
-  <script src="js/app.js?v=202612081331"></script>
-  <script src="js/presets.js?v=202612081331"></script>
-  <script src="js/aihelp.js?v=202612081331"></script>
-  <script src="js/affiliate.js?v=202612081331"></script>
+<script src="js/i18n.js?v=202612081339"></script>
+  <script src="js/util.js?v=202612081339"></script>
+  <script src="js/safezone.js?v=202612081339"></script>
+  <script src="js/overlay.js?v=202612081339"></script>
+  <script src="js/encoder.js?v=202612081339"></script>
+  <script src="js/reframe.js?v=202612081339"></script>
+  <script src="js/vertical.js?v=202612081339"></script>
+  <script src="js/extractor.js?v=202612081339"></script>
+  <script src="js/app.js?v=202612081339"></script>
+  <script src="js/presets.js?v=202612081339"></script>
+  <script src="js/aihelp.js?v=202612081339"></script>
+  <script src="js/affiliate.js?v=202612081339"></script>
 </body>
 </html>

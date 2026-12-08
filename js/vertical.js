@@ -1000,7 +1000,7 @@ const Vertical = (() => {
   let studioSnap = null, studioMoved = [];
   const sceneLayers = () => layers.filter(l => !l.fixed).sort((a, b) => a.start - b.start);
   const studioDur = () => { const v = $("vz-video"); return kind === "video" && v.duration ? v.duration : 1; };
-  const MIN_LEN = 0.3;
+  const MIN_LEN = 0.5;
   // A new scene caption starts at tm; it cuts short one that is running and stops where the next begins.
   function placeScene(l, tm) {
     const dur = studioDur();
@@ -1093,17 +1093,31 @@ const Vertical = (() => {
     list.forEach((l, i) => {
       const b = document.createElement("div"); b.className = "st-block" + (l === selLayer ? " sel" : "");
       b.style.left = ((l.start - view.v0) / view.win) * 100 + "%";
-      b.style.width = Math.max(1, ((Math.min(dur, l.end) - l.start) / view.win) * 100) + "%";
+      b.style.width = ((Math.min(dur, l.end) - l.start) / view.win) * 100 + "%";
       b.style.setProperty("--c", l.color);
       const label = studioMode === "cut" ? `${(Math.min(dur, l.end) - l.start).toFixed(1)}s` : l.text.split("\n")[0];
       b.innerHTML = `<span class="st-grip l"></span><i>${i + 1}</i><b>${escapeHtml(label)}</b><span class="st-grip r"></span>`;
       b.dataset.k = i;
       track.appendChild(b);
+      if (l === selLayer) ["l", "r"].forEach(side => {
+        const tab = document.createElement("div"); tab.className = "st-tab " + side; tab.dataset.k = i; tab.dataset.side = side;
+        track.appendChild(tab);
+      });
     });
+    placeTabs(view);
     $("st-edit").disabled = $("st-del").disabled = !selLayer;
     if (studioMode === "cut") { $("st-add").disabled = cutItems.length >= CUT_MAX; $("st-add").textContent = t(cutItems.length >= CUT_MAX ? "cut2.full" : "cut2.add"); }
     else $("st-add").disabled = false;
     updateStudioHead();
+  }
+  // Grab tabs sit outside the selected block's ends, a fingertip wide, so even a tiny block can be stretched again.
+  function placeTabs(view) {
+    const list = stList(), dur = studioDur();
+    $("st-track").querySelectorAll(".st-tab").forEach(tab => {
+      const l = list[+tab.dataset.k]; if (!l) return;
+      const t0 = tab.dataset.side === "l" ? l.start : Math.min(dur, l.end);
+      tab.style.left = ((t0 - view.v0) / view.win) * 100 + "%";
+    });
   }
   function updateStudioHead() {
     const h = $("st-head"); if (!h || !studioOpen) return;
@@ -1113,6 +1127,7 @@ const Vertical = (() => {
     $("st-track").querySelectorAll(".st-block").forEach(b => {
       const l = stList()[+b.dataset.k]; if (l) b.style.left = ((l.start - view.v0) / view.win) * 100 + "%";
     });
+    placeTabs(view);
     drawRuler(view); drawFilm(view);
   }
   // Time marks: a tick every second, a label every 5 s (0s, 5s, 10s…)
@@ -1183,9 +1198,10 @@ const Vertical = (() => {
       try { strip.setPointerCapture(e.pointerId); } catch (err) {}
       e.preventDefault();
       const r = strip.getBoundingClientRect(), view = stView();
-      const block = e.target.closest(".st-block");
+      const block = e.target.closest(".st-block"), tab = e.target.closest(".st-tab");
       let mode = "scrub", l = null;
-      if (block) {
+      if (tab) { l = stList()[+tab.dataset.k]; mode = tab.dataset.side; }
+      else if (block) {
         l = stList()[+block.dataset.k];
         const br = block.getBoundingClientRect();
         const wide = br.width > EDGE * 2.6;

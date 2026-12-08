@@ -1070,3 +1070,14 @@ html.scroll-lock body { touch-action: none; }
 }
 .vz-stop { width: 100%; margin-top: 8px; justify-content: center; border-color: #ef4444; color: #fca5a5; }
 @media (max-width: 820px) { #panel-safezone .edit-bar .tool-save.busy { background: #7f1d1d; border-color: #ef4444; } }
+/* v4.9 — editor strip: fingertip-size grab tabs outside the selected block; tiny blocks stay visible */
+@media (max-width: 820px) {
+  .st-track .st-block { min-width: 18px; }
+  .st-tab { position: absolute; top: -2px; bottom: -2px; width: 26px; z-index: 3; border-radius: 8px; background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.5); touch-action: none; }
+  .st-tab.l { transform: translateX(-100%); border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+  .st-tab.r { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+  .st-tab::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 16px; margin: -8px 0 0 -1.5px; border-radius: 2px; background: #666; }
+  .st-block.sel .st-grip { background: rgba(255,255,255,.18); }
+  .st-block.sel .st-grip::after { display: none; }
+}

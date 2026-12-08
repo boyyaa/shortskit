@@ -103,7 +103,7 @@ const Vertical = (() => {
     const text = textValue();
     return text ? { ...textState, text, scale: 1, start: 0, end: Infinity, main: true } : null;
   }
-  function nowT() { return frameTime != null ? frameTime : (kind === "video" ? $("vz-video").currentTime : 0); }
+  function nowT() { return frameTime != null ? frameTime : (kind === "video" ? (studioOpen && stT != null ? stT : $("vz-video").currentTime) : 0); }
   function layerOn(l, tm) { return kind !== "video" || (tm >= l.start - 1e-3 && tm < l.end); }
   function activeSpecs() {
     const tm = nowT(), out = [];
@@ -943,7 +943,7 @@ const Vertical = (() => {
       if (sheetTarget === "new") {
         if (text) {
           const v = $("vz-video"), dur = kind === "video" && v.duration ? v.duration : 0;
-          let st = kind === "video" ? v.currentTime : 0;
+          let st = kind === "video" ? stNow() : 0;
           if (dur && dur - st < 0.5) st = Math.max(0, dur - 3);
           const l = { text, color: sheetColor, style: sheetStyle, font: sheetFont, size: "m", scale: 1, cx: 0.5, cy: 0.42, wrap: 0.86,
                       start: st, end: dur ? Math.min(dur, st + 3) : Infinity };
@@ -988,14 +988,14 @@ const Vertical = (() => {
     }
     if (!v.paused) v.pause();
     studioMoved.reverse().forEach(([el, parent, next]) => parent.insertBefore(el, next && next.parentNode === parent ? next : null));
-    studioMoved = []; studioSnap = null; studioOpen = false; selLayer = null;
+    studioMoved = []; studioSnap = null; studioOpen = false; selLayer = null; stT = null;
     $("tx-studio").hidden = true; document.body.classList.remove("tx-sheet-open");
     updateSummaries(); preview();
   }
   function selectLayer(l, seek) {
     selLayer = l;
     const v = $("vz-video");
-    if (l && seek && kind === "video" && v.duration && !layerOn(l, v.currentTime)) { v.currentTime = Math.min(l.end - 0.05, l.start + 0.01); }
+    if (l && seek && kind === "video" && v.duration && !layerOn(l, stNow())) { stT = Math.min(l.end - 0.05, l.start + 0.01); v.currentTime = stT; }
     renderLanes(); preview();
   }
   const studioDur = () => { const v = $("vz-video"); return kind === "video" && v.duration ? v.duration : 1; };
@@ -1004,10 +1004,14 @@ const Vertical = (() => {
   }
   // Rows show a 15-second window around the playhead (like CapCut); short videos fit whole.
   const ST_WIN = 15;
+  // While you scrub, the timeline follows your finger, not the video's reported time
+  // (iPhone reports in-between times while seeking, which made the strip jitter).
+  let stT = null;
+  const stNow = () => (stT != null ? stT : $("vz-video").currentTime);
   function stView() {
     const dur = studioDur();
     if (dur <= ST_WIN) return { v0: 0, win: dur, centered: false };
-    return { v0: $("vz-video").currentTime - ST_WIN / 2, win: ST_WIN, centered: true };
+    return { v0: stNow() - ST_WIN / 2, win: ST_WIN, centered: true };
   }
   function placeBar(el, l, dur, view) {
     const v0 = view ? view.v0 : 0, win = view ? view.win : dur;
@@ -1046,7 +1050,7 @@ const Vertical = (() => {
   let lastShownLayer = null;
   function updateStudioHead() {
     const h = $("st-head"); if (!h || !studioOpen) return;
-    const ct = $("vz-video").currentTime, dur = studioDur(), view = stView();
+    const ct = stNow(), dur = studioDur(), view = stView();
     $("st-sum-head").style.left = (ct / dur) * 100 + "%";
     h.style.left = view.centered ? "50%" : (ct / dur) * 100 + "%";
     if (view.centered) {  // the rows slide under the fixed playhead
@@ -1075,11 +1079,13 @@ const Vertical = (() => {
   }
   function bindStudio() {
     const tl = $("st-tl");
+    $("vz-video").addEventListener("play", () => { stT = null; });
     let drag = null;
     const v = () => $("vz-video");
     const setTime = tm => {
       const dur = studioDur();
       tm = Math.min(dur - 0.01, Math.max(0, tm));
+      stT = tm;
       if (kind === "video" && v().duration) { if (!v().paused) v().pause(); v().currentTime = tm; }
       renderLanes(); preview();
     };
@@ -1099,12 +1105,12 @@ const Vertical = (() => {
         const l = layers[+bar.dataset.i], h = e.target.closest(".st-h");
         selectLayer(l, false);
         drag = { kind: "bar", l, h: h ? h.dataset.h : "move", x: e.clientX, s: l.start, en: l.end === Infinity ? dur : l.end,
-                 spp: view.win / rr.width, dur, tol: (12 / rr.width) * view.win, t0: v().currentTime };
+                 spp: view.win / rr.width, dur, tol: (12 / rr.width) * view.win, t0: stNow() };
         return;
       }
       // empty part of the rows: swipe the timeline under the playhead
       selectLayer(null, false);
-      drag = { kind: "rel", x: e.clientX, t0: v().currentTime, spp: view.win / rr.width, tol: (12 / rr.width) * view.win, centered: view.centered, r: rr };
+      drag = { kind: "rel", x: e.clientX, t0: stNow(), spp: view.win / rr.width, tol: (12 / rr.width) * view.win, centered: view.centered, r: rr };
       if (!view.centered) moveAbsIn(e.clientX, rr, dur, drag.tol);
     });
     function moveAbs(x) { const d = drag, dur = studioDur(); moveAbsIn(x, d.r, dur, d.tol); }
@@ -1143,7 +1149,7 @@ const Vertical = (() => {
     });
     const up = () => {
       if (drag && drag.kind === "bar") { // show the text: jump inside it if the playhead is outside
-        const l = drag.l, ct = v().currentTime;
+        const l = drag.l, ct = stNow();
         if (kind === "video" && !layerOn(l, ct)) setTime(drag.h === "r" ? l.end - 0.05 : l.start + 0.01);
       }
       drag = null; snapFeedback(null);

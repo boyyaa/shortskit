@@ -786,6 +786,7 @@ const Vertical = (() => {
     chip.textContent = trackBusy ? tf("tc.busy", { p: pct || 0 }) : track ? t("tc.on") : trackChipMsg ? t(trackChipMsg) : t("tc.idle");
   }
   function updateTools() {
+    document.body.classList.toggle("cutting", isPhone() && !!$("vz-trim").open); // smaller preview so the cut bar fits
     document.querySelectorAll("#vz-tools button").forEach(b => b.classList.toggle("active", !!($(b.dataset.sec) && $(b.dataset.sec).open)));
   }
   // Phones: text is written on its own full screen and only applied when OK is pressed.

@@ -872,3 +872,15 @@ html:not(.touch) .aff-pick .aff-ai[data-ai="copy"] { grid-column: 1 / -1; }
   #tx-sheet-input:focus { outline: none; border-color: var(--accent); }
   body.tx-sheet-open { overflow: hidden; }
 }
+/* v3.7 — phones: tool bar stays inside the screen; in Cut, the timeline comes first */
+@media (max-width: 820px) {
+  #panel-safezone .edit-bar:not([hidden]) { box-sizing: border-box; width: calc(100% - 24px); max-width: 420px; margin: 8px auto 0; align-self: center; }
+  #vz-trim > .acc-body { display: flex; flex-direction: column; }
+  #vz-trim > .acc-body > #ac-aff { order: 10; margin-top: 12px; }
+}
+@media (max-width: 820px) { #vz-trim #ac-aff, #vz-trim .hint { display: none !important; } }
+@media (max-width: 820px) { #panel-safezone #vz-filebar { display: none !important; } }
+@media (max-width: 820px) {
+  body.cutting #panel-safezone:has(#vz-drop.has-file) .stage916 { height: calc(var(--vh0, 1svh) * 42); }
+  body.cutting #panel-safezone:has(#vz-drop.has-file) #vz-player { max-width: calc(var(--vh0, 1svh) * 42 * 9 / 16 + 90px); }
+}

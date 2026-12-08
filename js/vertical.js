@@ -721,7 +721,7 @@ const Vertical = (() => {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1 && studioOpen) {
         const r = c.getBoundingClientRect();
-        const l = hitLayer((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+        const l = studioMode === "text" ? hitLayer((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) : null;
         if (l) selectLayer(l, false);
         start = { x: e.clientX, y: e.clientY, layer: l, cx: l ? l.cx : 0, cy: l ? l.cy : 0 };
       } else if (pointers.size === 1) {
@@ -741,7 +741,7 @@ const Vertical = (() => {
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         const k2 = Math.hypot(a.x - b.x, a.y - b.y) / (pinch0 || 1);
-        if (studioOpen) { if (selLayer) { selLayer.scale = Math.min(3, Math.max(0.4, zoom0 * k2)); preview(); } return; }
+        if (studioOpen) { if (selLayer && studioMode === "text") { selLayer.scale = Math.min(3, Math.max(0.4, zoom0 * k2)); preview(); } return; }
         setZoom(zoom0 * k2);
         return;
       }
@@ -982,10 +982,21 @@ const Vertical = (() => {
   }
   let stT = null;
   const stNow = () => (stT != null ? stT : $("vz-video").currentTime);
-  function openStudio() {
+  // The same screen also does cutting: then the blocks are the parts to keep (up to 3, joined).
+  let studioMode = "text", cutItems = [];
+  const CUT_COLORS = ["#4DD8FF", "#FFE14D", "#FF7AB6"];
+  const stList = () => (studioMode === "cut" ? cutItems.slice().sort((a, b) => a.start - b.start) : sceneLayers());
+  function openStudio(mode) {
+    studioMode = mode === "cut" ? "cut" : "text";
     const v = $("vz-video");
-    const m = mainSpec();
+    const m = studioMode === "text" ? mainSpec() : null;
     studioSnap = { layers: layers.map(l => ({ ...l })), main: $("vz-text").value };
+    if (studioMode === "cut") cutItems = clips.map((c, i) => ({ start: c.start, end: c.end, color: CUT_COLORS[i % 3] }));
+    $("st-title").textContent = t(studioMode === "cut" ? "tool.cut" : "tool.text");
+    $("st-add").textContent = t(studioMode === "cut" ? "cut2.add" : "st.add");
+    $("st-edit").hidden = studioMode === "cut";
+    $("st-save").hidden = studioMode !== "cut";
+    $("tx-studio").classList.toggle("cut-mode", studioMode === "cut");
     if (m) { // the page's single text (e.g. from an AI link) becomes a 📌 fixed caption
       const { main, ...rest } = m;
       layers.unshift({ ...rest, start: 0, end: Infinity, fixed: true });
@@ -1002,6 +1013,12 @@ const Vertical = (() => {
   }
   function closeStudio(apply) {
     const v = $("vz-video");
+    if (studioMode === "cut" && apply) {
+      clips.length = 0;
+      stList().forEach(c => clips.push({ start: c.start, end: Math.min(studioDur(), c.end) }));
+      if (clips.length >= 2) { const j = document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]'); if (j) j.click(); }
+      renderClips(); updateExportLabel();
+    }
     if (!apply && studioSnap) {
       layers.length = 0; studioSnap.layers.forEach(l => layers.push(l));
       $("vz-text").value = studioSnap.main; $("vz-text").dispatchEvent(new Event("input"));
@@ -1028,7 +1045,7 @@ const Vertical = (() => {
     const track = $("st-track"); if (!track) return;
     // 📌 fixed captions: a full-width row above (shown only when there are some)
     const fx = $("st-fixed"); fx.innerHTML = "";
-    const fixedList = layers.filter(l => l.fixed);
+    const fixedList = studioMode === "text" ? layers.filter(l => l.fixed) : [];
     fx.hidden = !fixedList.length;
     fixedList.forEach(l => {
       const c = document.createElement("button"); c.type = "button"; c.className = "st-fixbar" + (l === selLayer ? " sel" : "");
@@ -1039,18 +1056,21 @@ const Vertical = (() => {
     });
     // ⏱ one row
     track.innerHTML = "";
-    const dur = studioDur(), view = stView(), list = sceneLayers();
-    if (!list.length) { const e = document.createElement("div"); e.className = "st-empty"; e.textContent = t("st.empty"); track.appendChild(e); }
+    const dur = studioDur(), view = stView(), list = stList();
+    if (!list.length) { const e = document.createElement("div"); e.className = "st-empty"; e.textContent = t(studioMode === "cut" ? "cut2.whole" : "st.empty"); track.appendChild(e); }
     list.forEach((l, i) => {
       const b = document.createElement("div"); b.className = "st-block" + (l === selLayer ? " sel" : "");
       b.style.left = ((l.start - view.v0) / view.win) * 100 + "%";
       b.style.width = Math.max(1, ((Math.min(dur, l.end) - l.start) / view.win) * 100) + "%";
       b.style.setProperty("--c", l.color);
-      b.innerHTML = `<span class="st-grip l"></span><i>${i + 1}</i><b>${escapeHtml(l.text.split("\n")[0])}</b><span class="st-grip r"></span>`;
-      b.dataset.k = layers.indexOf(l);
+      const label = studioMode === "cut" ? `${(Math.min(dur, l.end) - l.start).toFixed(1)}s` : l.text.split("\n")[0];
+      b.innerHTML = `<span class="st-grip l"></span><i>${i + 1}</i><b>${escapeHtml(label)}</b><span class="st-grip r"></span>`;
+      b.dataset.k = i;
       track.appendChild(b);
     });
     $("st-edit").disabled = $("st-del").disabled = !selLayer;
+    if (studioMode === "cut") { $("st-add").disabled = cutItems.length >= CUT_MAX; $("st-add").textContent = t(cutItems.length >= CUT_MAX ? "cut2.full" : "cut2.add"); }
+    else $("st-add").disabled = false;
     updateStudioHead();
   }
   function updateStudioHead() {
@@ -1059,7 +1079,7 @@ const Vertical = (() => {
     h.style.left = ST_LEFT + "px";
     $("st-head-t").textContent = fmtClip(stNow());
     $("st-track").querySelectorAll(".st-block").forEach(b => {
-      const l = layers[+b.dataset.k]; if (l) b.style.left = ((l.start - view.v0) / view.win) * 100 + "%";
+      const l = stList()[+b.dataset.k]; if (l) b.style.left = ((l.start - view.v0) / view.win) * 100 + "%";
     });
     drawRuler(view); drawFilm(view);
   }
@@ -1134,7 +1154,7 @@ const Vertical = (() => {
       const block = e.target.closest(".st-block");
       let mode = "scrub", l = null;
       if (block) {
-        l = layers[+block.dataset.k];
+        l = stList()[+block.dataset.k];
         const br = block.getBoundingClientRect();
         const wide = br.width > EDGE * 2.6;
         if (e.clientX - br.left <= EDGE && (wide || e.clientX < br.left + br.width / 3)) mode = "l";
@@ -1142,7 +1162,7 @@ const Vertical = (() => {
         else mode = "move";
         if (selLayer !== l) selectLayer(l, false);
       }
-      const list = sceneLayers(), i = l ? list.indexOf(l) : -1;
+      const list = stList(), i = l ? list.indexOf(l) : -1;
       drag = { x: e.clientX, t0: stNow(), spp: view.win / r.width, r, moved: false, mode, l,
                s: l ? l.start : 0, en: l ? l.end : 0, lo: i > 0 ? list[i - 1].end : 0, hi: i >= 0 && list[i + 1] ? list[i + 1].start : studioDur() };
     });
@@ -1171,12 +1191,31 @@ const Vertical = (() => {
       drag = null;
     };
     strip.addEventListener("pointerup", up); strip.addEventListener("pointercancel", up);
-    $("st-add").addEventListener("click", () => { const vv = v(); if (!vv.paused) vv.pause(); openTextSheet("new"); });
+    $("st-add").addEventListener("click", () => {
+      const vv = v(); if (!vv.paused) vv.pause();
+      if (studioMode !== "cut") { openTextSheet("new"); return; }
+      if (cutItems.length >= CUT_MAX) return;
+      const it = { start: 0, end: 0, color: CUT_COLORS[cutItems.length % 3] };
+      // a new part starts at the white line and runs 5 s (or to the next part / the end)
+      const dur = studioDur(), list = stList();
+      let st = Math.max(0, Math.min(stNow(), dur - MIN_LEN));
+      const cur = list.find(c => st >= c.start && st < c.end);
+      if (cur) st = cur.end;
+      const next = list.find(c => c.start >= st);
+      const en = Math.min(dur, st + 5, next ? next.start : dur);
+      if (en - st < MIN_LEN) return;
+      it.start = st; it.end = en; cutItems.push(it); selLayer = it; renderLanes(); preview();
+    });
     $("st-edit").addEventListener("click", () => { if (selLayer) openTextSheet(selLayer); });
-    $("st-del").addEventListener("click", () => { if (!selLayer) return; layers.splice(layers.indexOf(selLayer), 1); selLayer = null; renderLanes(); preview(); });
+    $("st-del").addEventListener("click", () => {
+      if (!selLayer) return;
+      const arr = studioMode === "cut" ? cutItems : layers;
+      arr.splice(arr.indexOf(selLayer), 1); selLayer = null; renderLanes(); preview();
+    });
+    $("st-save").addEventListener("click", () => { closeStudio(true); if (!exporting) $("vz-export").click(); });
     $("st-ok").addEventListener("click", () => closeStudio(true));
     $("st-cancel").addEventListener("click", () => closeStudio(false));
-    $("vz-stage").addEventListener("dblclick", () => { if (studioOpen && selLayer) openTextSheet(selLayer); });
+    $("vz-stage").addEventListener("dblclick", () => { if (studioOpen && studioMode === "text" && selLayer) openTextSheet(selLayer); });
   }
 
   function bindPhoneEdit() {
@@ -1198,8 +1237,8 @@ const Vertical = (() => {
       if (trackBusy) stopTrack(null); else if (track) stopTrack("tr.offMsg"); else { trackChipMsg = null; runTrack(); }
     });
     document.querySelectorAll("#vz-tools button[data-sec]").forEach(b => b.addEventListener("click", () => {
-      if (b.dataset.sec === "sec-text" && isPhone()) { openStudio(); return; }
-      if (b.dataset.sec === "vz-trim" && isPhone()) { openCutSheet(); return; }
+      if (b.dataset.sec === "sec-text" && isPhone()) { openStudio("text"); return; }
+      if (b.dataset.sec === "vz-trim" && isPhone()) { openStudio("cut"); return; }
       const d = $(b.dataset.sec); if (!d) return;
       d.open = !d.open; updateTools();
     }));

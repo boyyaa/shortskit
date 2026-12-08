@@ -1483,7 +1483,16 @@ const Vertical = (() => {
     ["vz-start", "vz-end", "vz-grid"].forEach(id => $(id).addEventListener("change", updateSummaries));
     // Only one section open at a time keeps the panel calm.
     document.querySelectorAll("#vz-acc details.acc").forEach(d => d.addEventListener("toggle", () => {
-      if (d.open) document.querySelectorAll("#vz-acc details.acc").forEach(o => { if (o !== d) o.open = false; });
+      if (!d.open) return;
+      document.querySelectorAll("#vz-acc details.acc").forEach(o => { if (o !== d) o.open = false; });
+      // Phones: bring the opened section right under the pinned preview, so each change is seen as it's made.
+      if (!window.matchMedia("(max-width: 820px)").matches) return;
+      setTimeout(() => {
+        const pin = document.querySelector("#panel-safezone .stage-wrap");
+        const pinBottom = pin && getComputedStyle(pin).position === "sticky" ? pin.getBoundingClientRect().bottom : document.querySelector(".topbar").offsetHeight;
+        const top = d.getBoundingClientRect().top;
+        if (Math.abs(top - pinBottom - 8) > 24) window.scrollTo({ top: Math.max(0, window.scrollY + top - pinBottom - 8), behavior: "smooth" });
+      }, 60);
     }));
     // Tap an emoji to insert it where the cursor is.
     document.querySelectorAll("#vz-emoji button").forEach(b => b.addEventListener("click", () => {

@@ -884,3 +884,11 @@ html:not(.touch) .aff-pick .aff-ai[data-ai="copy"] { grid-column: 1 / -1; }
   body.cutting #panel-safezone:has(#vz-drop.has-file) .stage916 { height: calc(var(--vh0, 1svh) * 42); }
   body.cutting #panel-safezone:has(#vz-drop.has-file) #vz-player { max-width: calc(var(--vh0, 1svh) * 42 * 9 / 16 + 90px); }
 }
+/* v3.8 — phones: while cutting, the page doesn't scroll (handles and buttons still work) */
+html.scroll-lock, html.scroll-lock body { overscroll-behavior: none; }
+html.scroll-lock body { touch-action: none; }
+@media (max-width: 820px) {
+  body.cutting #panel-safezone:has(#vz-drop.has-file) .stage916 { height: calc(var(--vh0, 1svh) * 38); }
+  body.cutting #panel-safezone:has(#vz-drop.has-file) #vz-player { max-width: calc(var(--vh0, 1svh) * 38 * 9 / 16 + 90px); }
+}
+@media (max-width: 820px) { #panel-safezone .controls > .hint { display: none; } }

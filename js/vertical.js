@@ -786,7 +786,16 @@ const Vertical = (() => {
     chip.textContent = trackBusy ? tf("tc.busy", { p: pct || 0 }) : track ? t("tc.on") : trackChipMsg ? t(trackChipMsg) : t("tc.idle");
   }
   function updateTools() {
-    document.body.classList.toggle("cutting", isPhone() && !!$("vz-trim").open); // smaller preview so the cut bar fits
+    const cutting = isPhone() && !!$("vz-trim").open;
+    document.body.classList.toggle("cutting", cutting); // smaller preview so the cut bar fits
+    // While cutting on a phone the page stays still: only the bar's handles move.
+    if (!cutting) document.documentElement.classList.remove("scroll-lock");
+    else setTimeout(() => {
+      const pin = document.querySelector("#panel-safezone .stage-wrap"), d = $("vz-trim");
+      const y = window.scrollY + d.getBoundingClientRect().top - pin.getBoundingClientRect().bottom - 4;
+      window.scrollTo(0, Math.max(0, y));
+      document.documentElement.classList.add("scroll-lock");
+    }, 120);
     document.querySelectorAll("#vz-tools button").forEach(b => b.classList.toggle("active", !!($(b.dataset.sec) && $(b.dataset.sec).open)));
   }
   // Phones: text is written on its own full screen and only applied when OK is pressed.
@@ -852,6 +861,10 @@ const Vertical = (() => {
       d.open = !d.open; updateTools();
     }));
     document.querySelectorAll("#vz-acc details.acc").forEach(d => d.addEventListener("toggle", updateTools));
+    // Scroll lock without overflow:hidden (that would break the sticky header): just swallow scroll gestures.
+    const locked = () => document.documentElement.classList.contains("scroll-lock");
+    document.addEventListener("touchmove", e => { if (locked() && e.cancelable) e.preventDefault(); }, { passive: false });
+    document.addEventListener("wheel", e => { if (locked() && e.cancelable && !e.target.closest("#vz-stage")) e.preventDefault(); }, { passive: false });
     $("tx-sheet-ok").addEventListener("click", () => closeTextSheet(true));
     $("tx-sheet-cancel").addEventListener("click", () => closeTextSheet(false));
     updateAppChip();

@@ -102,3 +102,25 @@
   window.addEventListener("resize", set);
   window.addEventListener("orientationchange", () => { w = 0; setTimeout(set, 300); });
 })();
+
+// A phone tab that comes back from the background keeps the old page. If a newer version is live
+// and nothing is loaded yet (no work to lose), reload quietly so people always get the latest.
+(function () {
+  const mine = (document.querySelector('script[src*="js/app.js?v="]') || {}).src || "";
+  const cur = (mine.match(/\?v=(\d{12})/) || [])[1];
+  if (!cur) return;
+  let last = 0;
+  async function check() {
+    if (document.visibilityState !== "visible" || Date.now() - last < 30000) return;
+    last = Date.now();
+    try {
+      const html = await (await fetch("/?vcheck=" + Date.now(), { cache: "no-store" })).text();
+      const live = (html.match(/js\/app\.js\?v=(\d{12})/) || [])[1];
+      const busy = (window.SharedFile && SharedFile.file) || document.querySelector("#vz-drop.has-file, #ex-drop.has-file");
+      if (live && live > cur && !busy) location.reload();
+    } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", check);
+  window.addEventListener("pageshow", e => { if (e.persisted) { last = 0; check(); } });
+  window.addEventListener("focus", check);
+})();

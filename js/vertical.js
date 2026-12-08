@@ -607,7 +607,21 @@ const Vertical = (() => {
     const px = Math.abs(dw - W) > 0.5 ? posX : 0.5, py = Math.abs(dh - H) > 0.5 ? posY : 0.5;
     return [(W - dw) * px, (H - dh) * py, dw, dh];
   }
-  function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); updateTextBox(); }
+  function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); updateTextBox(); updateFillHint(); }
+  // Phones: when the picture is smaller than the frame, say (once) that the empty part can be recoloured.
+  let fillHintDone = false;
+  function updateFillHint() {
+    const h = $("vz-fill-hint"); if (!h) return;
+    const c = $("vz-canvas"), W = c.width, H = c.height;
+    if (fillHintDone || exporting || !kind || !window.matchMedia("(max-width: 820px)").matches) { h.hidden = true; return; }
+    const [dx, dy, dw, dh] = pictureRect(W, H);
+    const top = dy, bottom = H - dy - dh;
+    const band = Math.max(top, bottom);
+    if (band < H * 0.08) { h.hidden = true; return; }
+    h.hidden = false;
+    const cy = top >= bottom * 0.8 ? top / 2 : dy + dh + bottom / 2; // prefer the top: the bottom has the app caption
+    h.style.top = (cy / H * 100) + "%";
+  }
   function loop() {
     preview(); updatePlayer();
     const v = $("vz-video");
@@ -740,7 +754,7 @@ const Vertical = (() => {
     const inPicture = x >= dx && x <= dx + dw && y >= dy && y <= dy + dh;
     const pop = $("vz-fill-pop");
     if (inPicture) { pop.hidden = true; return; }
-    pop.hidden = false; popOpenedAt = Date.now(); // the tap's own click must not hit a swatch
+    pop.hidden = false; popOpenedAt = Date.now(); fillHintDone = true; $("vz-fill-hint").hidden = true; // the tap's own click must not hit a swatch
     const sr = $("vz-stage").getBoundingClientRect();
     const top = Math.min(sr.height - pop.offsetHeight - 6, Math.max(6, e.clientY - sr.top - pop.offsetHeight / 2));
     pop.style.top = top + "px";

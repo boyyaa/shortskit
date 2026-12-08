@@ -1093,3 +1093,31 @@ html.scroll-lock body { touch-action: none; }
   .st-tab.snapped::before { background: #FFE14D; box-shadow: 0 0 10px #FFE14D; }
   .st-block.snapped { border-color: #FFE14D; }
 }
+/* v5.1 — original sound button on the player row */
+.vol-btn { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+.vol-btn.on { border-color: #f59e0b; color: #fcd34d; }
+/* v5.2 — title template */
+@media (max-width: 820px) {
+  .st-tplbtn { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--accent); background: none; color: #c9bcff; font-size: 13px; font-weight: 700; }
+  #tpl-sheet input[type=text] { width: 100%; font-size: 17px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); }
+  #tpl-sheet input[type=text]:focus { outline: none; border-color: var(--accent); }
+  .tpl-preview { display: grid; justify-items: center; gap: 2px; padding: 16px 10px; border-radius: 12px; background: #2b2f36; text-align: center;
+    font-family: "Black Han Sans", sans-serif; }
+  .tpl-preview span { font-size: 20px; -webkit-text-stroke: 4px #000; paint-order: stroke fill; }
+  .tpl-preview b { font-weight: 400; font-size: 28px; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; }
+}
+@media (max-width: 820px) {
+  .st-fixed:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px; }
+  .st-fixbar { flex: 1 1 40%; min-width: 0; width: auto; padding: 5px 8px; }
+  .st-fixbar b { font-size: 12px; }
+  .st-tplbtn { flex: 1 1 40%; width: auto; padding: 5px 8px; font-size: 12px; }
+}
+/* v5.3 — mosaic box + 4-button tool bar */
+.mz-box { display: none; }
+@media (max-width: 820px) {
+  #panel-safezone .edit-bar:not([hidden]) { display: flex !important; gap: 6px; }
+  #panel-safezone .edit-bar button { flex: 1 1 0; min-width: 0; padding: 10px 2px; font-size: 13px; white-space: nowrap; }
+  #panel-safezone .edit-bar button[hidden] { display: none; }
+  .mz-box:not([hidden]) { display: block; position: absolute; z-index: 4; border: 2px dashed #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); pointer-events: none; }
+  .mz-h { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 4px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+}

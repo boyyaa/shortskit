@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612081438" />
+  <link rel="stylesheet" href="css/style.css?v=202612081451" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -337,12 +337,14 @@
               <label class="sw sw-pick" aria-label="Pick a color">🎨<input type="color" id="vz-fill-custom" value="#7c5cff" /></label>
             </div>
             <div class="textbox" id="vz-textbox" hidden></div>
+            <div class="mz-box" id="mz-box" hidden><span class="mz-h"></span></div>
             <div class="ov" id="vz-overlays"></div>
           </div>
           <div class="rf-player" id="vz-player" hidden>
             <button class="btn" type="button" id="vz-play">▶</button>
             <input type="range" id="vz-seek" min="0" max="1000" step="1" value="0" />
             <span id="vz-time">0:00</span>
+            <button class="btn vol-btn" type="button" id="vz-vol" data-i18n="snd.on">🔊 원본 소리</button>
             <div class="speed" id="vz-speed" aria-label="Playback speed">
               <button type="button" data-r="0.5">0.5x</button><button type="button" data-r="0.75">0.75x</button><button type="button" class="active" data-r="1">1x</button><button type="button" data-r="1.25">1.25x</button><button type="button" data-r="1.5">1.5x</button><button type="button" data-r="2">2x</button>
             </div>
@@ -351,6 +353,7 @@
             <button type="button" data-sec="sec-text" data-i18n="tool.text">✏️ Text</button>
             <button type="button" data-sec="sec-rank" data-i18n="tool.rank">🏆 Ranking</button>
             <button type="button" data-sec="vz-trim" data-i18n="tool.cut">✂️ Cut</button>
+            <button type="button" data-sec="mosaic" class="tool-mz" data-i18n="tool.mosaic">🟦 Mosaic</button>
             <button type="button" class="tool-save" id="vz-tool-save" data-i18n="tool.save">💾 Save</button>
           </div>
           <video id="vz-video" playsinline preload="auto" loop hidden></video>
@@ -904,7 +907,19 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
     </div>
   </div>
 
-            <!-- Phones: text editor — timed texts on a timeline, like a simple CapCut -->
+            <!-- Phones: two-line title template (small coloured line + big white line), shown the whole video -->
+          <div class="tx-sheet" id="tpl-sheet" hidden>
+            <div class="tx-sheet-head">
+              <button type="button" class="tx-sheet-cancel" id="tpl-cancel" data-i18n="txs.cancel">Cancel</button>
+              <b data-i18n="tpl.title">✨ Title</b>
+              <button type="button" class="tx-sheet-ok" id="tpl-ok" data-i18n="txs.ok">OK</button>
+            </div>
+            <div class="tpl-preview" id="tpl-preview"><span id="tpl-pv1"></span><b id="tpl-pv2"></b></div>
+            <input type="text" id="tpl-1" maxlength="40" data-i18n-ph="tpl.ph1" placeholder="Small coloured line" />
+            <div class="color-row" id="tpl-color"></div>
+            <input type="text" id="tpl-2" maxlength="40" data-i18n-ph="tpl.ph2" placeholder="Big white line" />
+          </div>
+          <!-- Phones: text editor — timed texts on a timeline, like a simple CapCut -->
           <div class="cut-sheet tx-studio" id="tx-studio" hidden>
             <div class="tx-sheet-head">
               <button type="button" class="tx-sheet-cancel" id="st-cancel" data-i18n="txs.cancel">Cancel</button>
@@ -963,17 +978,17 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
             </div>
             <div class="font-row" id="tx-sheet-font"></div>
           </div>
-<script src="js/i18n.js?v=202612081438"></script>
-  <script src="js/util.js?v=202612081438"></script>
-  <script src="js/safezone.js?v=202612081438"></script>
-  <script src="js/overlay.js?v=202612081438"></script>
-  <script src="js/encoder.js?v=202612081438"></script>
-  <script src="js/reframe.js?v=202612081438"></script>
-  <script src="js/vertical.js?v=202612081438"></script>
-  <script src="js/extractor.js?v=202612081438"></script>
-  <script src="js/app.js?v=202612081438"></script>
-  <script src="js/presets.js?v=202612081438"></script>
-  <script src="js/aihelp.js?v=202612081438"></script>
-  <script src="js/affiliate.js?v=202612081438"></script>
+<script src="js/i18n.js?v=202612081451"></script>
+  <script src="js/util.js?v=202612081451"></script>
+  <script src="js/safezone.js?v=202612081451"></script>
+  <script src="js/overlay.js?v=202612081451"></script>
+  <script src="js/encoder.js?v=202612081451"></script>
+  <script src="js/reframe.js?v=202612081451"></script>
+  <script src="js/vertical.js?v=202612081451"></script>
+  <script src="js/extractor.js?v=202612081451"></script>
+  <script src="js/app.js?v=202612081451"></script>
+  <script src="js/presets.js?v=202612081451"></script>
+  <script src="js/aihelp.js?v=202612081451"></script>
+  <script src="js/affiliate.js?v=202612081451"></script>
 </body>
 </html>

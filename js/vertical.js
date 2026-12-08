@@ -488,7 +488,9 @@ const Vertical = (() => {
     document.querySelectorAll("#vz-text-pos .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.pos === p));
     preview();
   }
-  let audioCtx = null, audioDest = null, audioSource = null;
+  let audioCtx = null, audioDest = null, audioSource = null, audioGain = null;
+  // Original sound: 1 = as is, 0.3 = quieter, 0 = off. Applies to the preview and to the saved video.
+  let soundLevel = 1;
 
   const media = () => (kind === "image" ? img : $("vz-video"));
   const dims = () => {
@@ -621,6 +623,7 @@ const Vertical = (() => {
       const px = Math.abs(dw - W) > 0.5 ? posX : 0.5, py = Math.abs(dh - H) > 0.5 ? posY : 0.5;
       drawPicture(ctx, m, vw, vh, W, H, (W - dw) * px, (H - dh) * py, dw, dh);
     }
+    drawMosaics(ctx, W, H);
     drawRank(ctx, W, H);
     drawChart(ctx, W, H);
     drawText(ctx, W, H);
@@ -637,7 +640,34 @@ const Vertical = (() => {
     const px = Math.abs(dw - W) > 0.5 ? posX : 0.5, py = Math.abs(dh - H) > 0.5 ? posY : 0.5;
     return [(W - dw) * px, (H - dh) * py, dw, dh];
   }
-  function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); updateTextBox(); updateFillHint(); }
+  // ---- 🟦 mosaic boxes: { x, y, w, h (fractions of the frame), start, end } ----
+  const mosaics = [];
+  const mzCanvas = document.createElement("canvas");
+  function drawMosaics(ctx, W, H) {
+    if (!mosaics.length) return;
+    const tm = nowT();
+    mosaics.forEach(m => {
+      if (kind === "video" && !(tm >= m.start - 1e-3 && tm < m.end)) return;
+      const x = Math.round(m.x * W), y = Math.round(m.y * H), w = Math.max(2, Math.round(m.w * W)), h = Math.max(2, Math.round(m.h * H));
+      const cell = Math.max(6, Math.round(W / 36)); // big enough that faces and plates can't be read
+      const sw = Math.max(1, Math.round(w / cell)), sh = Math.max(1, Math.round(h / cell));
+      mzCanvas.width = sw; mzCanvas.height = sh;
+      const g = mzCanvas.getContext("2d");
+      g.imageSmoothingEnabled = true;
+      g.drawImage(ctx.canvas, x, y, w, h, 0, 0, sw, sh);
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(mzCanvas, 0, 0, sw, sh, x, y, w, h);
+      ctx.restore();
+    });
+  }
+  function updateMzBox() {
+    const el = $("mz-box"); if (!el) return;
+    const m = studioOpen && studioMode === "blur" ? selLayer : null;
+    if (!m || exporting || (kind === "video" && !(nowT() >= m.start - 1e-3 && nowT() < m.end))) { el.hidden = true; return; }
+    el.hidden = false;
+    Object.assign(el.style, { left: m.x * 100 + "%", top: m.y * 100 + "%", width: m.w * 100 + "%", height: m.h * 100 + "%" });
+  }
+  function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); updateTextBox(); updateFillHint(); updateMzBox(); }
   // Phones: when the picture is smaller than the frame, say (once) that the empty part can be recoloured.
   let fillHintDone = false;
   function updateFillHint() {
@@ -731,9 +761,21 @@ const Vertical = (() => {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1 && studioOpen) {
         const r = c.getBoundingClientRect();
-        const l = studioMode === "text" ? hitLayer((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) : null;
+        const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+        const l = studioMode === "text" ? hitLayer(nx, ny) : null;
         if (l) selectLayer(l, false);
         start = { x: e.clientX, y: e.clientY, layer: l, cx: l ? l.cx : 0, cy: l ? l.cy : 0, vx: viewZ.x, vy: viewZ.y };
+        if (studioMode === "blur") { // grab a mosaic box: the corner square resizes, the rest moves
+          const tm = nowT();
+          const on = m => (kind !== "video" || (tm >= m.start - 1e-3 && tm < m.end));
+          const slack = 0.03;
+          const m = [selLayer, ...mosaics].find(q => q && mosaics.includes(q) && on(q) && nx > q.x - slack && nx < q.x + q.w + slack && ny > q.y - slack && ny < q.y + q.h + slack);
+          if (m) {
+            if (m !== selLayer) selectLayer(m, false);
+            const nearCorner = nx > m.x + m.w - 0.09 && ny > m.y + m.h - 0.06;
+            Object.assign(start, { mz: m, mzMode: nearCorner ? "size" : "move", mx0: m.x, my0: m.y, mw0: m.w, mh0: m.h });
+          }
+        }
       } else if (pointers.size === 1) {
         const r = c.getBoundingClientRect();
         const onText = hitText((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
@@ -746,7 +788,8 @@ const Vertical = (() => {
           // two fingers on the selected caption = resize it; anywhere else = look closer
           const r = c.getBoundingClientRect(), mxn = ((a.x + b.x) / 2 - r.left) / r.width, myn = ((a.y + b.y) / 2 - r.top) / r.height;
           const onSel = studioMode === "text" && selLayer && hitLayer(mxn, myn) === selLayer;
-          start = { pinchText: onSel, s0: onSel ? (selLayer.scale || 1) : viewZ.s, vx: viewZ.x, vy: viewZ.y, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+          const onMz = studioMode === "blur" && selLayer && mosaics.includes(selLayer) && mxn > selLayer.x - 0.05 && mxn < selLayer.x + selLayer.w + 0.05 && myn > selLayer.y - 0.05 && myn < selLayer.y + selLayer.h + 0.05;
+          start = { pinchText: onSel, pinchMz: onMz ? { ...selLayer } : null, s0: onSel ? (selLayer.scale || 1) : viewZ.s, vx: viewZ.x, vy: viewZ.y, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
         }
       }
       stage.classList.add("dragging-frame");
@@ -759,7 +802,12 @@ const Vertical = (() => {
         const k2 = Math.hypot(a.x - b.x, a.y - b.y) / (pinch0 || 1);
         if (studioOpen) {
           if (!start) return;
-          if (start.pinchText) { selLayer.scale = Math.min(3, Math.max(0.4, start.s0 * k2)); preview(); }
+          if (start.pinchMz) {
+            const m = selLayer, o0 = start.pinchMz, cx = o0.x + o0.w / 2, cy = o0.y + o0.h / 2;
+            m.w = Math.min(1, Math.max(0.06, o0.w * k2)); m.h = Math.min(1, Math.max(0.04, o0.h * k2));
+            m.x = Math.min(1 - m.w, Math.max(0, cx - m.w / 2)); m.y = Math.min(1 - m.h, Math.max(0, cy - m.h / 2));
+            preview();
+          } else if (start.pinchText) { selLayer.scale = Math.min(3, Math.max(0.4, start.s0 * k2)); preview(); }
           else { viewZ.s = Math.min(4, Math.max(1, start.s0 * k2)); viewZ.x = start.vx + ((a.x + b.x) / 2 - start.mx); viewZ.y = start.vy + ((a.y + b.y) / 2 - start.my); applyViewZ(); }
           return;
         }
@@ -769,6 +817,12 @@ const Vertical = (() => {
       if (!start) return;
       if (studioOpen) {
         if (start.pinchText !== undefined) return;
+        if (start.mz) {
+          const r = c.getBoundingClientRect(), dx = (e.clientX - start.x) / r.width, dy = (e.clientY - start.y) / r.height, m = start.mz;
+          if (start.mzMode === "size") { m.w = Math.min(1 - m.x, Math.max(0.06, start.mw0 + dx)); m.h = Math.min(1 - m.y, Math.max(0.04, start.mh0 + dy)); }
+          else { m.x = Math.min(1 - m.w, Math.max(0, start.mx0 + dx)); m.y = Math.min(1 - m.h, Math.max(0, start.my0 + dy)); }
+          preview(); return;
+        }
         if (!start.layer) { // zoomed in: one finger looks around
           if (viewZ.s > 1) { viewZ.x = start.vx + (e.clientX - start.x); viewZ.y = start.vy + (e.clientY - start.y); applyViewZ(); }
           return;
@@ -1004,8 +1058,8 @@ const Vertical = (() => {
   const MIN_LEN = 0.5;
   // A new scene caption never shortens one that is already there: it goes into the first free
   // space from the white line on (right after a caption that is running), 3 s long or up to the next one.
-  function placeScene(l, tm) {
-    const dur = studioDur(), list = sceneLayers().filter(c => c !== l), want = 3;
+  function placeScene(l, tm, pool) {
+    const dur = studioDur(), list = (pool ? pool.slice().sort((a, b) => a.start - b.start) : sceneLayers()).filter(c => c !== l), want = 3;
     let st = Math.max(0, Math.min(tm, dur - MIN_LEN));
     for (let guard = 0; guard < 50; guard++) {
       const cur = list.find(c => st >= c.start - 1e-3 && st < c.end);
@@ -1026,16 +1080,17 @@ const Vertical = (() => {
   // The same screen also does cutting: then the blocks are the parts to keep (up to 3, joined).
   let studioMode = "text", cutItems = [];
   const CUT_COLORS = ["#4DD8FF", "#FFE14D", "#FF7AB6"];
-  const stList = () => (studioMode === "cut" ? cutItems.slice().sort((a, b) => a.start - b.start) : sceneLayers());
+  const stList = () => (studioMode === "cut" ? cutItems.slice().sort((a, b) => a.start - b.start)
+    : studioMode === "blur" ? mosaics.slice().sort((a, b) => a.start - b.start) : sceneLayers());
   function openStudio(mode) {
-    studioMode = mode === "cut" ? "cut" : "text";
+    studioMode = mode === "cut" || mode === "blur" ? mode : "text";
     const v = $("vz-video");
     const m = studioMode === "text" ? mainSpec() : null;
-    studioSnap = { layers: layers.map(l => ({ ...l })), main: $("vz-text").value };
+    studioSnap = { layers: layers.map(l => ({ ...l })), main: $("vz-text").value, mosaics: mosaics.map(m => ({ ...m })) };
     if (studioMode === "cut") cutItems = clips.map((c, i) => ({ start: c.start, end: c.end, color: CUT_COLORS[i % 3] }));
-    $("st-title").textContent = t(studioMode === "cut" ? "tool.cut" : "tool.text");
-    $("st-add").textContent = t(studioMode === "cut" ? "cut2.add" : "st.add");
-    $("st-edit").hidden = studioMode === "cut";
+    $("st-title").textContent = t(studioMode === "cut" ? "tool.cut" : studioMode === "blur" ? "tool.mosaic" : "tool.text");
+    $("st-add").textContent = t(studioMode === "cut" ? "cut2.add" : studioMode === "blur" ? "mz.add" : "st.add");
+    $("st-edit").hidden = studioMode !== "text";
     $("st-save").hidden = studioMode !== "cut";
     $("tx-studio").classList.toggle("cut-mode", studioMode === "cut");
     if (m) { // the page's single text (e.g. from an AI link) becomes a 📌 fixed caption
@@ -1061,6 +1116,7 @@ const Vertical = (() => {
       renderClips(); updateExportLabel();
     }
     if (!apply && studioSnap) {
+      mosaics.length = 0; studioSnap.mosaics.forEach(m => mosaics.push(m));
       layers.length = 0; studioSnap.layers.forEach(l => layers.push(l));
       $("vz-text").value = studioSnap.main; $("vz-text").dispatchEvent(new Event("input"));
     }
@@ -1087,7 +1143,7 @@ const Vertical = (() => {
     // 📌 fixed captions: a full-width row above (shown only when there are some)
     const fx = $("st-fixed"); fx.innerHTML = "";
     const fixedList = studioMode === "text" ? layers.filter(l => l.fixed) : [];
-    fx.hidden = !fixedList.length;
+    fx.hidden = studioMode !== "text";
     fixedList.forEach(l => {
       const c = document.createElement("button"); c.type = "button"; c.className = "st-fixbar" + (l === selLayer ? " sel" : "");
       c.style.setProperty("--c", l.color);
@@ -1095,16 +1151,21 @@ const Vertical = (() => {
       c.addEventListener("click", () => selectLayer(l, false));
       fx.appendChild(c);
     });
+    if (studioMode === "text") {
+      const tb = document.createElement("button"); tb.type = "button"; tb.className = "st-tplbtn"; tb.textContent = t("tpl.add");
+      tb.addEventListener("click", openTemplate);
+      fx.appendChild(tb);
+    }
     // ⏱ one row
     track.innerHTML = "";
     const dur = studioDur(), view = stView(), list = stList();
-    if (!list.length) { const e = document.createElement("div"); e.className = "st-empty"; e.textContent = t(studioMode === "cut" ? "cut2.whole" : "st.empty"); track.appendChild(e); }
+    if (!list.length && studioMode !== "text") { const e = document.createElement("div"); e.className = "st-empty"; e.textContent = t(studioMode === "cut" ? "cut2.whole" : "mz.empty"); track.appendChild(e); }
     list.forEach((l, i) => {
       const b = document.createElement("div"); b.className = "st-block" + (l === selLayer ? " sel" : "") + (l === selLayer && lastStripSnap != null ? " snapped" : "");
       b.style.left = ((l.start - view.v0) / view.win) * 100 + "%";
       b.style.width = ((Math.min(dur, l.end) - l.start) / view.win) * 100 + "%";
-      b.style.setProperty("--c", l.color);
-      const label = studioMode === "cut" ? `${(Math.min(dur, l.end) - l.start).toFixed(1)}s` : l.text.split("\n")[0];
+      b.style.setProperty("--c", l.color || "#4c6ef5");
+      const label = studioMode !== "text" ? `${(Math.min(dur, l.end) - l.start).toFixed(1)}s` : l.text.split("\n")[0];
       b.innerHTML = `<span class="st-grip l"></span><i>${i + 1}</i><b>${escapeHtml(label)}</b><span class="st-grip r"></span>`;
       b.dataset.k = i;
       track.appendChild(b);
@@ -1267,7 +1328,14 @@ const Vertical = (() => {
     strip.addEventListener("pointerup", up); strip.addEventListener("pointercancel", up);
     $("st-add").addEventListener("click", () => {
       const vv = v(); if (!vv.paused) vv.pause();
-      if (studioMode !== "cut") { openTextSheet("new"); return; }
+      if (studioMode === "text") { openTextSheet("new"); return; }
+      if (studioMode === "blur") {
+        const m = { x: 0.3, y: 0.38, w: 0.4, h: 0.16, start: 0, end: 0, color: "#4c6ef5" };
+        placeScene(m, stNow(), mosaics);
+        mosaics.push(m); selLayer = m;
+        if (kind === "video") { stT = m.start + 0.01; vv.currentTime = stT; }
+        renderLanes(); preview(); return;
+      }
       if (cutItems.length >= CUT_MAX) return;
       const it = { start: 0, end: 0, color: CUT_COLORS[cutItems.length % 3] };
       // a new part starts at the white line and runs 5 s (or to the next part / the end)
@@ -1283,7 +1351,7 @@ const Vertical = (() => {
     $("st-edit").addEventListener("click", () => { if (selLayer) openTextSheet(selLayer); });
     $("st-del").addEventListener("click", () => {
       if (!selLayer) return;
-      const arr = studioMode === "cut" ? cutItems : layers;
+      const arr = studioMode === "cut" ? cutItems : studioMode === "blur" ? mosaics : layers;
       arr.splice(arr.indexOf(selLayer), 1); selLayer = null; renderLanes(); preview();
     });
     $("st-save").addEventListener("click", () => { closeStudio(true); if (!exporting) $("vz-export").click(); });
@@ -1296,6 +1364,41 @@ const Vertical = (() => {
     });
   }
 
+  // ✨ Title template: a small coloured top line + a big white line, both shown the whole video,
+  // placed just under the app's top bar and the profile-grid cut.
+  const TPL_COLORS = ["#4DD8FF", "#FFE14D", "#FF7AB6", "#5CFF8A", "#FF4D4D"];
+  let tplColor = TPL_COLORS[0];
+  function openTemplate() {
+    const v = $("vz-video"); if (!v.paused) v.pause();
+    const row = $("tpl-color");
+    if (!row.children.length) TPL_COLORS.forEach(c => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.c = c; b.style.setProperty("--c", c);
+      b.addEventListener("click", () => { tplColor = c; paintTpl(); });
+      row.appendChild(b);
+    });
+    $("tpl-1").value = ""; $("tpl-2").value = "";
+    paintTpl();
+    $("tpl-sheet").hidden = false;
+    setTimeout(() => $("tpl-1").focus(), 50);
+  }
+  function paintTpl() {
+    document.querySelectorAll("#tpl-color button").forEach(b => b.classList.toggle("active", b.dataset.c === tplColor));
+    $("tpl-pv1").textContent = $("tpl-1").value || $("tpl-1").placeholder.replace(/^.*?:\s*/, "");
+    $("tpl-pv1").style.color = tplColor;
+    $("tpl-pv2").textContent = $("tpl-2").value || $("tpl-2").placeholder.replace(/^.*?:\s*/, "");
+  }
+  function closeTemplate(apply) {
+    if (apply) {
+      const a = $("tpl-1").value.trim(), b = $("tpl-2").value.trim();
+      const base = { style: "outline", font: "bold", scale: 1, cx: 0.5, wrap: 0.92, start: 0, end: Infinity, fixed: true };
+      if (a) layers.push({ ...base, text: a, color: tplColor, size: "m", cy: b ? 0.17 : 0.19 });
+      if (b) layers.push({ ...base, text: b, color: "#ffffff", size: "l", cy: a ? 0.232 : 0.2 });
+      if (a || b) selLayer = layers[layers.length - 1];
+    }
+    $("tpl-1").blur(); $("tpl-2").blur();
+    $("tpl-sheet").hidden = true;
+    renderLanes(); preview();
+  }
   function bindPhoneEdit() {
     $("vz-app-chip").addEventListener("click", e => { e.stopPropagation(); $("vz-app-menu").hidden = !$("vz-app-menu").hidden; });
     document.querySelectorAll("#vz-app-menu button").forEach(b => b.addEventListener("click", e => {
@@ -1317,6 +1420,7 @@ const Vertical = (() => {
     document.querySelectorAll("#vz-tools button[data-sec]").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.sec === "sec-text" && isPhone()) { openStudio("text"); return; }
       if (b.dataset.sec === "vz-trim" && isPhone()) { openStudio("cut"); return; }
+      if (b.dataset.sec === "mosaic") { openStudio("blur"); return; }
       const d = $(b.dataset.sec); if (!d) return;
       d.open = !d.open; updateTools();
     }));
@@ -1341,6 +1445,9 @@ const Vertical = (() => {
       if (isPhone() && !exporting && $("vz-status").textContent) toastT = setTimeout(() => { if (!exporting) $("vz-status").textContent = ""; }, 4000);
     }).observe($("vz-status"), { childList: true, characterData: true, subtree: true });
     $("cut-ok").addEventListener("click", () => closeCutSheet(true));
+    $("tpl-ok").addEventListener("click", () => closeTemplate(true));
+    $("tpl-cancel").addEventListener("click", () => closeTemplate(false));
+    ["tpl-1", "tpl-2"].forEach(id => $(id).addEventListener("input", paintTpl));
     // Save straight from the cut screen: apply the parts, go back, and start saving (progress shows on 💾).
     $("cut-save").addEventListener("click", () => { closeCutSheet(true); if (!exporting) $("vz-export").click(); });
     $("cut-cancel").addEventListener("click", () => closeCutSheet(false));
@@ -1561,8 +1668,10 @@ const Vertical = (() => {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         audioSource = audioCtx.createMediaElementSource(v);
         audioDest = audioCtx.createMediaStreamDestination();
-        audioSource.connect(audioDest);
-        audioSource.connect(audioCtx.destination);
+        audioGain = audioCtx.createGain(); audioGain.gain.value = soundLevel;
+        audioSource.connect(audioGain);
+        audioGain.connect(audioDest);
+        audioGain.connect(audioCtx.destination);
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
       return audioDest.stream.getAudioTracks()[0] || null;
@@ -1796,7 +1905,7 @@ const Vertical = (() => {
           pcm.channels[c].push(d);
         }
       };
-      audioSource.connect(tap); tap.connect(sink); sink.connect(audioCtx.destination);
+      audioGain.connect(tap); tap.connect(sink); sink.connect(audioCtx.destination);
     }
     const merged = [[], []]; // per range, trimmed/padded to the exact range length
     let offset = 0;
@@ -1848,7 +1957,7 @@ const Vertical = (() => {
       }
     } finally {
       capturing = false;
-      if (tap) { try { audioSource.disconnect(tap); tap.disconnect(); sink.disconnect(); } catch (e) {} }
+      if (tap) { try { audioGain.disconnect(tap); tap.disconnect(); sink.disconnect(); } catch (e) {} }
     }
     frameTime = null;
     if (exportAbort) { try { enc.close(); } catch (e) {} throw abortErr(); }
@@ -1957,7 +2066,7 @@ const Vertical = (() => {
     $("vz-export").disabled = true;
     $("vz-progress").hidden = false;
     const wasMuted = v.muted;
-    if (audioCtx) audioSource.disconnect(audioCtx.destination); // silent while saving
+    if (audioCtx) { try { audioGain.disconnect(audioCtx.destination); } catch (e) {} } // silent while saving
     v.muted = false;
 
     const join = ranges.length > 1 && clipMode === "join";
@@ -1987,7 +2096,7 @@ const Vertical = (() => {
       stopped = exportAbort;
     }
 
-    if (audioCtx) { try { audioSource.connect(audioCtx.destination); } catch (e) {} }
+    if (audioCtx) { try { audioGain.connect(audioCtx.destination); } catch (e) {} }
     v.muted = wasMuted;
     v.loop = true;
     frameTime = null;
@@ -2003,6 +2112,14 @@ const Vertical = (() => {
   }
 
   // Stop saving: the recording loop ends at its next frame and nothing is downloaded.
+  const SOUND_STEPS = [1, 0.3, 0];
+  function setSound(level) {
+    soundLevel = level;
+    if (kind === "video") audioTrack($("vz-video")); // builds the audio path if needed (inside the tap)
+    if (audioGain) audioGain.gain.value = level;
+    const b = $("vz-vol");
+    if (b) { b.textContent = t(level === 1 ? "snd.on" : level > 0 ? "snd.low" : "snd.off"); b.classList.toggle("on", level < 1); }
+  }
   function stopExport() { if (exporting) exportAbort = true; }
 
   // ---------- presets from a link (e.g. made by an AI assistant) ----------
@@ -2136,7 +2253,7 @@ const Vertical = (() => {
       img = null;
       v.src = objectUrl;
       v.load(); // iOS Safari will not fetch data for a blob video until load() is called
-      v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); clips.length = 0; layers.length = 0; selLayer = null; renderClips(); };
+      v.onloadedmetadata = () => { $("vz-start").value = 0; $("vz-end").value = v.duration.toFixed(1); clips.length = 0; layers.length = 0; mosaics.length = 0; selLayer = null; renderClips(); };
       v.onloadeddata = () => { $("vz-player").hidden = false; setSpeed(speed); ready(); skipDarkStart(v); };
       v.onerror = () => { $("vz-status").textContent = t("ex.error"); };
     }
@@ -2155,6 +2272,7 @@ const Vertical = (() => {
     bindTrack();
     bindPhoneEdit();
     $("vz-stop").addEventListener("click", stopExport);
+    $("vz-vol").addEventListener("click", () => setSound(SOUND_STEPS[(SOUND_STEPS.indexOf(soundLevel) + 1) % SOUND_STEPS.length]));
     bindChart();
     document.querySelectorAll("#vz-hook-cats button").forEach(b => b.addEventListener("click", () => {
       hookCat = b.dataset.cat;

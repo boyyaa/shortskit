@@ -450,8 +450,9 @@ const Vertical = (() => {
   function updateTextBox() {
     const el = $("vz-textbox"), warn = $("vz-text-warn");
     const c = $("vz-canvas");
-    const spec = studioOpen ? (selLayer && layerOn(selLayer, nowT()) ? selLayer : null) : undefined;
+    const spec = studioOpen ? (studioMode === "text" && selLayer && selLayer.text && layerOn(selLayer, nowT()) ? selLayer : null) : undefined;
     const L = kind && spec !== null ? layoutText(c.getContext("2d"), c.width, c.height, spec) : null;
+    if (studioOpen && studioMode === "text") placeDel(L && !exporting ? { x: L.box.x / c.width, y: L.box.y / c.height, w: L.box.w / c.width, h: L.box.h / c.height } : null);
     if (!L || exporting) { el.hidden = true; warn.hidden = true; return; }
     const b = { x: L.box.x / c.width, y: L.box.y / c.height, w: L.box.w / c.width, h: L.box.h / c.height };
     Object.assign(el.style, { left: b.x * 100 + "%", top: b.y * 100 + "%", width: b.w * 100 + "%", height: b.h * 100 + "%" });
@@ -660,12 +661,21 @@ const Vertical = (() => {
       ctx.restore();
     });
   }
+  // 🗑 next to the selected caption / mosaic box (editor screens)
+  function placeDel(b) {
+    const el = $("tx-del"); if (!el) return;
+    if (!b || !studioOpen || exporting) { el.hidden = true; return; }
+    el.hidden = false;
+    el.style.left = Math.min(92, (b.x + b.w) * 100) + "%";
+    el.style.top = Math.max(0, b.y * 100) + "%";
+  }
   function updateMzBox() {
     const el = $("mz-box"); if (!el) return;
     const m = studioOpen && studioMode === "blur" ? selLayer : null;
-    if (!m || exporting || (kind === "video" && !(nowT() >= m.start - 1e-3 && nowT() < m.end))) { el.hidden = true; return; }
+    if (!m || exporting || (kind === "video" && !(nowT() >= m.start - 1e-3 && nowT() < m.end))) { el.hidden = true; if (studioMode === "blur" || !studioOpen) placeDel(null); return; }
     el.hidden = false;
     Object.assign(el.style, { left: m.x * 100 + "%", top: m.y * 100 + "%", width: m.w * 100 + "%", height: m.h * 100 + "%" });
+    placeDel(m);
   }
   function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); updateTextBox(); updateFillHint(); updateMzBox(); }
   // Phones: when the picture is smaller than the frame, say (once) that the empty part can be recoloured.
@@ -1022,7 +1032,6 @@ const Vertical = (() => {
     sheetStyle = l ? l.style : (last ? last.style : "outline");
     sheetFont = l ? l.font : (last ? last.font : "bold");
     sheetWhen = l ? (l.fixed ? "fixed" : "scene") : (sheetTarget === "newFixed" ? "fixed" : "scene");
-    $("tx-sheet-when").hidden = !studioOpen;
     markSheet();
     $("tx-sheet").hidden = false; document.body.classList.add("tx-sheet-open");
     setTimeout(() => $("tx-sheet-input").focus(), 50);
@@ -1140,19 +1149,12 @@ const Vertical = (() => {
   }
   function renderLanes() {
     const track = $("st-track"); if (!track) return;
-    // 📌 fixed captions: a full-width row above (shown only when there are some)
+    // ✨ title: one small button (the title itself shows only on the video)
     const fx = $("st-fixed"); fx.innerHTML = "";
-    const fixedList = studioMode === "text" ? layers.filter(l => l.fixed) : [];
     fx.hidden = studioMode !== "text";
-    fixedList.forEach(l => {
-      const c = document.createElement("button"); c.type = "button"; c.className = "st-fixbar" + (l === selLayer ? " sel" : "");
-      c.style.setProperty("--c", l.color);
-      c.innerHTML = `<i>📌</i><b>${escapeHtml(l.text.split("\n")[0])}</b>`;
-      c.addEventListener("click", () => selectLayer(l, false));
-      fx.appendChild(c);
-    });
     if (studioMode === "text") {
-      const tb = document.createElement("button"); tb.type = "button"; tb.className = "st-tplbtn"; tb.textContent = t("tpl.add");
+      const tb = document.createElement("button"); tb.type = "button"; tb.className = "st-tplbtn" + (titleLayers().length ? " has" : "");
+      tb.textContent = t(titleLayers().length ? "tpl.edit" : "tpl.add");
       tb.addEventListener("click", openTemplate);
       fx.appendChild(tb);
     }
@@ -1355,6 +1357,25 @@ const Vertical = (() => {
       arr.splice(arr.indexOf(selLayer), 1); selLayer = null; renderLanes(); preview();
     });
     $("st-save").addEventListener("click", () => { closeStudio(true); if (!exporting) $("vz-export").click(); });
+    const delSel = () => {
+      if (!selLayer) return;
+      const arr = studioMode === "cut" ? cutItems : studioMode === "blur" ? mosaics : layers;
+      const i = arr.indexOf(selLayer); if (i >= 0) arr.splice(i, 1);
+      selLayer = null; renderLanes(); preview();
+    };
+    $("tx-del").addEventListener("pointerdown", e => e.stopPropagation());
+    $("tx-del").addEventListener("click", e => { e.stopPropagation(); delSel(); });
+    let resetArm = 0;
+    $("st-reset").addEventListener("click", () => {
+      const b = $("st-reset");
+      if (Date.now() - resetArm > 2500) { resetArm = Date.now(); b.textContent = t("st.resetAsk"); b.classList.add("armed");
+        setTimeout(() => { if (Date.now() - resetArm >= 2500) { b.textContent = t("st.reset"); b.classList.remove("armed"); } }, 2600); return; }
+      resetArm = 0; b.textContent = t("st.reset"); b.classList.remove("armed");
+      if (studioMode === "cut") cutItems.length = 0;
+      else if (studioMode === "blur") mosaics.length = 0;
+      else { layers.length = 0; $("vz-text").value = ""; $("vz-text").dispatchEvent(new Event("input")); }
+      selLayer = null; renderLanes(); preview();
+    });
     $("st-ok").addEventListener("click", () => closeStudio(true));
     $("st-cancel").addEventListener("click", () => closeStudio(false));
     $("vz-stage").addEventListener("dblclick", e => {
@@ -1364,36 +1385,85 @@ const Vertical = (() => {
     });
   }
 
-  // ✨ Title template: a small coloured top line + a big white line, both shown the whole video,
-  // placed just under the app's top bar and the profile-grid cut.
-  const TPL_COLORS = ["#4DD8FF", "#FFE14D", "#FF7AB6", "#5CFF8A", "#FF4D4D"];
-  let tplColor = TPL_COLORS[0];
+  // ✨ Title template: two lines shown the whole video, just under the app's top bar.
+  // Pick a sample (design + example words), then edit the words. Writing happens only here.
+  const TPL_SAMPLES = [
+    { key: "tpl.s1", a: { color: "#4DD8FF", style: "outline", font: "bold", size: "m" }, b: { color: "#ffffff", style: "outline", font: "bold", size: "l" },
+      ex: ["박지성 자비없는 움직임", "아스널 역대급 치욕의 날!"], exEn: ["Park's ruthless move", "Arsenal's worst day!"] },
+    { key: "tpl.s2", a: { color: "#FFE14D", style: "box", font: "base", size: "s" }, b: { color: "#ffffff", style: "outline", font: "bold", size: "l" },
+      ex: ["모르면 손해", "아이폰 숨은 기능 3가지"], exEn: ["Don't miss this", "3 hidden iPhone tricks"] },
+    { key: "tpl.s3", a: { color: "#FF7AB6", style: "shadow", font: "jua", size: "m" }, b: { color: "#ffffff", style: "shadow", font: "jua", size: "l" },
+      ex: ["솔직 후기", "3개월 써보니 결론은?"], exEn: ["Honest review", "After 3 months…"] },
+    { key: "tpl.s4", a: { color: "#FF4D4D", style: "box", font: "bold", size: "s" }, b: { color: "#FFE14D", style: "outline", font: "bold", size: "l" },
+      ex: ["⚠️ 충격", "이거 절대 하지 마세요"], exEn: ["⚠️ Warning", "Never do this"] },
+    { key: "tpl.s5", a: { color: "#ffffff", style: "shadow", font: "pen", size: "m" }, b: { color: "#ffffff", style: "outline", font: "jua", size: "l" },
+      ex: ["평범한 직장인의", "퇴근 후 루틴 🌙"], exEn: ["An ordinary office worker's", "evening routine 🌙"] }
+  ];
+  let tplIdx = 0, tplColor = null;
+  const titleLayers = () => layers.filter(l => l.title);
+  function exOf(sm) { return currentLang === "ko" ? sm.ex : sm.exEn; }
   function openTemplate() {
     const v = $("vz-video"); if (!v.paused) v.pause();
-    const row = $("tpl-color");
-    if (!row.children.length) TPL_COLORS.forEach(c => {
-      const b = document.createElement("button"); b.type = "button"; b.dataset.c = c; b.style.setProperty("--c", c);
-      b.addEventListener("click", () => { tplColor = c; paintTpl(); });
-      row.appendChild(b);
+    const row = $("tpl-samples");
+    if (!row.children.length) TPL_SAMPLES.forEach((sm, i) => {
+      const c = document.createElement("button"); c.type = "button"; c.className = "tpl-card"; c.dataset.i = i;
+      c.innerHTML = `<small></small><span class="l1"></span><b class="l2"></b>`;
+      c.addEventListener("click", () => pickSample(i, true));
+      row.appendChild(c);
     });
-    $("tpl-1").value = ""; $("tpl-2").value = "";
-    paintTpl();
+    // fill the cards (language may have changed)
+    row.querySelectorAll(".tpl-card").forEach(c => {
+      const sm = TPL_SAMPLES[+c.dataset.i], ex = exOf(sm);
+      c.querySelector("small").textContent = t(sm.key);
+      const l1 = c.querySelector(".l1"), l2 = c.querySelector(".l2");
+      l1.textContent = ex[0]; l2.textContent = ex[1];
+      styleLine(l1, sm.a); styleLine(l2, sm.b);
+    });
+    const cur = titleLayers();
+    const one = cur.find(l => l.title === 1), two = cur.find(l => l.title === 2);
+    tplIdx = cur.length ? (cur[0].tpl || 0) : 0;
+    $("tpl-1").value = one ? one.text : ""; $("tpl-2").value = two ? two.text : "";
+    tplColor = one ? one.color : null;
+    if (!cur.length) pickSample(0, true); else pickSample(tplIdx, false);
+    $("tpl-clear").hidden = !cur.length;
     $("tpl-sheet").hidden = false;
-    setTimeout(() => $("tpl-1").focus(), 50);
+  }
+  function styleLine(el, st) {
+    el.style.color = st.style === "box" ? (luminance(st.color) > 0.6 ? "#111" : "#fff") : st.color;
+    el.style.background = st.style === "box" ? st.color : "none";
+    el.style.fontFamily = FONTS[st.font].css; el.style.fontWeight = FONTS[st.font].weight;
+    el.classList.toggle("box", st.style === "box"); el.classList.toggle("shadow", st.style === "shadow");
+  }
+  // fillWords: put the sample's example words in (only where the user hasn't written their own)
+  function pickSample(i, fillWords) {
+    const prev = TPL_SAMPLES[tplIdx], sm = TPL_SAMPLES[i];
+    if (fillWords) {
+      const pex = exOf(prev), ex = exOf(sm);
+      if (!$("tpl-1").value || $("tpl-1").value === pex[0]) $("tpl-1").value = ex[0];
+      if (!$("tpl-2").value || $("tpl-2").value === pex[1]) $("tpl-2").value = ex[1];
+      tplColor = null;
+    }
+    tplIdx = i;
+    document.querySelectorAll("#tpl-samples .tpl-card").forEach(c => c.classList.toggle("active", +c.dataset.i === i));
+    paintTpl();
   }
   function paintTpl() {
-    document.querySelectorAll("#tpl-color button").forEach(b => b.classList.toggle("active", b.dataset.c === tplColor));
-    $("tpl-pv1").textContent = $("tpl-1").value || $("tpl-1").placeholder.replace(/^.*?:\s*/, "");
-    $("tpl-pv1").style.color = tplColor;
-    $("tpl-pv2").textContent = $("tpl-2").value || $("tpl-2").placeholder.replace(/^.*?:\s*/, "");
+    const sm = TPL_SAMPLES[tplIdx];
+    const a = { ...sm.a, color: tplColor || sm.a.color };
+    document.querySelectorAll("#tpl-color button").forEach(b => b.classList.toggle("active", b.dataset.c === a.color));
+    $("tpl-pv1").textContent = $("tpl-1").value; styleLine($("tpl-pv1"), a);
+    $("tpl-pv2").textContent = $("tpl-2").value; styleLine($("tpl-pv2"), sm.b);
   }
-  function closeTemplate(apply) {
-    if (apply) {
-      const a = $("tpl-1").value.trim(), b = $("tpl-2").value.trim();
-      const base = { style: "outline", font: "bold", scale: 1, cx: 0.5, wrap: 0.92, start: 0, end: Infinity, fixed: true };
-      if (a) layers.push({ ...base, text: a, color: tplColor, size: "m", cy: b ? 0.17 : 0.19 });
-      if (b) layers.push({ ...base, text: b, color: "#ffffff", size: "l", cy: a ? 0.232 : 0.2 });
-      if (a || b) selLayer = layers[layers.length - 1];
+  function closeTemplate(apply, clear) {
+    if (apply || clear) {
+      titleLayers().forEach(l => layers.splice(layers.indexOf(l), 1));
+      selLayer = null;
+    }
+    if (apply && !clear) {
+      const sm = TPL_SAMPLES[tplIdx], a = $("tpl-1").value.trim(), b = $("tpl-2").value.trim();
+      const base = { scale: 1, cx: 0.5, wrap: 0.92, start: 0, end: Infinity, fixed: true, tpl: tplIdx };
+      if (a) layers.push({ ...base, ...sm.a, color: tplColor || sm.a.color, text: a, title: 1, cy: b ? 0.17 : 0.19 });
+      if (b) layers.push({ ...base, ...sm.b, text: b, title: 2, cy: a ? 0.235 : 0.2 });
     }
     $("tpl-1").blur(); $("tpl-2").blur();
     $("tpl-sheet").hidden = true;
@@ -1447,6 +1517,12 @@ const Vertical = (() => {
     $("cut-ok").addEventListener("click", () => closeCutSheet(true));
     $("tpl-ok").addEventListener("click", () => closeTemplate(true));
     $("tpl-cancel").addEventListener("click", () => closeTemplate(false));
+    $("tpl-clear").addEventListener("click", () => closeTemplate(false, true));
+    ["#4DD8FF", "#FFE14D", "#FF7AB6", "#5CFF8A", "#FF4D4D", "#ffffff"].forEach(c => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.c = c; b.style.setProperty("--c", c);
+      b.addEventListener("click", () => { tplColor = c; paintTpl(); });
+      $("tpl-color").appendChild(b);
+    });
     ["tpl-1", "tpl-2"].forEach(id => $(id).addEventListener("input", paintTpl));
     // Save straight from the cut screen: apply the parts, go back, and start saving (progress shows on 💾).
     $("cut-save").addEventListener("click", () => { closeCutSheet(true); if (!exporting) $("vz-export").click(); });

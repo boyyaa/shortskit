@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua/index.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script/index.css" />
-  <link rel="stylesheet" href="css/style.css?v=202612081451" />
+  <link rel="stylesheet" href="css/style.css?v=202612081512" />
   <!-- AdSense: paste your <script async src="https://pagead2.googlesyndication.com/..."> here after approval -->
 </head>
 <body>
@@ -338,6 +338,7 @@
             </div>
             <div class="textbox" id="vz-textbox" hidden></div>
             <div class="mz-box" id="mz-box" hidden><span class="mz-h"></span></div>
+            <button type="button" class="tx-del" id="tx-del" hidden aria-label="Delete">🗑</button>
             <div class="ov" id="vz-overlays"></div>
           </div>
           <div class="rf-player" id="vz-player" hidden>
@@ -914,10 +915,12 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
               <b data-i18n="tpl.title">✨ Title</b>
               <button type="button" class="tx-sheet-ok" id="tpl-ok" data-i18n="txs.ok">OK</button>
             </div>
+            <div class="tpl-samples" id="tpl-samples"></div>
             <div class="tpl-preview" id="tpl-preview"><span id="tpl-pv1"></span><b id="tpl-pv2"></b></div>
             <input type="text" id="tpl-1" maxlength="40" data-i18n-ph="tpl.ph1" placeholder="Small coloured line" />
             <div class="color-row" id="tpl-color"></div>
             <input type="text" id="tpl-2" maxlength="40" data-i18n-ph="tpl.ph2" placeholder="Big white line" />
+            <button type="button" class="st-btn tpl-clear" id="tpl-clear" data-i18n="tpl.clear">🗑 Remove title</button>
           </div>
           <!-- Phones: text editor — timed texts on a timeline, like a simple CapCut -->
           <div class="cut-sheet tx-studio" id="tx-studio" hidden>
@@ -939,6 +942,7 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
               <button type="button" class="cut-add" id="st-add" data-i18n="st.add">＋ Add caption</button>
               <button type="button" class="st-btn" id="st-edit" data-i18n="st.edit" disabled>✏️ Edit</button>
               <button type="button" class="st-btn" id="st-del" data-i18n="st.del" disabled>🗑</button>
+              <button type="button" class="st-btn st-reset" id="st-reset" data-i18n="st.reset">↺</button>
               <button type="button" class="cut-save" id="st-save" data-i18n="tool.save" hidden>💾 Save</button>
             </div>
           </div>
@@ -964,10 +968,6 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
               <b data-i18n="tool.text">✏️ Text</b>
               <button type="button" class="tx-sheet-ok" id="tx-sheet-ok" data-i18n="txs.ok">OK</button>
             </div>
-            <div class="seg seg2" id="tx-sheet-when">
-              <button class="seg-btn" type="button" data-when="scene" data-i18n="txs.scene">⏱ This scene only</button>
-              <button class="seg-btn" type="button" data-when="fixed" data-i18n="txs.fixed">📌 Whole video</button>
-            </div>
             <textarea id="tx-sheet-input" rows="3" data-i18n-ph="tx.placeholder" placeholder="e.g. Don't scroll past this!"></textarea>
             <div class="emoji-row" id="tx-sheet-emoji"></div>
             <div class="color-row" id="tx-sheet-color"></div>
@@ -978,17 +978,17 @@ ShortsKit은 영상을 자동으로 줄이지 못해. 내가 그걸 원하면(�
             </div>
             <div class="font-row" id="tx-sheet-font"></div>
           </div>
-<script src="js/i18n.js?v=202612081451"></script>
-  <script src="js/util.js?v=202612081451"></script>
-  <script src="js/safezone.js?v=202612081451"></script>
-  <script src="js/overlay.js?v=202612081451"></script>
-  <script src="js/encoder.js?v=202612081451"></script>
-  <script src="js/reframe.js?v=202612081451"></script>
-  <script src="js/vertical.js?v=202612081451"></script>
-  <script src="js/extractor.js?v=202612081451"></script>
-  <script src="js/app.js?v=202612081451"></script>
-  <script src="js/presets.js?v=202612081451"></script>
-  <script src="js/aihelp.js?v=202612081451"></script>
-  <script src="js/affiliate.js?v=202612081451"></script>
+<script src="js/i18n.js?v=202612081512"></script>
+  <script src="js/util.js?v=202612081512"></script>
+  <script src="js/safezone.js?v=202612081512"></script>
+  <script src="js/overlay.js?v=202612081512"></script>
+  <script src="js/encoder.js?v=202612081512"></script>
+  <script src="js/reframe.js?v=202612081512"></script>
+  <script src="js/vertical.js?v=202612081512"></script>
+  <script src="js/extractor.js?v=202612081512"></script>
+  <script src="js/app.js?v=202612081512"></script>
+  <script src="js/presets.js?v=202612081512"></script>
+  <script src="js/aihelp.js?v=202612081512"></script>
+  <script src="js/affiliate.js?v=202612081512"></script>
 </body>
 </html>

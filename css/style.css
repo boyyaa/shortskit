@@ -1121,3 +1121,29 @@ html.scroll-lock body { touch-action: none; }
   .mz-box:not([hidden]) { display: block; position: absolute; z-index: 4; border: 2px dashed #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); pointer-events: none; }
   .mz-h { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 4px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.6); }
 }
+/* v5.4 — title samples, tap-to-delete, reset */
+.tx-del { display: none; }
+@media (max-width: 820px) {
+  .tpl-samples { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; flex: none; }
+  .tpl-samples::-webkit-scrollbar { display: none; }
+  .tpl-card { flex: none; width: 46%; display: grid; justify-items: center; gap: 3px; padding: 10px 6px 12px; border-radius: 12px;
+    border: 2px solid var(--line); background: #2b2f36; text-align: center; overflow: hidden; }
+  .tpl-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,92,255,.35); }
+  .tpl-card small { justify-self: start; font-size: 11px; color: var(--muted); }
+  .tpl-card .l1, .tpl-card .l2, .tpl-preview span, .tpl-preview b { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    -webkit-text-stroke: 3px #000; paint-order: stroke fill; line-height: 1.25; }
+  .tpl-card .l1 { font-size: 12px; } .tpl-card .l2 { font-size: 15px; }
+  .tpl-card .box, .tpl-preview .box { -webkit-text-stroke: 0; padding: 1px 6px; border-radius: 5px; }
+  .tpl-card .shadow, .tpl-preview .shadow { -webkit-text-stroke: 0; text-shadow: 0 2px 6px rgba(0,0,0,.85); }
+  .tpl-preview { font-family: inherit; }
+  .tpl-preview span { font-size: 18px; }
+  .tpl-preview b { font-size: 26px; }
+  .tpl-clear { justify-self: start; }
+  .st-tplbtn.has { border-style: solid; background: rgba(124,92,255,.18); color: #fff; }
+  .tx-del:not([hidden]) { display: grid; place-items: center; position: absolute; z-index: 7; width: 34px; height: 34px; margin: -17px 0 0 -6px;
+    border-radius: 50%; border: 2px solid #fff; background: #ef4444; color: #fff; font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,.6); padding: 0; }
+  #tx-studio .st-actions { display: flex; gap: 8px; }
+  #tx-studio .st-actions > * { flex: none; }
+  #tx-studio .st-actions > .cut-add { flex: 1 1 auto; min-width: 0; }
+  .st-reset.armed { background: #7f1d1d; border-color: #ef4444; color: #fff; font-size: 12px; padding: 10px 8px; }
+}

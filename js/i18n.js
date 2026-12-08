@@ -168,7 +168,7 @@ const I18N = {
     "zone.top": "Top bar",
     "zone.caption": "Caption & username",
     "zone.buttons": "Like · comment · share",
-    "zone.gridcut": "Cut off on your profile grid",
+    "zone.gridcut": "Hidden on profile thumbnail",
     "zone.reply": "Reply box",
 
     "rf.title": "Turn any video into a 9:16 vertical video",
@@ -473,7 +473,7 @@ const I18N = {
     "zone.top": "상단 메뉴",
     "zone.caption": "캡션·계정 이름",
     "zone.buttons": "좋아요·댓글·공유",
-    "zone.gridcut": "프로필 화면에서 잘리는 부분",
+    "zone.gridcut": "프로필 썸네일 가림영역",
     "zone.reply": "메시지 입력창",
 
     "rf.title": "어떤 영상이든 9:16 세로 영상으로",

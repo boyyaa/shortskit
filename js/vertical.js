@@ -719,7 +719,7 @@ const Vertical = (() => {
   function renderOverlay() {
     Overlay.render($("vz-overlays"), {
       platform,
-      showGrid: $("vz-grid").checked,
+      showGrid: platform === "reels" || platform === "tiktok", // profile grid shows a 3:4 crop; always marked, lightly
       showBoxes: false,
       strength: exporting ? 0 : 1
     });
@@ -780,7 +780,7 @@ const Vertical = (() => {
 
   // Each folded section shows its current value, so people rarely need to open it.
   function updateSummaries() {
-    $("sum-app").textContent = t("p." + platform) + ($("vz-grid").checked ? " · " + t("sum.grid") : "");
+    $("sum-app").textContent = t("p." + platform);
     $("sum-fit").textContent = t(mode === "crop" ? "rf.crop" : "rf.blur") + (track && mode === "crop" ? " · 🎯" : "");
     $("sum-zoom").textContent = Math.round(zoom * 100) + "%";
     const tv = textValue().replace(/\s+/g, " ");
@@ -1337,7 +1337,6 @@ const Vertical = (() => {
   function applyPreset(p) {
     const click = sel => { const el = document.querySelector(sel); if (el) el.click(); return !!el; };
     if (p.app) click(`#vz-platform .seg-btn[data-p="${p.app}"]`);
-    if (p.grid === "1") { $("vz-grid").checked = true; renderOverlay(); }
     if (p.mode) click(`#vz-mode .seg-btn[data-mode="${p.mode}"]`);
     if (p.fill) click(`#vz-fill .seg-btn[data-fill="${p.fill === "color" ? "color" : "soft"}"]`); // old "blur" links → blurred video
     if (p.text) { $("vz-text").value = p.text.slice(0, 200); }
@@ -1491,7 +1490,7 @@ const Vertical = (() => {
       document.querySelector('.tab[data-tab="extractor"]').click();
       Extractor.loadFile(currentFile);
     });
-    ["vz-start", "vz-end", "vz-grid"].forEach(id => $(id).addEventListener("change", updateSummaries));
+    ["vz-start", "vz-end"].forEach(id => $(id).addEventListener("change", updateSummaries));
     // Only one section open at a time keeps the panel calm.
     document.querySelectorAll("#vz-acc details.acc").forEach(d => d.addEventListener("toggle", () => {
       if (!d.open) return;
@@ -1547,7 +1546,6 @@ const Vertical = (() => {
       document.querySelectorAll("#vz-fill .seg-btn").forEach(x => x.classList.toggle("active", x === b));
       preview();
     }));
-    $("vz-grid").addEventListener("change", renderOverlay);
 
     $("vz-play").addEventListener("click", () => {
       if (exporting || kind !== "video") return;

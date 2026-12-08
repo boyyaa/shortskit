@@ -90,10 +90,10 @@ const Overlay = (() => {
       `<div class="zone ${platform}" style="${box(zd)};background:color-mix(in srgb,currentColor 22%,transparent)"></div>`).join("");
   }
 
-  function grid(opacity) {
-    return [[0, GRID_CUT], [100 - GRID_CUT, GRID_CUT]].map(([y, h], i) =>
-      `<div class="zone grid" data-label="${t("zone.gridcut")}" style="left:0;top:${y}%;width:100%;height:${h}%;border:none;background:rgba(250,204,21,${opacity})"></div>`
-      + `<div class="grid-line" style="top:${i ? y : h}%"></div>`).join("");
+  // Profile-thumbnail cut: thin dashed lines only, so it never gets in the way of editing.
+  function grid() {
+    return `<div class="grid-line" style="top:${GRID_CUT}%"><span>${t("zone.gridcut")}</span></div>`
+      + `<div class="grid-line" style="top:${100 - GRID_CUT}%"></div>`;
   }
 
   // opts: { platform, showGrid, showBoxes, strength (0..1) }
@@ -107,7 +107,7 @@ const Overlay = (() => {
       + (opts.showBoxes ? boxes(p) : "")
       + (ui ? ui(s) : "")
       + `</div>`
-      + (opts.showGrid ? grid(0.35) : "");
+      + (opts.showGrid ? grid() : "");
   }
 
   return { render };

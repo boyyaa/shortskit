@@ -720,7 +720,7 @@ const Vertical = (() => {
     Overlay.render($("vz-overlays"), {
       platform,
       showGrid: $("vz-grid").checked,
-      showBoxes: $("vz-boxes").checked,
+      showBoxes: false,
       strength: exporting ? 0 : 1
     });
   }
@@ -1547,7 +1547,7 @@ const Vertical = (() => {
       document.querySelectorAll("#vz-fill .seg-btn").forEach(x => x.classList.toggle("active", x === b));
       preview();
     }));
-    ["vz-grid", "vz-boxes"].forEach(id => $(id).addEventListener("change", renderOverlay));
+    $("vz-grid").addEventListener("change", renderOverlay);
 
     $("vz-play").addEventListener("click", () => {
       if (exporting || kind !== "video") return;

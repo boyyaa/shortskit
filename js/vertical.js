@@ -491,7 +491,8 @@ const Vertical = (() => {
   }
 
   // ---------- filling empty space around a smaller picture ----------
-  let fillStyle = "soft"; // "soft" | "color" | "blur"
+  let fillStyle = "soft"; // "soft" | "color" | "blur" | "solid"
+  let fillSolid = "#111111";
   const sampleCanvas = document.createElement("canvas");
   sampleCanvas.width = 16; sampleCanvas.height = 16;
   const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
@@ -565,6 +566,7 @@ const Vertical = (() => {
   function drawPicture(ctx, m, vw, vh, W, H, dx, dy, dw, dh) {
     const gap = dw < W - 0.5 || dh < H - 0.5;
     if (!gap) { ctx.drawImage(m, dx, dy, dw, dh); return; }
+    if (fillStyle === "solid") { ctx.fillStyle = fillSolid; ctx.fillRect(0, 0, W, H); ctx.drawImage(m, dx, dy, dw, dh); return; }
     if (fillStyle === "color") colorBackground(ctx, m, W, H, dx, dy, dw, dh);
     else blurredBackground(ctx, m, vw, vh, W, H);
     if (fillStyle === "blur") ctx.drawImage(m, dx, dy, dw, dh);
@@ -592,6 +594,18 @@ const Vertical = (() => {
     drawRank(ctx, W, H);
     drawChart(ctx, W, H);
     drawText(ctx, W, H);
+  }
+  // Where the picture sits on the canvas: [x, y, w, h].
+  function pictureRect(W, H) {
+    const [vw, vh] = dims(); if (!vw || !vh) return [0, 0, W, H];
+    if (isVertical() || mode === "crop") {
+      const sc = Math.max(W / vw, H / vh) * zoom, dw = vw * sc, dh = vh * sc;
+      const tx = trackPosX(W, dw);
+      return [(W - dw) * (tx != null ? tx : posX), (H - dh) * posY, dw, dh];
+    }
+    const sc = Math.min(W / vw, H / vh) * zoom, dw = vw * sc, dh = vh * sc;
+    const px = Math.abs(dw - W) > 0.5 ? posX : 0.5, py = Math.abs(dh - H) > 0.5 ? posY : 0.5;
+    return [(W - dw) * px, (H - dh) * py, dw, dh];
   }
   function preview() { const c = $("vz-canvas"); drawFrame(c.getContext("2d"), c.width, c.height); updateTextBox(); }
   function loop() {
@@ -701,6 +715,7 @@ const Vertical = (() => {
       preview();
     });
     const end = e => {
+      if (start && !start.text && pointers.size === 1 && e.type === "pointerup" && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) maybeFillPop(e);
       pointers.delete(e.pointerId);
       if (pointers.size === 0) { start = null; stage.classList.remove("dragging-frame"); }
       else { const p = [...pointers.values()][0]; start = { x: p.x, y: p.y, px: posX, py: posY }; }
@@ -713,6 +728,76 @@ const Vertical = (() => {
       setZoom(zoom * Math.exp(-e.deltaY * 0.0015));
     }, { passive: false });
     stage.addEventListener("dblclick", () => { if (canFrame()) { posX = posY = 0.5; setZoom(1); } });
+  }
+
+  // ---------- phones: edit right on the preview ----------
+  const isPhone = () => window.matchMedia("(max-width: 820px)").matches;
+  function maybeFillPop(e) {
+    if (!isPhone() || kind == null) return;
+    const c = $("vz-canvas"), r = c.getBoundingClientRect(), k = c.width / r.width;
+    const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    const [dx, dy, dw, dh] = pictureRect(c.width, c.height);
+    const inPicture = x >= dx && x <= dx + dw && y >= dy && y <= dy + dh;
+    const pop = $("vz-fill-pop");
+    if (inPicture) { pop.hidden = true; return; }
+    pop.hidden = false; popOpenedAt = Date.now(); // the tap's own click must not hit a swatch
+    const sr = $("vz-stage").getBoundingClientRect();
+    const top = Math.min(sr.height - pop.offsetHeight - 6, Math.max(6, e.clientY - sr.top - pop.offsetHeight / 2));
+    pop.style.top = top + "px";
+    markFill();
+  }
+  let popOpenedAt = 0;
+  function markFill() {
+    document.querySelectorAll("#vz-fill-pop .sw").forEach(b => b.classList.toggle("active",
+      fillStyle === "solid" ? (b.dataset.f || "").toLowerCase() === fillSolid.toLowerCase() || (b.classList.contains("sw-pick") && !document.querySelector(`#vz-fill-pop .sw[data-f="${fillSolid}" i]`)) : b.dataset.f === "soft"));
+  }
+  function setFill(f) {
+    if (f === "soft" || f === "color" || f === "blur") {
+      fillStyle = f;
+      document.querySelectorAll("#vz-fill .seg-btn").forEach(x => x.classList.toggle("active", x.dataset.fill === (f === "color" ? "color" : "soft")));
+    } else { fillStyle = "solid"; fillSolid = f; }
+    markFill(); preview(); updateFillAff();
+  }
+  function updateAppChip() {
+    const chip = $("vz-app-chip"); if (!chip) return;
+    chip.textContent = t("p." + platform) + " ▾";
+    document.querySelectorAll("#vz-app-menu button").forEach(b => b.classList.toggle("active", b.dataset.p === platform));
+  }
+  let trackChipMsg = null;
+  function updateTrackChip(pct) {
+    const chip = $("vz-track-chip"); if (!chip) return;
+    const show = kind === "video" && !isVertical() && !isTall() && mode === "crop" && zoom >= 0.999;
+    chip.hidden = !show && !track && !trackBusy;
+    chip.classList.toggle("on", !!track);
+    chip.textContent = trackBusy ? tf("tc.busy", { p: pct || 0 }) : track ? t("tc.on") : trackChipMsg ? t(trackChipMsg) : t("tc.idle");
+  }
+  function updateTools() {
+    document.querySelectorAll("#vz-tools button").forEach(b => b.classList.toggle("active", !!($(b.dataset.sec) && $(b.dataset.sec).open)));
+  }
+  function bindPhoneEdit() {
+    $("vz-app-chip").addEventListener("click", e => { e.stopPropagation(); $("vz-app-menu").hidden = !$("vz-app-menu").hidden; });
+    document.querySelectorAll("#vz-app-menu button").forEach(b => b.addEventListener("click", e => {
+      e.stopPropagation();
+      const seg = document.querySelector(`#vz-platform .seg-btn[data-p="${b.dataset.p}"]`); if (seg) seg.click();
+      $("vz-app-menu").hidden = true; updateAppChip();
+    }));
+    document.querySelectorAll("#vz-fill-pop .sw[data-f]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); if (Date.now() - popOpenedAt < 400) return; setFill(b.dataset.f); $("vz-fill-pop").hidden = true; }));
+    $("vz-fill-custom").addEventListener("input", e => setFill(e.target.value));
+    $("vz-fill-custom").addEventListener("change", () => { $("vz-fill-pop").hidden = true; });
+    document.addEventListener("pointerdown", e => {
+      if (!e.target.closest("#vz-fill-pop")) { if (!e.target.closest("#vz-stage")) $("vz-fill-pop").hidden = true; }
+      if (!e.target.closest("#vz-app-menu, #vz-app-chip")) $("vz-app-menu").hidden = true;
+    });
+    $("vz-track-chip").addEventListener("click", e => {
+      e.stopPropagation();
+      if (trackBusy) stopTrack(null); else if (track) stopTrack("tr.offMsg"); else { trackChipMsg = null; runTrack(); }
+    });
+    document.querySelectorAll("#vz-tools button").forEach(b => b.addEventListener("click", () => {
+      const d = $(b.dataset.sec); if (!d) return;
+      d.open = !d.open; updateTools();
+    }));
+    document.querySelectorAll("#vz-acc details.acc").forEach(d => d.addEventListener("toggle", updateTools));
+    updateAppChip();
   }
 
   // ---------- overlay ----------
@@ -781,6 +866,7 @@ const Vertical = (() => {
   // Each folded section shows its current value, so people rarely need to open it.
   function updateSummaries() {
     $("sum-app").textContent = t("p." + platform);
+    updateAppChip(); updateTrackChip();
     $("sum-fit").textContent = t(mode === "crop" ? "rf.crop" : "rf.blur") + (track && mode === "crop" ? " · 🎯" : "");
     $("sum-zoom").textContent = Math.round(zoom * 100) + "%";
     const tv = textValue().replace(/\s+/g, " ");
@@ -809,7 +895,7 @@ const Vertical = (() => {
     $("vz-file").value = "";
     $("vz-name").textContent = "";
     $("vz-status").textContent = "";
-    $("vz-player").hidden = true;
+    $("vz-player").hidden = true; $("vz-tools").hidden = true; $("vz-fill-pop").hidden = true; $("vz-app-chip").hidden = true; $("vz-track-chip").hidden = true;
     $("vz-empty").hidden = false;
     $("vz-export").disabled = true;
     document.querySelectorAll("#vz-acc details.acc").forEach(d => { d.open = false; });
@@ -830,6 +916,8 @@ const Vertical = (() => {
   function clamp01(x) { return Math.max(0, Math.min(1, x)); }
   function setTrackStatus(key, vars) {
     const st = $("tr-status"); st.hidden = !key; if (key) st.textContent = tf(key, vars || {});
+    trackChipMsg = key === "tr.none" ? "tc.none" : key === "tr.fail" ? "tc.fail" : null;
+    updateTrackChip(vars && vars.p);
   }
   function updateTrackUI() {
     const box = $("tr-box"); if (!box) return;
@@ -838,6 +926,7 @@ const Vertical = (() => {
     $("tr-run").hidden = !!track || !!trackBusy;
     $("tr-off").hidden = !track;
     $("tr-cancel").hidden = !trackBusy;
+    updateTrackChip();
   }
   function stopTrack(msgKey) {
     track = null; trackBusy = 0;
@@ -1429,6 +1518,8 @@ const Vertical = (() => {
   function ready() {
     posX = posY = 0.5; zoom = 1; $("vz-zoom-label").value = 100;
     $("vz-empty").hidden = true;
+    $("vz-tools").hidden = false; $("vz-app-chip").hidden = false;
+    document.querySelector('#vz-tools [data-sec="vz-trim"]').hidden = kind !== "video";
     $("vz-export").disabled = false;
     updateFitUI();
     preview();
@@ -1477,6 +1568,7 @@ const Vertical = (() => {
     $("vz-remove").addEventListener("click", removeMedia);
     bindRank();
     bindTrack();
+    bindPhoneEdit();
     bindChart();
     document.querySelectorAll("#vz-hook-cats button").forEach(b => b.addEventListener("click", () => {
       hookCat = b.dataset.cat;

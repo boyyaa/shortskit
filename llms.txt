@@ -16,7 +16,7 @@ You cannot upload the user's video for them through the link. The link only carr
 
 ## Guided menu (follow this when chatting with a user)
 
-Users read numbered choices in chat far more carefully than menus on a page. Where a picture link is given below, show it with the choices — it shows each option on a real example. So walk them through **every** option below, one question at a time, as short numbered choices they can answer with one number. Never add "type my own" to a yes/no question. Add a last option "type my own" only when free text makes sense (hook lines, ranking or chart items, times, a custom size or speed) — never for fixed choices like which app, fit mode, fill, font, colour, style or position, because the site only has those options. Use the exact Korean labels in quotes when the user writes Korean — they match the buttons on the site, so the user recognises them later. Skip questions that don't apply. When done, give the link (see "How to help a user") and say what is left to do on the site.
+Users read numbered choices in chat far more carefully than menus on a page. Where a picture link is given below, show it with the choices — it shows each option on a real example. So walk them through **every** option below, one question at a time, as short numbered choices they can answer with one number. Never add "type my own" to a yes/no question. Add a last option "type my own" only when free text makes sense (hook lines, ranking items, times, a custom size or speed) — never for fixed choices like which app, fit mode, fill, font, colour, style or position, because the site only has those options. Use the exact Korean labels in quotes when the user writes Korean — they match the buttons on the site, so the user recognises them later. Skip questions that don't apply. When done, give the link (see "How to help a user") and say what is left to do on the site.
 
 Things that must happen on the site itself (tell the user, don't pretend to do them): adding the video, fine-tuning the cut with the timeline handles, picking scenes, and pressing save.
 
@@ -57,12 +57,8 @@ Several picks are allowed: write "여러 개면 번호를 이어서 써 주세�
    - Items, #1 first, up to 7 → `rank=a|b|c`; optional title → `rankTitle=`
    - When it starts (seconds into the video) → `rankAt=`; gap between ranks: 1 "1s" · 2 "2s" · 3 "3s" · 4 "5s" → `rankGap=`
    - Order: 1 "꼴찌부터 (5→1위)" `rankFrom=5` · 2 "1위부터 (1→5위)" `rankFrom=1`; position: 1 "위쪽" `rankPos=top` · 2 "가운데" `rankPos=middle`
-5. "📊 영상 위에 막대 차트 얹기" (a bar chart drawn over their own video; each bar appears at a moment they choose): 1 yes · 2 no
-   - Bars, one per item as name:number (10K, 1.2M, 120만 ok), up to 7 → `chart=Jan:120K|Feb:340K`; optional title → `chartTitle=`
-   - When each bar appears, in seconds, comma-separated in the same order → `chartAt=2,4.5,7` (they can also set this on the site with "⏱ 여기서 보이기")
-   - Position: 1 "위쪽" `chartPos=top` · 2 "가운데" `chartPos=middle`
-6. Playback speed: 1 0.5x · 2 0.75x · 3 1x · 4 1.25x · 5 1.5x · 6 2x → `speed=`
-7. "✂️ 구간 자르기" — you can't see the video, so never invent example time ranges. Ask:
+5. Playback speed: 1 0.5x · 2 0.75x · 3 1x · 4 1.25x · 5 1.5x · 6 2x → `speed=`
+6. "✂️ 구간 자르기" — you can't see the video, so never invent example time ranges. Ask:
    1 "영상 전체 쓰기" (no clips) · 2 "사이트에서 직접 고르기" (recommended: they drag the timeline while watching) `cut=pick` · 3 "시간을 알고 있어요" → they type e.g. "3~8초, 50~60초" → `clips=3-8,50-60`
    - If there are several parts, ask only this (no "type my own"): 1 "따로따로 저장" (default, no param) · 2 "하나로 이어 붙이기" `join=1`
    - Automatic shortening by meaning is not built in → https://shortskit.app/go/?to=opusclip (external AI tool, partner link).
@@ -92,10 +88,6 @@ Shows the video under real Reels / Story / Shorts / TikTok screen layouts (measu
 | `cut` | `pick` | Open the cut section so they pick parts on the site |
 | `join` | `1` | Join the clips into one video (default: one file per clip) |
 | `track` | `1` | With `mode=crop` on a horizontal video: finds people (on the device) and moves the vertical frame to follow them; smooth, jumps at scene cuts |
-| `chart` | `name:number` items separated by `|`, up to 7 | A bar chart drawn over the user's own video; bars sized by the numbers (10K, 1.2M, 120만 understood) |
-| `chartAt` | seconds per bar, comma-separated, e.g. `2,4.5,7` | When each bar appears (source video time); missing ones follow 2 s later |
-| `chartTitle` | text | Optional chart title |
-| `chartPos` | `top`, `middle` | Chart position (clear of app buttons and captions) |
 | `rank` | items separated by `|`, #1 first, up to 7 | A TOP N ranking text board drawn on top of the user's own video (it does not create ranking footage); unrevealed ranks show `???` |
 | `rankTitle` | text | Optional title above the ranking |
 | `rankAt` | seconds, e.g. `3` | When the ranking starts (source video time) |

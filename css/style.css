@@ -756,3 +756,49 @@ html:not(.touch) .aff-pick .aff-ai[data-ai="copy"] { grid-column: 1 / -1; }
 .grid-line span { position: absolute; left: 6px; top: 3px; font-size: 1.7cqh; line-height: 1; color: rgba(250,204,21,.8); text-shadow: 0 1px 2px rgba(0,0,0,.8); white-space: nowrap; }
 .grid-line span { color: #fff; background: rgba(0,0,0,.5); padding: 2px 5px; border-radius: 4px; text-shadow: none; opacity: .85; }
 .grid-line { border-top-color: rgba(250,204,21,.7); }
+
+/* ---------- v3.2: bar chart removed everywhere ---------- */
+#sec-chart { display: none !important; }
+
+/* ---------- v3.2: phones edit right on the preview ---------- */
+.stage-chip, .stage-menu, .fill-pop, .edit-bar { display: none; }
+@media (max-width: 820px) {
+  /* the long list is gone: framing is done with fingers on the preview, the rest opens from the tool bar */
+  #panel-safezone #sec-app, #panel-safezone #sec-fit, #panel-safezone #sec-zoom,
+  #panel-safezone #vz-info, #panel-safezone #vz-bubble { display: none !important; }
+  #panel-safezone #vz-acc details.acc > summary { display: none; }
+  #panel-safezone #vz-acc details.acc:not([open]) { display: none; }
+  #panel-safezone #vz-acc details.acc[open] { border: 0; background: none; }
+  #panel-safezone #vz-acc details.acc[open] > .acc-body { padding: 4px 2px 8px; }
+
+  .stage-chip:not([hidden]) { display: inline-flex; position: absolute; left: 10px; top: 10px; z-index: 7; align-items: center; gap: 4px;
+    padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(10,10,14,.72); color: #fff;
+    font-size: 13px; font-weight: 700; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .stage-chip.track-chip { top: 46px; font-weight: 600; }
+  .stage-chip.track-chip.on { background: rgba(124,92,255,.9); border-color: transparent; }
+  .stage-menu:not([hidden]) { display: grid; position: absolute; left: 10px; top: 46px; z-index: 8; min-width: 120px; padding: 4px;
+    border-radius: 12px; background: rgba(16,16,22,.95); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .stage-menu button { padding: 10px 12px; text-align: left; border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 15px; }
+  .stage-menu button.active { background: rgba(124,92,255,.25); color: #fff; font-weight: 700; }
+
+  .fill-pop:not([hidden]) { display: flex; position: absolute; left: 50%; transform: translateX(-50%); z-index: 8; gap: 6px; padding: 6px;
+    border-radius: 999px; background: rgba(16,16,22,.92); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+  .fill-pop .sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); padding: 0; display: grid; place-items: center;
+    font-size: 15px; color: #fff; position: relative; overflow: hidden; }
+  .fill-pop .sw.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .fill-pop .sw-blur { width: auto; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: linear-gradient(135deg, #5b6b7a, #2a2f3a); }
+  .fill-pop .sw-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; }
+
+  .edit-bar:not([hidden]) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px auto 0; max-width: 420px; }
+  .edit-bar button { padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font-size: 14px; font-weight: 700; }
+  .edit-bar button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .edit-bar button[hidden] { display: none; }
+  .edit-bar:has(button[hidden]) { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 820px) {
+  .fill-pop:not([hidden]) { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 12px); border-radius: 16px; gap: 5px; padding: 5px; }
+  .fill-pop .sw { width: 26px; height: 26px; }
+  .fill-pop .sw-blur { width: auto; }
+}

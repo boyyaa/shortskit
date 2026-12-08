@@ -999,60 +999,156 @@ const Vertical = (() => {
     renderLanes(); preview();
   }
   const studioDur = () => { const v = $("vz-video"); return kind === "video" && v.duration ? v.duration : 1; };
+  function barHtml(l, i) {
+    return `<span class="st-h st-h-l" data-h="l"></span><i>${i + 1}</i><b>${escapeHtml(l.text.split("\n")[0])}</b><span class="st-h st-h-r" data-h="r"></span>`;
+  }
+  // Rows show a 15-second window around the playhead (like CapCut); short videos fit whole.
+  const ST_WIN = 15;
+  function stView() {
+    const dur = studioDur();
+    if (dur <= ST_WIN) return { v0: 0, win: dur, centered: false };
+    return { v0: $("vz-video").currentTime - ST_WIN / 2, win: ST_WIN, centered: true };
+  }
+  function placeBar(el, l, dur, view) {
+    const v0 = view ? view.v0 : 0, win = view ? view.win : dur;
+    const s0 = Math.max(0, l.start), e0 = Math.min(dur, l.end === Infinity ? dur : l.end);
+    el.style.left = ((s0 - v0) / win) * 100 + "%"; el.style.width = Math.max(1.5, ((e0 - s0) / win) * 100) + "%";
+    el.style.setProperty("--c", l.color);
+  }
   function renderLanes() {
     const box = $("st-lanes"); if (!box) return;
-    box.querySelectorAll(".st-lane, .st-empty").forEach(n => n.remove());
-    const dur = studioDur();
+    box.innerHTML = "";
+    const sum = $("st-sum"); sum.innerHTML = "";
+    const dur = studioDur(), view = stView();
     if (!layers.length) {
       const e = document.createElement("div"); e.className = "st-empty"; e.textContent = t("st.empty"); box.appendChild(e);
     }
     layers.forEach((l, i) => {
+      // top row: every text at once, numbered
+      const seg = document.createElement("div"); seg.className = "st-seg" + (l === selLayer ? " sel" : "");
+      placeBar(seg, l, dur); seg.textContent = i + 1; sum.appendChild(seg);
+      // one row per text
       const lane = document.createElement("div"); lane.className = "st-lane";
       const bar = document.createElement("div"); bar.className = "st-bar" + (l === selLayer ? " sel" : "");
-      const s0 = Math.max(0, l.start), e0 = Math.min(dur, l.end === Infinity ? dur : l.end);
-      bar.style.left = (s0 / dur) * 100 + "%"; bar.style.width = Math.max(2, ((e0 - s0) / dur) * 100) + "%";
-      bar.style.setProperty("--c", l.color);
-      bar.innerHTML = `<span class="st-h st-h-l" data-h="l"></span><b>${escapeHtml(l.text.split("\n")[0])}</b><span class="st-h st-h-r" data-h="r"></span>`;
-      bar.dataset.i = i;
+      placeBar(bar, l, dur, view); bar.innerHTML = barHtml(l, i); bar.dataset.i = i;
       lane.appendChild(bar); box.appendChild(lane);
     });
     $("st-edit").disabled = $("st-del").disabled = !selLayer;
     updateStudioHead();
+    // keep the chosen text's row in sight (rows below the top one scroll)
+    if (selLayer && selLayer !== lastShownLayer) {
+      lastShownLayer = selLayer;
+      const lane = box.children[layers.indexOf(selLayer)];
+      if (lane) { const top = lane.offsetTop, bottom = top + lane.offsetHeight;
+        if (top < box.scrollTop) box.scrollTop = top; else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight; }
+    }
   }
+  let lastShownLayer = null;
   function updateStudioHead() {
     const h = $("st-head"); if (!h || !studioOpen) return;
-    h.style.left = ($("vz-video").currentTime / studioDur()) * 100 + "%";
+    const ct = $("vz-video").currentTime, dur = studioDur(), view = stView();
+    $("st-sum-head").style.left = (ct / dur) * 100 + "%";
+    h.style.left = view.centered ? "50%" : (ct / dur) * 100 + "%";
+    if (view.centered) {  // the rows slide under the fixed playhead
+      const box = $("st-lanes");
+      box.querySelectorAll(".st-bar").forEach(bar => placeBar(bar, layers[+bar.dataset.i], dur, view));
+      box.style.setProperty("--grid-off", (-(view.v0 % 1) / view.win * 100) + "%");
+    }
+  }
+  // Edges of the other texts, for snapping (so a new text can start exactly where the last one ends).
+  function snapPoints(except) {
+    const pts = [0, studioDur()];
+    layers.forEach(l => { if (l !== except) { pts.push(l.start); if (l.end !== Infinity) pts.push(l.end); } });
+    return pts;
+  }
+  function snapTo(tm, pts, tol) {
+    let best = null, bd = tol;
+    pts.forEach(p => { const d = Math.abs(p - tm); if (d <= bd) { bd = d; best = p; } });
+    return best;
+  }
+  let lastSnap = null;
+  function snapFeedback(p) {
+    if (p == null || p === lastSnap) { if (p == null) lastSnap = null; return; }
+    lastSnap = p;
+    try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+    ["st-head", "st-sum-head"].forEach(id => { const h = $(id); h.classList.remove("snap"); void h.offsetWidth; h.classList.add("snap"); });
   }
   function bindStudio() {
-    const box = $("st-lanes");
+    const tl = $("st-tl");
     let drag = null;
-    box.addEventListener("pointerdown", e => {
-      const r = box.getBoundingClientRect(), dur = studioDur();
-      const bar = e.target.closest(".st-bar");
-      if (bar) {
-        const l = layers[+bar.dataset.i];
-        const h = e.target.closest(".st-h");
-        selectLayer(l, !h);
-        drag = { l, h: h ? h.dataset.h : "move", x: e.clientX, s: l.start, en: l.end === Infinity ? dur : l.end, w: r.width, dur };
-        box.setPointerCapture(e.pointerId);
-        e.preventDefault();
+    const v = () => $("vz-video");
+    const setTime = tm => {
+      const dur = studioDur();
+      tm = Math.min(dur - 0.01, Math.max(0, tm));
+      if (kind === "video" && v().duration) { if (!v().paused) v().pause(); v().currentTime = tm; }
+      renderLanes(); preview();
+    };
+    tl.addEventListener("pointerdown", e => {
+      tl.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      const dur = studioDur();
+      if (e.target.closest("#st-sum-wrap")) {  // top row: put the playhead where you touch, then slide
+        const r = $("st-sum-wrap").getBoundingClientRect();
+        drag = { kind: "abs", r, tol: (12 / r.width) * dur };
+        moveAbs(e.clientX);
         return;
       }
-      // tap on an empty spot = jump there
-      const v = $("vz-video");
-      if (kind === "video" && v.duration) { v.currentTime = Math.min(dur, Math.max(0, ((e.clientX - r.left) / r.width) * dur)); }
+      const rr = $("st-rows").getBoundingClientRect(), view = stView();
+      const bar = e.target.closest(".st-bar");
+      if (bar) {
+        const l = layers[+bar.dataset.i], h = e.target.closest(".st-h");
+        selectLayer(l, false);
+        drag = { kind: "bar", l, h: h ? h.dataset.h : "move", x: e.clientX, s: l.start, en: l.end === Infinity ? dur : l.end,
+                 spp: view.win / rr.width, dur, tol: (12 / rr.width) * view.win, t0: v().currentTime };
+        return;
+      }
+      // empty part of the rows: swipe the timeline under the playhead
       selectLayer(null, false);
+      drag = { kind: "rel", x: e.clientX, t0: v().currentTime, spp: view.win / rr.width, tol: (12 / rr.width) * view.win, centered: view.centered, r: rr };
+      if (!view.centered) moveAbsIn(e.clientX, rr, dur, drag.tol);
     });
-    box.addEventListener("pointermove", e => {
+    function moveAbs(x) { const d = drag, dur = studioDur(); moveAbsIn(x, d.r, dur, d.tol); }
+    function moveAbsIn(x, r, dur, tol) {
+      let tm = ((x - r.left) / r.width) * dur;
+      const p = snapTo(tm, snapPoints(null), tol); snapFeedback(p); if (p != null) tm = p;
+      setTime(tm);
+    }
+    tl.addEventListener("pointermove", e => {
       if (!drag) return;
-      const d = ((e.clientX - drag.x) / drag.w) * drag.dur, min = 0.3, l = drag.l, v = $("vz-video");
-      if (drag.h === "l") { l.start = Math.min(drag.en - min, Math.max(0, drag.s + d)); v.currentTime = l.start + 0.01; }
-      else if (drag.h === "r") { l.end = Math.max(drag.s + min, Math.min(drag.dur, drag.en + d)); v.currentTime = Math.max(l.start, l.end - 0.05); }
-      else { const len = drag.en - drag.s; l.start = Math.min(drag.dur - len, Math.max(0, drag.s + d)); l.end = l.start + len; v.currentTime = l.start + 0.01; }
+      if (drag.kind === "abs") { moveAbs(e.clientX); return; }
+      if (drag.kind === "rel") {
+        if (!drag.centered) { moveAbsIn(e.clientX, drag.r, studioDur(), drag.tol); return; }
+        let tm = drag.t0 - (e.clientX - drag.x) * drag.spp; // drag the strip left = go forward
+        const p = snapTo(tm, snapPoints(null), drag.tol); snapFeedback(p); if (p != null) tm = p;
+        setTime(tm); return;
+      }
+      const d = (e.clientX - drag.x) * drag.spp, min = 0.3, l = drag.l;
+      const pts = snapPoints(l), tol = drag.tol;
+      if (drag.h === "l") {
+        let st = Math.min(drag.en - min, Math.max(0, drag.s + d));
+        const p = snapTo(st, pts, tol); snapFeedback(p); if (p != null && p < drag.en - min) st = p;
+        l.start = st;
+      } else if (drag.h === "r") {
+        let en = Math.max(drag.s + min, Math.min(drag.dur, drag.en + d));
+        const p = snapTo(en, pts, tol); snapFeedback(p); if (p != null && p > drag.s + min) en = p;
+        l.end = en;
+      } else {
+        const len = drag.en - drag.s;
+        let st = Math.min(drag.dur - len, Math.max(0, drag.s + d));
+        const ps = snapTo(st, pts, tol), pe = snapTo(st + len, pts, tol);
+        if (ps != null) { st = ps; snapFeedback(ps); } else if (pe != null) { st = pe - len; snapFeedback(pe); } else snapFeedback(null);
+        l.start = Math.max(0, Math.min(drag.dur - len, st)); l.end = l.start + len;
+      }
       renderLanes(); preview();
     });
-    const up = () => { drag = null; };
-    box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+    const up = () => {
+      if (drag && drag.kind === "bar") { // show the text: jump inside it if the playhead is outside
+        const l = drag.l, ct = v().currentTime;
+        if (kind === "video" && !layerOn(l, ct)) setTime(drag.h === "r" ? l.end - 0.05 : l.start + 0.01);
+      }
+      drag = null; snapFeedback(null);
+    };
+    tl.addEventListener("pointerup", up); tl.addEventListener("pointercancel", up);
     $("st-add").addEventListener("click", () => { const v = $("vz-video"); if (!v.paused) v.pause(); openTextSheet("new"); });
     $("st-edit").addEventListener("click", () => { if (selLayer) openTextSheet(selLayer); });
     $("st-del").addEventListener("click", () => { if (!selLayer) return; layers.splice(layers.indexOf(selLayer), 1); selLayer = null; renderLanes(); preview(); });

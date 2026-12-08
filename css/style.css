@@ -971,3 +971,29 @@ html.scroll-lock body { touch-action: none; }
   #tx-sheet-style { margin: 0; }
   #tx-sheet-font { display: flex; flex-wrap: wrap; gap: 6px; }
 }
+/* v4.3 — text editor timeline: numbered summary row on top (always shown), rows below scroll, swipe playhead */
+@media (max-width: 820px) {
+  .st-tl { position: relative; display: grid; gap: 6px; padding: 2px 0; }
+  .st-sum { position: relative; height: 30px; border-radius: 8px; background: rgba(255,255,255,.08); touch-action: none; cursor: ew-resize; }
+  .st-seg { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: color-mix(in srgb, var(--c, #7c5cff) 55%, #2a2540);
+    border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; overflow: hidden; min-width: 14px; }
+  .st-seg.sel { border: 2px solid #fff; }
+  .st-lanes { max-height: 118px; overflow-y: auto; touch-action: pan-y; padding: 0; gap: 6px; display: grid; }
+  .st-bar i { flex: none; font-style: normal; font-size: 11px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; margin-left: 4px;
+    display: grid; place-items: center; background: rgba(0,0,0,.45); color: #fff; }
+  .st-head { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; border-radius: 2px; z-index: 4; pointer-events: none;
+    box-shadow: 0 0 6px rgba(0,0,0,.7); }
+  .st-head::before { content: ""; position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .st-head.snap { animation: stSnap .25s ease-out; }
+  @keyframes stSnap { 0% { background: #FFE14D; box-shadow: 0 0 12px #FFE14D; } 100% { background: #fff; } }
+}
+@media (max-width: 820px) {
+  .st-sum { position: relative; }
+  .st-sum-in { position: absolute; inset: 0; }
+  .st-sum-head { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: #fff; border-radius: 2px; z-index: 4; pointer-events: none; box-shadow: 0 0 6px rgba(0,0,0,.7); }
+  .st-sum-head.snap { animation: stSnap .25s ease-out; }
+  .st-rows { position: relative; }
+  .st-lane { overflow: hidden; }
+  .st-rows .st-head { top: -2px; bottom: -2px; }
+}
+@media (max-width: 820px) { .st-lanes { position: relative; } }

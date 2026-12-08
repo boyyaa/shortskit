@@ -1005,3 +1005,23 @@ html.scroll-lock body { touch-action: none; }
   .st-bar.sel .st-h::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 14px; margin: -7px 0 0 -1.5px; border-radius: 2px; background: #555; }
   .st-bar b { font-size: 13px; }
 }
+/* v4.5 — text editor, simpler: 📌 fixed captions as chips, ⏱ scene captions in one row, times set with buttons */
+@media (max-width: 820px) {
+  .st-fixed { display: flex; gap: 6px; overflow-x: auto; flex: none; padding-bottom: 2px; scrollbar-width: none; }
+  .st-fixed::-webkit-scrollbar { display: none; }
+  .st-chip { flex: none; max-width: 60%; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-chip.sel { border-color: #fff; background: rgba(124,92,255,.35); }
+  .st-chip-add { border-style: dashed; border-color: var(--accent); color: #c9bcff; background: none; }
+  .st-strip { position: relative; height: 54px; flex: none; border-radius: 10px; background: rgba(255,255,255,.07); overflow: hidden; touch-action: none; }
+  .st-track { position: absolute; inset: 0; }
+  .st-block { position: absolute; top: 6px; bottom: 6px; border-radius: 8px; background: color-mix(in srgb, var(--c, #7c5cff) 40%, #2a2540);
+    border: 2px solid rgba(255,255,255,.35); display: flex; align-items: center; gap: 4px; overflow: hidden; padding: 0 4px; min-width: 6px; }
+  .st-block.sel { border-color: #fff; box-shadow: 0 0 0 2px var(--accent) inset; }
+  .st-block i { flex: none; font-style: normal; font-size: 11px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.45); color: #fff; }
+  .st-block b { min-width: 0; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+  .st-strip .st-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 10px; text-align: center; font-size: 12.5px; }
+  .st-strip .st-head { top: 0; bottom: 0; }
+  .st-when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+  .st-when .st-btn { padding: 12px 8px; }
+}

@@ -1205,3 +1205,11 @@ html.scroll-lock body { touch-action: none; }
   .cmd-big span { font-size: 12.5px; opacity: .9; }
   .cmd-claude { flex: none; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: var(--text); border-radius: 14px; padding: 0 12px; font-size: 13px; }
 }
+/* v5.9 — "new version" window: one button */
+.upd-pop { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); padding: 20px; }
+.upd-card { width: 100%; max-width: 340px; background: #17171f; border: 1px solid rgba(124,92,255,.6); border-radius: 18px; padding: 20px 18px 14px;
+  display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.upd-card b { font-size: 18px; }
+.upd-card span { font-size: 13.5px; color: #cfcfe0; }
+.upd-card .upd-go { justify-content: center; text-align: center; padding: 14px; font-size: 16px; font-weight: 800; border-radius: 14px; }
+.upd-later { background: none; border: 0; color: #9a9ab0; font-size: 14px; padding: 6px; }

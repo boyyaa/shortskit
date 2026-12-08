@@ -103,24 +103,37 @@
   window.addEventListener("orientationchange", () => { w = 0; setTimeout(set, 300); });
 })();
 
-// A phone tab that comes back from the background keeps the old page. If a newer version is live
-// and nothing is loaded yet (no work to lose), reload quietly so people always get the latest.
+// A tab that comes back from the background keeps the old page. When a newer version is live,
+// show one small window with a single button to switch to it (no "close the tab and reopen").
 (function () {
   const mine = (document.querySelector('script[src*="js/app.js?v="]') || {}).src || "";
   const cur = (mine.match(/\?v=(\d{12})/) || [])[1];
   if (!cur) return;
-  let last = 0;
+  let last = 0, shown = false;
+  function offer() {
+    if (shown) return; shown = true;
+    const busy = (window.SharedFile && SharedFile.file) || document.querySelector("#vz-drop.has-file, #ex-drop.has-file");
+    const ko = typeof currentLang === "undefined" || currentLang === "ko";
+    const w = document.createElement("div"); w.className = "upd-pop";
+    w.innerHTML = `<div class="upd-card"><b>${ko ? "✨ 새 버전이 나왔어요" : "✨ A new version is out"}</b>
+      ${busy ? `<span>${ko ? "넣은 영상은 다시 넣어야 해요" : "You'll need to add your video again"}</span>` : ""}
+      <button type="button" class="btn primary upd-go">${ko ? "새 버전으로 열기" : "Open the new version"}</button>
+      <button type="button" class="upd-later">${ko ? "나중에" : "Later"}</button></div>`;
+    document.body.appendChild(w);
+    w.querySelector(".upd-go").addEventListener("click", () => location.reload());
+    w.querySelector(".upd-later").addEventListener("click", () => w.remove());
+  }
   async function check() {
-    if (document.visibilityState !== "visible" || Date.now() - last < 30000) return;
+    if (shown || document.visibilityState !== "visible" || Date.now() - last < 30000) return;
     last = Date.now();
     try {
       const html = await (await fetch("/?vcheck=" + Date.now(), { cache: "no-store" })).text();
       const live = (html.match(/js\/app\.js\?v=(\d{12})/) || [])[1];
-      const busy = (window.SharedFile && SharedFile.file) || document.querySelector("#vz-drop.has-file, #ex-drop.has-file");
-      if (live && live > cur && !busy) location.reload();
+      if (live && live > cur) offer();
     } catch (e) {}
   }
   document.addEventListener("visibilitychange", check);
   window.addEventListener("pageshow", e => { if (e.persisted) { last = 0; check(); } });
   window.addEventListener("focus", check);
+  setInterval(check, 120000);
 })();

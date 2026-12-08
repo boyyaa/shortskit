@@ -721,7 +721,7 @@ const Vertical = (() => {
       platform,
       showGrid: $("vz-grid").checked,
       showBoxes: $("vz-boxes").checked,
-      strength: exporting ? 0 : parseFloat($("vz-strength").value)
+      strength: exporting ? 0 : 1
     });
   }
 
@@ -1549,7 +1549,6 @@ const Vertical = (() => {
     }));
     ["vz-grid", "vz-boxes"].forEach(id => $(id).addEventListener("change", renderOverlay));
 
-    $("vz-strength").addEventListener("input", renderOverlay);
     $("vz-play").addEventListener("click", () => {
       if (exporting || kind !== "video") return;
       if (v.paused) { leaveRange(); audioCtx && audioCtx.resume(); v.play(); } else v.pause();

@@ -737,3 +737,6 @@ html:not(.touch) .aff-pick .aff-ai[data-ai="copy"] { grid-column: 1 / -1; }
   .file-drop .fd-preset { display: none; }
 }
 @media (min-width: 821px) { .ai-banner.has-preset { display: none; } }
+
+/* v2.9 — once a video is in, the editor needs the room: hide the intro */
+#panel-safezone:has(#vz-drop.has-file) .panel-head { display: none; }

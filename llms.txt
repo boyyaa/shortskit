@@ -21,7 +21,7 @@ Users read numbered choices in chat far more carefully than menus on a page. Whe
 Things that must happen on the site itself (tell the user, don't pretend to do them): adding the video, fine-tuning the cut with the timeline handles, picking scenes, and pressing save.
 
 **Step 0 — What to do**
-1. "세로 영상 체크·변환" (make vertical, add text/ranking, cut, save) → `tool=vertical`
+1. "숏폼 편집" (make vertical, add text/ranking, cut, save) → `tool=vertical`
 2. "장면 캡처·썸네일" (save stills, thumbnail picks) → `tool=scenes`
 Several picks are allowed: write "여러 개면 번호를 이어서 써 주세요 (예: 1,2,4)" under the choices. Then ask only the steps the picked tasks need, in order, and give one combined link (plus a separate `tool=scenes` link if stills were picked).
 

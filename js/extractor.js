@@ -209,15 +209,19 @@ const Extractor = (() => {
 
   async function saveMany(list) {
     if (list.length === 1) return saveOne(list[0].t);
-    const v = $("ex-video"), files = [];
+    const v = $("ex-video"), files = [], blobs = [];
     const digits = String(list.length).length;
     for (let i = 0; i < list.length; i++) {
       await seek(v, list[i].t);
       const blob = await fullFrame(v, "image/jpeg", 0.95);
-      files.push({ name: `${fileName}_${String(i + 1).padStart(digits, "0")}_${stamp(list[i].t)}.jpg`, data: new Uint8Array(await blob.arrayBuffer()) });
+      const name = `${fileName}_${String(i + 1).padStart(digits, "0")}_${stamp(list[i].t)}.jpg`;
+      blobs.push({ blob, name });
+      files.push({ name, data: new Uint8Array(await blob.arrayBuffer()) });
       status(tf("ex.progress", { i: i + 1, n: list.length }));
       progress((i + 1) / list.length);
     }
+    // Phones: straight to Photos through the share sheet; computers (or if sharing isn't possible): one ZIP.
+    if (ShareSave.offerMany(blobs)) return;
     downloadBlob(makeZip(files), `${fileName}_${list.length}scenes.zip`);
   }
 

@@ -35,8 +35,18 @@ const ShareSave = (() => {
     show();
     return true;
   }
+  // Several pictures at once (phones): one share sheet → "Save N images" puts them all in Photos.
+  function offerMany(items) {
+    if (!(typeof IS_TOUCH !== "undefined" && IS_TOUCH) || !el("share-sheet") || !navigator.canShare) return false;
+    let files;
+    try { files = items.map(it => new File([it.blob], it.name, { type: it.blob.type.split(";")[0] })); } catch (e) { return false; }
+    try { if (!navigator.canShare({ files })) return false; } catch (e) { return false; }
+    queue = items.map((it, i) => ({ blob: it.blob, name: it.name, file: files[i] }));
+    show();
+    return true;
+  }
   document.addEventListener("DOMContentLoaded", init);
-  return { offer };
+  return { offer, offerMany };
 })();
 
 function downloadBlob(blob, filename) {

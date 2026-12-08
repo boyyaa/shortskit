@@ -222,6 +222,8 @@ const Extractor = (() => {
   }
 
   function removeVideo() {
+    if (SharedFile.file === currentFile) SharedFile.file = null;
+    currentFile = null;
     buildId++; // stop any gallery still being laid out
     busy = false;
     scenes.forEach(s => URL.revokeObjectURL(s.url));
@@ -243,8 +245,10 @@ const Extractor = (() => {
     updateButtons();
   }
 
+  let currentFile = null;
   function loadFile(file) {
     if (!file) return;
+    currentFile = file; SharedFile.file = file;
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     fileName = baseName(file.name);
@@ -293,5 +297,5 @@ const Extractor = (() => {
     });
   }
   function setPreferredInterval(s) { if ([0.5, 1, 2, 5].includes(+s)) { preferred = +s; setIntervalBtn(preferred); } }
-  return { init, loadFile, setPreferredInterval };
+  return { init, loadFile, setPreferredInterval, file: () => currentFile };
 })();

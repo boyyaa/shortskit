@@ -1,6 +1,12 @@
 // App bootstrap: tabs + language
 (function () {
   function showTab(name) {
+    // Same video in both tabs: whatever was added last shows up in the tab you switch to.
+    const f = SharedFile.file;
+    if (f) {
+      if (name === "extractor" && /^video\//.test(f.type) && Extractor.file() !== f) Extractor.loadFile(f);
+      if (name === "safezone" && Vertical.file() !== f) Vertical.loadFile(f);
+    }
     document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
     if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);

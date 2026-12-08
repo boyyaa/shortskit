@@ -155,3 +155,6 @@ function fmtTime(sec) {
   const s = (sec % 60).toFixed(2).padStart(5, "0");
   return `${m}:${s}`;
 }
+
+// The video added in one tab is offered to the other tab too (both tabs work on the same file).
+const SharedFile = { file: null };

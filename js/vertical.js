@@ -1307,6 +1307,7 @@ const Vertical = (() => {
     v.removeAttribute("src");
     v.load();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
+    if (SharedFile.file === currentFile) SharedFile.file = null;
     objectUrl = null; kind = null; img = null; frameTime = null; rulerFor = null; currentFile = null;
     clips.length = 0; renderClips();
     posX = posY = 0.5; zoom = 1;
@@ -1960,7 +1961,7 @@ const Vertical = (() => {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     fileName = baseName(file.name);
-    currentFile = file;
+    currentFile = file; SharedFile.file = file;
     $("vz-name").textContent = file.name;
     $("vz-status").textContent = "";
     document.querySelector("#vz-file").closest(".file-drop").classList.add("has-file");
@@ -2006,8 +2007,7 @@ const Vertical = (() => {
     // hand the same video to the thumbnail tab, no re-upload
     $("vz-to-thumb").addEventListener("click", () => {
       if (!currentFile) return;
-      document.querySelector('.tab[data-tab="extractor"]').click();
-      Extractor.loadFile(currentFile);
+      document.querySelector('.tab[data-tab="extractor"]').click(); // the tab switch brings the same video along
     });
     ["vz-start", "vz-end"].forEach(id => $(id).addEventListener("change", updateSummaries));
     // Only one section open at a time keeps the panel calm.
@@ -2096,5 +2096,5 @@ const Vertical = (() => {
     setMode("crop");
     setPlatform("reels");
   }
-  return { init, loadFile, applyPreset };
+  return { init, loadFile, applyPreset, file: () => currentFile };
 })();

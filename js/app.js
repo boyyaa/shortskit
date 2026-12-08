@@ -81,3 +81,18 @@
     timer = setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove("typing"); }, 150);
   });
 })();
+
+// Phones: in-app browsers (KakaoTalk, Instagram…) resize the page every time their toolbars
+// slide in or out. Size things from a height measured once, so the pinned preview doesn't jump.
+(() => {
+  let w = 0;
+  const set = () => {
+    const vw = window.innerWidth;
+    if (vw === w) return; // height-only change = toolbar moving; ignore it
+    w = vw;
+    document.documentElement.style.setProperty("--vh0", (window.innerHeight / 100) + "px");
+  };
+  set();
+  window.addEventListener("resize", set);
+  window.addEventListener("orientationchange", () => { w = 0; setTimeout(set, 300); });
+})();

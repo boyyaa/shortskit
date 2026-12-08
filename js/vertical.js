@@ -689,7 +689,10 @@ const Vertical = (() => {
     const band = Math.max(top, bottom);
     if (band < H * 0.08) { h.hidden = true; return; }
     h.hidden = false;
-    const cy = top >= bottom * 0.8 ? top / 2 : dy + dh + bottom / 2; // prefer the top: the bottom has the app caption
+    // prefer the top (the bottom has the app caption) — unless a title sits up there
+    const useTop = titleLayers().length || $("vz-text").value.trim() && textState.pos === "top" ? false : top >= bottom * 0.8;
+    if (!useTop && bottom < H * 0.08) { h.hidden = true; return; }
+    const cy = useTop ? top / 2 : dy + dh + bottom / 2;
     h.style.top = (cy / H * 100) + "%";
   }
   function loop() {
@@ -2226,7 +2229,10 @@ const Vertical = (() => {
     const p = r.p;
     if (Object.keys(p).length) {
       applyPreset(p);
-      const keep = { clips: p.clips, join: p.join, track: p.track, zoom: p.zoom };
+      // "fill" really fills (undo any pinch-out); "show all" shows the whole picture
+      const zm = p.mode === "crop" ? 1 : p.mode === "blur" ? "whole" : p.zoom;
+      if (p.mode === "crop") posX = posY = 0.5;
+      const keep = { clips: p.clips, join: p.join, track: p.track, zoom: zm };
       pendingPreset = keep;
       applyPendingPreset(true);
     }

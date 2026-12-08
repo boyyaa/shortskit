@@ -64,7 +64,7 @@ Several picks are allowed: write "여러 개면 번호를 이어서 써 주세�
    - Position: 1 "위쪽" `chartPos=top` · 2 "가운데" `chartPos=middle`
 6. Playback speed: 1 0.5x · 2 0.75x · 3 1x · 4 1.25x · 5 1.5x · 6 2x → `speed=`
 7. "✂️ 구간 자르기" — you can't see the video, so never invent example time ranges. Ask:
-   1 "영상 전체 쓰기" (no clips) · 2 "사이트에서 직접 고르기" (recommended: they drag the timeline while watching; no clips param) · 3 "시간을 알고 있어요" → they type e.g. "3~8초, 50~60초" → `clips=3-8,50-60`
+   1 "영상 전체 쓰기" (no clips) · 2 "사이트에서 직접 고르기" (recommended: they drag the timeline while watching) `cut=pick` · 3 "시간을 알고 있어요" → they type e.g. "3~8초, 50~60초" → `clips=3-8,50-60`
    - If there are several parts, ask only this (no "type my own"): 1 "따로따로 저장" (default, no param) · 2 "하나로 이어 붙이기" `join=1`
    - Automatic shortening by meaning is not built in → https://shortskit.app/go/?to=opusclip (external AI tool, partner link).
 
@@ -91,6 +91,7 @@ Shows the video under real Reels / Story / Shorts / TikTok screen layouts (measu
 | `size` | `s`, `m`, `l` | Text size |
 | `speed` | `0.5`, `0.75`, `1`, `1.25`, `1.5`, `2` | Playback and export speed (pitch preserved) |
 | `clips` | `start-end,start-end` in seconds, e.g. `2-5,9-12.5` | Parts of the video to keep |
+| `cut` | `pick` | Open the cut section so they pick parts on the site |
 | `join` | `1` | Join the clips into one video (default: one file per clip) |
 | `track` | `1` | With `mode=crop` on a horizontal video: finds people (on the device) and moves the vertical frame to follow them; smooth, jumps at scene cuts |
 | `chart` | `name:number` items separated by `|`, up to 7 | A bar chart drawn over the user's own video; bars sized by the numbers (10K, 1.2M, 120만 understood) |

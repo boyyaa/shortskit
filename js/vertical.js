@@ -1362,7 +1362,7 @@ const Vertical = (() => {
       if (p.chartPos) click(`#ch-pos .seg-btn[data-pos="${p.chartPos === "middle" ? "middle" : "top"}"]`);
       updateChartUI();
     }
-    pendingPreset = { zoom: p.zoom, clips: p.clips, join: p.join, track: p.track, chart: p.chart, rank: p.rank, text: p.text, mode: p.mode };
+    pendingPreset = { zoom: p.zoom, cut: p.cut, clips: p.clips, join: p.join, track: p.track, chart: p.chart, rank: p.rank, text: p.text, mode: p.mode };
     if (p.text || p.pos) $("sec-text").open = !!p.text; // show the text section when the link set text
     preview();
     updateSummaries();
@@ -1387,7 +1387,7 @@ const Vertical = (() => {
     }
     if (p.track === "1" && kind === "video" && !isVertical() && mode === "crop") { $("sec-fit").open = true; runTrack(); }
     // Open the part the person set up in the chat, so they land right where they left off.
-    const go = p.clips && kind === "video" ? "vz-trim" : p.chart ? "sec-chart" : p.rank ? "sec-rank" : p.text ? "sec-text" : p.track === "1" || p.mode ? "sec-fit" : null;
+    const go = (p.clips || p.cut === "pick") && kind === "video" ? "vz-trim" : p.chart ? "sec-chart" : p.rank ? "sec-rank" : p.text ? "sec-text" : p.track === "1" || p.mode ? "sec-fit" : null;
     if (go && $(go)) { $(go).open = true; setTimeout(() => $(go).scrollIntoView({ behavior: "smooth", block: "nearest" }), 150); }
   }
 

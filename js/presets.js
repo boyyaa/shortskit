@@ -19,7 +19,7 @@
 
   if (tool === "safezone") {
     const p = {};
-    ["app", "grid", "mode", "fill", "text", "pos", "style", "font", "color", "size", "speed", "zoom", "clips", "join", "rank", "rankTitle", "rankAt", "rankGap", "rankFrom", "rankPos", "chart", "chartTitle", "chartAt", "chartPos", "track"].forEach(k => { if (q.has(k)) p[k] = get(k); });
+    ["app", "grid", "mode", "fill", "text", "pos", "style", "font", "color", "size", "speed", "zoom", "cut", "clips", "join", "rank", "rankTitle", "rankAt", "rankGap", "rankFrom", "rankPos", "chart", "chartTitle", "chartAt", "chartPos", "track"].forEach(k => { if (q.has(k)) p[k] = get(k); });
     if (p.app) p.app = p.app.toLowerCase().replace("instagram", "reels").replace("youtube", "shorts");
     Vertical.applyPreset(p);
     if (p.app) notes.push(label("p." + p.app, p.app));
@@ -29,6 +29,7 @@
     if (p.zoom === "whole") notes.push(label("vz.fitAll", "whole"));
     if (p.rank) notes.push((typeof currentLang !== "undefined" && currentLang === "ko" ? "순위표 " : "ranking board ") + "TOP " + p.rank.split(/[|;]/).filter(x => x.trim()).length);
     if (p.chart) notes.push((typeof currentLang !== "undefined" && currentLang === "ko" ? "막대 차트 " : "bar chart ") + p.chart.split(/[|;]/).filter(x => x.trim()).length);
+    if (p.cut === "pick" && !p.clips) notes.push(label("ai.pick", "cut"));
     if (p.clips) notes.push(label("clip.count", "{n} clips").replace("{n}", p.clips.split(",").length));
   }
 
@@ -75,6 +76,7 @@
         L.push("📊 " + (q.has("chartTitle") ? `“${get("chartTitle").slice(0, 20)}” · ` : "") + K(`막대 ${n}개`, `${n} bars`) + (at.length ? " · " + K(`${sec(at[0])}부터`, `from ${sec(at[0])}`) : ""));
       }
       if (q.has("speed") && get("speed") !== "1") L.push("⏩ " + K(`${get("speed")}배속`, `${get("speed")}x`));
+      if (get("cut") === "pick" && !q.has("clips")) L.push(label("ai.pick", "cut"));
       if (q.has("clips")) {
         const parts = get("clips").split(",").map(c => c.split("-")).filter(x => x.length === 2);
         parts.forEach(([a, b]) => L.push(tf("ai.clip", { a: +a, b: +b })));

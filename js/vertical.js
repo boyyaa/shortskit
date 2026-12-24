@@ -976,7 +976,6 @@ const Vertical = (() => {
     if (apply) {
       // a part picked but not yet added counts too, when other parts exist
       if (clips.length && clips.length < CUT_MAX && cutSelectionTouched()) addClip();
-      if (clips.length >= 2) { const j = document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]'); if (j) j.click(); }
     } else if (cutSnap) {
       clips.length = 0; cutSnap.clips.forEach(c => clips.push(c));
       $("vz-start").value = cutSnap.start; $("vz-end").value = cutSnap.end;
@@ -1089,7 +1088,7 @@ const Vertical = (() => {
   let stT = null;
   const stNow = () => (stT != null ? stT : $("vz-video").currentTime);
   let lastStripSnap = null;
-  // The same screen also does cutting: then the blocks are the parts to keep (up to 3, joined).
+  // The same screen also does cutting: the blocks are the parts to keep (up to 3).
   let studioMode = "text", cutItems = [];
   const CUT_COLORS = ["#4DD8FF", "#FFE14D", "#FF7AB6"];
   const stList = () => (studioMode === "cut" ? cutItems.slice().sort((a, b) => a.start - b.start)
@@ -1124,7 +1123,6 @@ const Vertical = (() => {
     if (studioMode === "cut" && apply) {
       clips.length = 0;
       stList().forEach(c => clips.push({ start: c.start, end: Math.min(studioDur(), c.end) }));
-      if (clips.length >= 2) { const j = document.querySelector('#vz-clip-mode .seg-btn[data-cm="join"]'); if (j) j.click(); }
       renderClips(); updateExportLabel();
     }
     if (!apply && studioSnap) {
@@ -2163,12 +2161,16 @@ const Vertical = (() => {
         const blob = await recordRanges(v, ctx, out, W, H, mime, ranges, (k, frac) => showProgress(k, frac, p => tf("rf.saving", { p })));
         downloadBlob(blob, `${fileName}_highlight_${ranges.length}clips.${extOf(blob)}`);
       } else {
+        const files = [];
         for (let i = 0; i < ranges.length; i++) {
           const blob = await recordRanges(v, ctx, out, W, H, mime, [ranges[i]], (k, frac) =>
             showProgress(i, frac, p => ranges.length > 1 ? tf("clip.saving", { i: i + 1, n: ranges.length, p }) : tf("rf.saving", { p })));
           const name = ranges.length > 1 ? `${fileName}_clip${i + 1}.${extOf(blob)}` : `${fileName}_vertical_${W}x${H}.${extOf(blob)}`;
-          downloadBlob(blob, name);
+          files.push({ blob, name });
         }
+        // Offer all finished clips together on phones; otherwise download each file.
+        if (files.length === 1) downloadBlob(files[0].blob, files[0].name);
+        else if (!ShareSave.offerMany(files)) files.forEach(({ blob, name }) => plainDownload(blob, name));
       }
     } catch (e) {
       if (!(exportAbort || e.name === "AbortError")) { console.error(e); status.textContent = t("rf.unsupported"); }
